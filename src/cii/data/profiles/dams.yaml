@@ -1,0 +1,67 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: dams
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Dam projects, owners, hydropower, levees, navigation locks and downstream dependencies.
+jurisdiction: US federal
+srma_candidate: DHS (CISA)
+subsectors:
+- subsector_id: dams.dams
+  label: Dam projects
+  activities:
+  - water storage
+  - flood control
+- subsector_id: dams.hydro
+  label: Hydropower
+  activities:
+  - hydroelectric generation
+- subsector_id: dams.navigation
+  label: Navigation
+  activities:
+  - lock operation
+- subsector_id: dams.levees
+  label: Levees
+  activities:
+  - levee operation
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: usace-nid
+  role: registry_operator
+- source_id: ferc-elibrary
+  role: regulator
+- source_id: fema
+  role: funder
+- source_id: eia
+  role: statistical_agency
+targets:
+- target_id: cfr-18-12
+  priority: 1
+- target_id: cfr-33-222
+  priority: 2
+- target_id: ds-usace-nid
+  priority: 1
+- target_id: ds-eia-open-data
+  priority: 3
+required_facts:
+- owner type (federal, state, private)
+- FERC license or exemption status
+- hazard potential classification
+- dam height and storage
+- purpose
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- National Inventory of Dams access may be restricted for some fields.
+- Most dam safety regulation is by states; not selected.
+- Downstream dependency data has no identified public source.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

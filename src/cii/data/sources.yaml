@@ -1,0 +1,71 @@
+# Source and rights registry. Every entry is a CANDIDATE connector lead taken
+# from the roadmap: endpoints, terms, rate limits and coverage are unconfirmed
+# until a person reviews them and promotes the entry. `hosts` is the future
+# fetch allowlist. Credentials never belong in this file.
+sources:
+  # --- shared federal legal / administrative spine ---
+  - {source_id: ecfr, name: eCFR, owner: NARA Office of the Federal Register / GPO, authority_role: publisher, hosts: [www.ecfr.gov], access: public_api, notes: "Observation date of codified text is not necessarily its legal effective date."}
+  - {source_id: federal-register, name: Federal Register API, owner: NARA Office of the Federal Register, authority_role: publisher, hosts: [www.federalregister.gov], access: public_api, notes: "Capture ACTION, DATES, docket/RIN; a proposal is not binding law."}
+  - {source_id: govinfo, name: GovInfo, owner: GPO, authority_role: publisher, hosts: [api.govinfo.gov, www.govinfo.gov], access: public_api_key}
+  - {source_id: uscode, name: U.S. Code, owner: Office of the Law Revision Counsel, authority_role: publisher, hosts: [uscode.house.gov], access: public_bulk}
+  - {source_id: regulations-gov, name: Regulations.gov API, owner: GSA eRulemaking, authority_role: publisher, hosts: [api.regulations.gov], access: public_api_key, notes: "Comments are evidence of participation, not law."}
+  - {source_id: census-naics, name: Census NAICS, owner: U.S. Census Bureau, authority_role: statistical_agency, hosts: [www.census.gov], access: public_bulk, notes: "Store vintage; a crosswalk is a candidate, not applicability."}
+  - {source_id: census-cbp, name: Census County Business Patterns, owner: U.S. Census Bureau, authority_role: statistical_agency, hosts: [api.census.gov], access: public_api_key}
+  - {source_id: sec-edgar, name: SEC EDGAR, owner: SEC, authority_role: regulator, hosts: [data.sec.gov, www.sec.gov], access: public_api, rate_policy: "fair-access policy applies; confirm before use", notes: "No inference from a filing alone."}
+  - {source_id: usaspending, name: USAspending, owner: Treasury Bureau of the Fiscal Service, authority_role: funder, hosts: [api.usaspending.gov], access: public_api}
+  - {source_id: sam-gov, name: SAM.gov, owner: GSA, authority_role: registry_operator, hosts: [api.sam.gov], access: public_api_key, notes: "Contract clauses and eligibility require separate evidence."}
+  - {source_id: nist, name: NIST publications, owner: NIST, authority_role: standards_body, hosts: [csrc.nist.gov], access: public_web, notes: "Guidance unless incorporated or contractually required."}
+  - {source_id: fedramp, name: FedRAMP Marketplace, owner: GSA FedRAMP PMO, authority_role: accreditation_body, hosts: [marketplace.fedramp.gov], access: public_web}
+  # --- environment, safety, hazmat ---
+  - {source_id: epa-echo, name: EPA ECHO, owner: EPA, authority_role: enforcement_authority, hosts: [echodata.epa.gov], access: public_api, notes: "Keep alleged, observed and final outcomes distinct."}
+  - {source_id: epa-frs, name: EPA Facility Registry Service, owner: EPA, authority_role: registry_operator, access: public_api}
+  - {source_id: epa-tri, name: EPA Toxics Release Inventory, owner: EPA, authority_role: regulator, access: public_bulk}
+  - {source_id: epa-rmp, name: EPA Risk Management Program data, owner: EPA, authority_role: regulator, access: unknown, notes: "Public access to some RMP fields is limited; confirm what is permitted."}
+  - {source_id: epa-sdwis, name: EPA SDWIS, owner: EPA, authority_role: regulator, access: public_api}
+  - {source_id: epa-pesticides, name: EPA pesticide data, owner: EPA, authority_role: regulator, access: unknown}
+  - {source_id: osha, name: OSHA enforcement data, owner: DOL OSHA, authority_role: enforcement_authority, access: public_bulk}
+  - {source_id: phmsa, name: PHMSA hazmat and pipeline datasets, owner: DOT PHMSA, authority_role: regulator, access: public_bulk}
+  # --- energy, dams, nuclear ---
+  - {source_id: eia, name: EIA Open Data, owner: DOE EIA, authority_role: statistical_agency, hosts: [api.eia.gov], access: public_api_key}
+  - {source_id: ferc-elibrary, name: FERC eLibrary, owner: FERC, authority_role: regulator, access: public_web}
+  - {source_id: nerc, name: NERC standards and filings, owner: NERC, authority_role: standards_body, access: public_web, notes: "Reliability standards are scope-specific; confirm redistribution terms."}
+  - {source_id: doe, name: DOE resources, owner: DOE, authority_role: sector_coordinator, access: unknown}
+  - {source_id: usace-nid, name: USACE National Inventory of Dams, owner: USACE, authority_role: registry_operator, access: unknown, notes: "Access to some fields may be restricted."}
+  - {source_id: nrc-adams, name: NRC ADAMS and public records, owner: NRC, authority_role: regulator, access: public_web, notes: "Safeguards-sensitive data is excluded."}
+  # --- health, food ---
+  - {source_id: cms-provider-data, name: CMS Provider Data / Care Compare, owner: HHS CMS, authority_role: regulator, hosts: [data.cms.gov], access: public_api}
+  - {source_id: openfda, name: openFDA, owner: HHS FDA, authority_role: regulator, hosts: [api.fda.gov], access: public_api}
+  - {source_id: hhs-ocr, name: HHS OCR breach portal, owner: HHS OCR, authority_role: enforcement_authority, access: public_web}
+  - {source_id: cdc, name: CDC data, owner: HHS CDC, authority_role: publisher, access: unknown}
+  - {source_id: clinicaltrials, name: ClinicalTrials.gov, owner: NIH NLM, authority_role: registry_operator, hosts: [clinicaltrials.gov], access: public_api}
+  - {source_id: usda-nass, name: USDA NASS, owner: USDA NASS, authority_role: statistical_agency, access: public_api_key}
+  - {source_id: usda-fsis, name: USDA FSIS establishments and recalls, owner: USDA FSIS, authority_role: regulator, access: public_bulk}
+  - {source_id: usda-aphis, name: USDA APHIS, owner: USDA APHIS, authority_role: regulator, access: unknown}
+  # --- IT / cyber ---
+  - {source_id: cisa-kev, name: CISA Known Exploited Vulnerabilities and advisories, owner: DHS CISA, authority_role: sector_coordinator, hosts: [www.cisa.gov], access: public_bulk}
+  - {source_id: nvd, name: NVD / CVE, owner: NIST, authority_role: publisher, hosts: [services.nvd.nist.gov], access: public_api}
+  # --- transportation ---
+  - {source_id: faa, name: FAA data, owner: DOT FAA, authority_role: regulator, access: unknown}
+  - {source_id: fra, name: FRA safety data, owner: DOT FRA, authority_role: regulator, access: public_bulk}
+  - {source_id: fmcsa, name: FMCSA data, owner: DOT FMCSA, authority_role: regulator, access: unknown}
+  - {source_id: fta, name: FTA data, owner: DOT FTA, authority_role: funder, access: unknown}
+  - {source_id: uscg, name: USCG data, owner: DHS USCG, authority_role: regulator, access: unknown}
+  - {source_id: nhtsa, name: NHTSA data, owner: DOT NHTSA, authority_role: regulator, access: public_api}
+  - {source_id: bts, name: BTS / DOT data, owner: DOT BTS, authority_role: statistical_agency, access: public_bulk}
+  # --- communications ---
+  - {source_id: fcc-uls, name: FCC Universal Licensing System, owner: FCC, authority_role: regulator, access: public_bulk}
+  - {source_id: fcc-ecfs, name: FCC ECFS, owner: FCC, authority_role: regulator, access: public_api_key}
+  # --- financial ---
+  - {source_id: fdic-bankfind, name: FDIC BankFind, owner: FDIC, authority_role: regulator, hosts: [banks.data.fdic.gov], access: public_api}
+  - {source_id: ffiec-nic, name: Federal Reserve NIC, owner: FFIEC / Federal Reserve, authority_role: registry_operator, access: public_bulk}
+  - {source_id: cfpb, name: CFPB datasets, owner: CFPB, authority_role: regulator, access: public_api}
+  - {source_id: finra-brokercheck, name: FINRA BrokerCheck, owner: FINRA, authority_role: registry_operator, access: unknown, notes: "Terms likely restrict bulk use; confirm."}
+  # --- emergency, government, defense ---
+  - {source_id: fema, name: OpenFEMA and National Risk Index, owner: DHS FEMA, authority_role: funder, hosts: [www.fema.gov], access: public_api}
+  - {source_id: nemsis, name: NEMSIS, owner: NHTSA Office of EMS, authority_role: registry_operator, access: restricted, notes: "Participating-agency data; access by request."}
+  - {source_id: usgs-water, name: USGS water data, owner: DOI USGS, authority_role: publisher, access: public_api}
+  - {source_id: gsa-buildings, name: GSA public building and lease data, owner: GSA, authority_role: registry_operator, access: unknown, notes: "Protect sensitive facility details."}
+  - {source_id: eac, name: EAC data, owner: Election Assistance Commission, authority_role: publisher, access: unknown}
+  - {source_id: bis, name: BIS export-control notices, owner: DOC BIS, authority_role: regulator, access: public_web}
+  - {source_id: ddtc, name: DDTC public notices, owner: State DDTC, authority_role: regulator, access: public_web}
+  - {source_id: dod-cmmc, name: CMMC program materials, owner: DoD CIO, authority_role: regulator, access: public_web}

@@ -1,0 +1,70 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: comm-fac
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Venues, hotels, retail, sports, gaming, public assembly and ownership.
+jurisdiction: US federal
+srma_candidate: DHS (CISA)
+subsectors:
+- subsector_id: comm-fac.assembly
+  label: Public assembly
+  activities:
+  - stadiums and arenas
+  - convention centers
+- subsector_id: comm-fac.lodging
+  label: Lodging
+  activities:
+  - hotels
+- subsector_id: comm-fac.retail
+  label: Retail
+  activities:
+  - shopping centers
+- subsector_id: comm-fac.gaming
+  label: Gaming
+  activities:
+  - casinos
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: census-cbp
+  role: statistical_agency
+- source_id: sec-edgar
+  role: regulator
+- source_id: fema
+  role: funder
+- source_id: osha
+  role: enforcement_authority
+targets:
+- target_id: cfr-29-1910
+  priority: 2
+- target_id: cfr-28-36
+  priority: 2
+- target_id: ds-census-cbp
+  priority: 2
+- target_id: ds-sec-submissions
+  priority: 3
+- target_id: ds-fema-nri
+  priority: 2
+- target_id: ds-osha-inspections
+  priority: 3
+required_facts:
+- facility use and occupancy class
+- ownership and operator
+- location
+- employee count
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- Building and fire codes are locally adopted private standards; not selected.
+- Gaming, licensing and privacy rules are fragmented by state.
+- No federal facility inventory identified.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

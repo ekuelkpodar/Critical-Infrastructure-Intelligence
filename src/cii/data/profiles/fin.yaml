@@ -1,0 +1,74 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: fin
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Banks, payments, clearing, insurance, exchanges and critical providers.
+jurisdiction: US federal
+srma_candidate: Treasury
+subsectors:
+- subsector_id: fin.banking
+  label: Banking
+  activities:
+  - deposit taking
+  - lending
+- subsector_id: fin.markets
+  label: Markets
+  activities:
+  - securities trading
+  - clearing and settlement
+- subsector_id: fin.payments
+  label: Payments
+  activities:
+  - payment processing
+- subsector_id: fin.insurance
+  label: Insurance
+  activities:
+  - underwriting
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: fdic-bankfind
+  role: regulator
+- source_id: ffiec-nic
+  role: registry_operator
+- source_id: sec-edgar
+  role: regulator
+- source_id: cfpb
+  role: regulator
+- source_id: finra-brokercheck
+  role: registry_operator
+targets:
+- target_id: cfr-12-30
+  priority: 2
+- target_id: cfr-31-1010
+  priority: 1
+- target_id: cfr-16-314
+  priority: 2
+- target_id: cfr-17-229
+  priority: 2
+- target_id: ds-fdic-institutions
+  priority: 1
+- target_id: ds-sec-submissions
+  priority: 2
+required_facts:
+- charter type and primary regulator
+- activities conducted
+- asset size
+- registrant status
+- customer information handled
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- Entity charter and activity control scope; one part per regulator does not cover parallel OCC/FRB/FDIC rules.
+- Insurance is regulated by states; not selected.
+- FINRA and NMLS terms likely restrict bulk use.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

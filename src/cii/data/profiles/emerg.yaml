@@ -1,0 +1,74 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: emerg
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: EMS, fire, law enforcement, emergency management, dispatch and mutual aid.
+jurisdiction: US federal
+srma_candidate: DHS (CISA)
+subsectors:
+- subsector_id: emerg.ems
+  label: Emergency medical services
+  activities:
+  - ambulance transport
+- subsector_id: emerg.fire
+  label: Fire and rescue
+  activities:
+  - fire suppression
+  - hazmat response
+- subsector_id: emerg.law
+  label: Law enforcement
+  activities:
+  - patrol
+- subsector_id: emerg.em
+  label: Emergency management
+  activities:
+  - dispatch
+  - mutual aid coordination
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: fcc-uls
+  role: regulator
+- source_id: nemsis
+  role: registry_operator
+- source_id: fema
+  role: funder
+- source_id: nhtsa
+  role: regulator
+- source_id: osha
+  role: enforcement_authority
+targets:
+- target_id: cfr-47-9
+  priority: 2
+- target_id: cfr-42-414
+  priority: 2
+- target_id: cfr-29-1910
+  priority: 3
+- target_id: ds-fcc-uls-licenses
+  priority: 2
+- target_id: ds-openfema-declarations
+  priority: 2
+- target_id: ds-fema-nri
+  priority: 3
+required_facts:
+- agency type and governing jurisdiction
+- services provided
+- licenses held
+- grant funding received
+- Medicare enrollment
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- EMS and licensing rules are overwhelmingly state law; not selected.
+- NEMSIS access is restricted to participating data by request.
+- Mutual-aid agreements are not public instruments.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

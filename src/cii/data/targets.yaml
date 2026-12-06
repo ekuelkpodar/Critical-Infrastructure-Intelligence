@@ -1,0 +1,77 @@
+# Canonical target inventory. One record per instrument or dataset, shared by
+# every sector that references it. All entries are unreviewed discovery leads:
+# labels are descriptive shorthand, not official titles, and nothing here
+# asserts that a provision applies to any entity.
+# CFR locators: title:<n>/part:<n>[/section:<n>]
+targets:
+  - {target_id: cfr-6-27,         kind: cfr_part,    source_id: ecfr, locator: "title:6/part:27",    label: "Chemical facility anti-terrorism standards"}
+  - {target_id: cfr-9-417,        kind: cfr_part,    source_id: ecfr, locator: "title:9/part:417",   label: "Meat and poultry HACCP systems"}
+  - {target_id: cfr-10-20,        kind: cfr_part,    source_id: ecfr, locator: "title:10/part:20",   label: "Standards for protection against radiation"}
+  - {target_id: cfr-10-50,        kind: cfr_part,    source_id: ecfr, locator: "title:10/part:50",   label: "Licensing of production and utilization facilities"}
+  - {target_id: cfr-10-73,        kind: cfr_part,    source_id: ecfr, locator: "title:10/part:73",   label: "Physical protection of plants and materials"}
+  - {target_id: cfr-12-30,        kind: cfr_part,    source_id: ecfr, locator: "title:12/part:30",   label: "Bank safety and soundness standards"}
+  - {target_id: cfr-14-139,       kind: cfr_part,    source_id: ecfr, locator: "title:14/part:139",  label: "Certification of airports"}
+  - {target_id: cfr-15-7,         kind: cfr_part,    source_id: ecfr, locator: "title:15/part:7",    label: "ICT and services supply chain"}
+  - {target_id: cfr-15-774,       kind: cfr_part,    source_id: ecfr, locator: "title:15/part:774",  label: "Commerce Control List"}
+  - {target_id: cfr-16-314,       kind: cfr_part,    source_id: ecfr, locator: "title:16/part:314",  label: "Safeguarding customer information"}
+  - {target_id: cfr-17-229,       kind: cfr_part,    source_id: ecfr, locator: "title:17/part:229",  label: "Regulation S-K disclosure"}
+  - {target_id: cfr-18-12,        kind: cfr_part,    source_id: ecfr, locator: "title:18/part:12",   label: "Safety of water power projects"}
+  - {target_id: cfr-18-40,        kind: cfr_part,    source_id: ecfr, locator: "title:18/part:40",   label: "Mandatory reliability standards for the bulk-power system"}
+  - {target_id: cfr-21-117,       kind: cfr_part,    source_id: ecfr, locator: "title:21/part:117",  label: "Human food CGMP and preventive controls"}
+  - {target_id: cfr-21-820,       kind: cfr_part,    source_id: ecfr, locator: "title:21/part:820",  label: "Medical device quality system"}
+  - {target_id: cfr-22-120,       kind: cfr_part,    source_id: ecfr, locator: "title:22/part:120",  label: "ITAR purpose and definitions"}
+  - {target_id: cfr-28-36,        kind: cfr_part,    source_id: ecfr, locator: "title:28/part:36",   label: "Nondiscrimination by public accommodations"}
+  - {target_id: cfr-29-1910,      kind: cfr_part,    source_id: ecfr, locator: "title:29/part:1910", label: "Occupational safety and health standards"}
+  - {target_id: cfr-29-1910-119,  kind: cfr_section, source_id: ecfr, locator: "title:29/part:1910/section:1910.119", label: "Process safety management"}
+  - {target_id: cfr-31-1010,      kind: cfr_part,    source_id: ecfr, locator: "title:31/part:1010", label: "Bank Secrecy Act general provisions"}
+  - {target_id: cfr-32-170,       kind: cfr_part,    source_id: ecfr, locator: "title:32/part:170",  label: "CMMC program"}
+  - {target_id: cfr-33-105,       kind: cfr_part,    source_id: ecfr, locator: "title:33/part:105",  label: "Maritime facility security"}
+  - {target_id: cfr-33-222,       kind: cfr_part,    source_id: ecfr, locator: "title:33/part:222",  label: "USACE engineering and design"}
+  - {target_id: cfr-40-122,       kind: cfr_part,    source_id: ecfr, locator: "title:40/part:122",  label: "NPDES permit program"}
+  - {target_id: cfr-40-141,       kind: cfr_part,    source_id: ecfr, locator: "title:40/part:141",  label: "National primary drinking water regulations"}
+  - {target_id: cfr-40-142,       kind: cfr_part,    source_id: ecfr, locator: "title:40/part:142",  label: "Drinking water regulations implementation"}
+  - {target_id: cfr-40-180,       kind: cfr_part,    source_id: ecfr, locator: "title:40/part:180",  label: "Pesticide residue tolerances"}
+  - {target_id: cfr-40-355,       kind: cfr_part,    source_id: ecfr, locator: "title:40/part:355",  label: "Emergency planning and notification"}
+  - {target_id: cfr-40-372,       kind: cfr_part,    source_id: ecfr, locator: "title:40/part:372",  label: "Toxic chemical release reporting"}
+  - {target_id: cfr-40-68,        kind: cfr_part,    source_id: ecfr, locator: "title:40/part:68",   label: "Chemical accident prevention provisions"}
+  - {target_id: cfr-41-102-74,    kind: cfr_part,    source_id: ecfr, locator: "title:41/part:102-74", label: "Federal facility management"}
+  - {target_id: cfr-42-414,       kind: cfr_part,    source_id: ecfr, locator: "title:42/part:414",  label: "Medicare Part B payment (includes ambulance fee schedule)"}
+  - {target_id: cfr-42-482,       kind: cfr_part,    source_id: ecfr, locator: "title:42/part:482",  label: "Hospital conditions of participation"}
+  - {target_id: cfr-42-493,       kind: cfr_part,    source_id: ecfr, locator: "title:42/part:493",  label: "Laboratory requirements (CLIA)"}
+  - {target_id: cfr-45-164,       kind: cfr_part,    source_id: ecfr, locator: "title:45/part:164",  label: "HIPAA security and privacy"}
+  - {target_id: cfr-47-4,         kind: cfr_part,    source_id: ecfr, locator: "title:47/part:4",    label: "Disruptions to communications"}
+  - {target_id: cfr-47-9,         kind: cfr_part,    source_id: ecfr, locator: "title:47/part:9",    label: "911 requirements"}
+  - {target_id: cfr-47-64,        kind: cfr_part,    source_id: ecfr, locator: "title:47/part:64",   label: "Common carrier miscellaneous rules (includes CPNI)"}
+  - {target_id: cfr-48-52,        kind: cfr_part,    source_id: ecfr, locator: "title:48/part:52",   label: "FAR solicitation provisions and contract clauses"}
+  - {target_id: cfr-48-252,       kind: cfr_part,    source_id: ecfr, locator: "title:48/part:252",  label: "DFARS solicitation provisions and contract clauses"}
+  - {target_id: cfr-49-172,       kind: cfr_part,    source_id: ecfr, locator: "title:49/part:172",  label: "Hazardous materials table and communications"}
+  - {target_id: cfr-49-192,       kind: cfr_part,    source_id: ecfr, locator: "title:49/part:192",  label: "Gas pipeline safety"}
+  - {target_id: cfr-49-195,       kind: cfr_part,    source_id: ecfr, locator: "title:49/part:195",  label: "Hazardous liquid pipeline safety"}
+  - {target_id: cfr-49-390,       kind: cfr_part,    source_id: ecfr, locator: "title:49/part:390",  label: "Motor carrier safety general"}
+  - {target_id: cfr-49-1580,      kind: cfr_part,    source_id: ecfr, locator: "title:49/part:1580", label: "Freight rail security"}
+  # --- public operational datasets (bounded samples only until terms are approved) ---
+  - {target_id: ds-epa-echo-facilities,   kind: dataset, source_id: epa-echo,          locator: "facility-search",         label: "ECHO facility and enforcement records"}
+  - {target_id: ds-epa-frs-facilities,    kind: dataset, source_id: epa-frs,           locator: "facility-registry",       label: "FRS facility identities"}
+  - {target_id: ds-epa-tri-releases,      kind: dataset, source_id: epa-tri,           locator: "basic-data-files",        label: "TRI release reports"}
+  - {target_id: ds-epa-sdwis-systems,     kind: dataset, source_id: epa-sdwis,         locator: "water-systems",           label: "Public water system inventory and violations"}
+  - {target_id: ds-osha-inspections,      kind: dataset, source_id: osha,              locator: "inspections",             label: "OSHA inspection records"}
+  - {target_id: ds-phmsa-incidents,       kind: dataset, source_id: phmsa,             locator: "incident-reports",        label: "PHMSA hazmat and pipeline incident reports"}
+  - {target_id: ds-eia-open-data,         kind: dataset, source_id: eia,               locator: "v2",                      label: "EIA plant and fuel series"}
+  - {target_id: ds-usace-nid,             kind: dataset, source_id: usace-nid,         locator: "inventory",               label: "National Inventory of Dams"}
+  - {target_id: ds-cms-provider-data,     kind: dataset, source_id: cms-provider-data, locator: "provider-data-catalog",   label: "CMS provider and facility data"}
+  - {target_id: ds-openfda-enforcement,   kind: dataset, source_id: openfda,           locator: "enforcement",             label: "FDA recall enforcement reports"}
+  - {target_id: ds-cisa-kev,              kind: dataset, source_id: cisa-kev,          locator: "kev-catalog",             label: "Known Exploited Vulnerabilities catalog"}
+  - {target_id: ds-nvd-cve,               kind: dataset, source_id: nvd,               locator: "cves-2.0",                label: "NVD CVE records"}
+  - {target_id: ds-fedramp-marketplace,   kind: dataset, source_id: fedramp,           locator: "marketplace",             label: "FedRAMP authorization listings"}
+  - {target_id: ds-bts-ntad,              kind: dataset, source_id: bts,               locator: "ntad",                    label: "National Transportation Atlas Database"}
+  - {target_id: ds-fra-safety,            kind: dataset, source_id: fra,               locator: "safety-data",             label: "FRA accident and inspection data"}
+  - {target_id: ds-fcc-uls-licenses,      kind: dataset, source_id: fcc-uls,           locator: "license-database",        label: "FCC license records"}
+  - {target_id: ds-usaspending-awards,    kind: dataset, source_id: usaspending,       locator: "awards",                  label: "Federal award records"}
+  - {target_id: ds-sam-entities,          kind: dataset, source_id: sam-gov,           locator: "entity-information",      label: "SAM entity registrations"}
+  - {target_id: ds-fdic-institutions,     kind: dataset, source_id: fdic-bankfind,     locator: "institutions",            label: "FDIC-insured institutions"}
+  - {target_id: ds-sec-submissions,       kind: dataset, source_id: sec-edgar,         locator: "submissions",             label: "EDGAR filer submissions"}
+  - {target_id: ds-fsis-establishments,   kind: dataset, source_id: usda-fsis,         locator: "establishment-directory", label: "FSIS-inspected establishments"}
+  - {target_id: ds-nrc-public-records,    kind: dataset, source_id: nrc-adams,         locator: "public-documents",        label: "NRC public licensing and inspection records"}
+  - {target_id: ds-fema-nri,              kind: dataset, source_id: fema,              locator: "national-risk-index",     label: "FEMA National Risk Index"}
+  - {target_id: ds-openfema-declarations, kind: dataset, source_id: fema,              locator: "disaster-declarations",   label: "OpenFEMA disaster declarations"}
+  - {target_id: ds-census-cbp,            kind: dataset, source_id: census-cbp,        locator: "cbp",                     label: "County Business Patterns"}

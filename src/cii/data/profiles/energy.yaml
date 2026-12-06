@@ -1,0 +1,79 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: energy
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Electricity, oil, gas, generation, transmission, pipelines, storage and fuel.
+jurisdiction: US federal
+srma_candidate: DOE
+subsectors:
+- subsector_id: energy.electricity
+  label: Electricity
+  activities:
+  - generation
+  - transmission
+  - distribution
+- subsector_id: energy.oil
+  label: Oil
+  activities:
+  - refining
+  - liquid pipeline transport
+  - storage
+- subsector_id: energy.gas
+  label: Natural gas
+  activities:
+  - gas pipeline transport
+  - gas storage
+  - LNG handling
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: eia
+  role: statistical_agency
+- source_id: ferc-elibrary
+  role: regulator
+- source_id: nerc
+  role: standards_body
+- source_id: phmsa
+  role: regulator
+- source_id: epa-echo
+  role: enforcement_authority
+- source_id: doe
+  role: sector_coordinator
+targets:
+- target_id: cfr-18-40
+  priority: 1
+- target_id: cfr-49-192
+  priority: 1
+- target_id: cfr-49-195
+  priority: 1
+- target_id: cfr-18-12
+  priority: 3
+- target_id: ds-eia-open-data
+  priority: 1
+- target_id: ds-phmsa-incidents
+  priority: 2
+- target_id: ds-epa-echo-facilities
+  priority: 2
+required_facts:
+- asset type and capacity
+- registered functional role for reliability standards
+- voltage class or pipeline type
+- operator identity
+- location
+- commodity transported
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- NERC reliability standards are scope-specific and not in the CFR; redistribution terms unconfirmed.
+- State utility and siting rules are not selected.
+- EPA emissions instruments are not yet selected.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

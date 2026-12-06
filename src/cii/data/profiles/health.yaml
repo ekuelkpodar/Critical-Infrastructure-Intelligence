@@ -1,0 +1,75 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: health
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Providers, hospitals, labs, public health agencies, pharma and device supply chains.
+jurisdiction: US federal
+srma_candidate: HHS
+subsectors:
+- subsector_id: health.care
+  label: Direct patient care
+  activities:
+  - hospital care
+  - ambulatory care
+  - long-term care
+- subsector_id: health.labs
+  label: Laboratories
+  activities:
+  - clinical testing
+- subsector_id: health.products
+  label: Medical products
+  activities:
+  - drug manufacturing
+  - device manufacturing
+- subsector_id: health.public-health
+  label: Public health
+  activities:
+  - disease surveillance
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: cms-provider-data
+  role: regulator
+- source_id: openfda
+  role: regulator
+- source_id: hhs-ocr
+  role: enforcement_authority
+- source_id: cdc
+  role: publisher
+- source_id: clinicaltrials
+  role: registry_operator
+targets:
+- target_id: cfr-45-164
+  priority: 1
+- target_id: cfr-42-482
+  priority: 1
+- target_id: cfr-42-493
+  priority: 1
+- target_id: cfr-21-820
+  priority: 2
+- target_id: ds-cms-provider-data
+  priority: 1
+- target_id: ds-openfda-enforcement
+  priority: 2
+required_facts:
+- covered entity or business associate status
+- Medicare/Medicaid participation
+- provider and facility type
+- CLIA certificate type
+- products manufactured
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- HIPAA applies only where the entity is covered; that fact needs evidence per entity.
+- State facility licensing and public health reporting rules are not selected.
+- Accreditation body standards are copyrighted; metadata only.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

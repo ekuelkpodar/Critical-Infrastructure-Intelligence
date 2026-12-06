@@ -1,0 +1,88 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: chem
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Chemical plants, processes, chemicals, storage, releases, transport and suppliers.
+jurisdiction: US federal
+srma_candidate: DHS (CISA)
+subsectors:
+- subsector_id: chem.manufacturing
+  label: Chemical manufacturing
+  activities:
+  - basic chemical production
+  - specialty chemical production
+- subsector_id: chem.storage
+  label: Storage and distribution
+  activities:
+  - bulk storage
+  - warehousing
+  - distribution
+- subsector_id: chem.transport
+  label: Chemical transport
+  activities:
+  - hazmat shipping
+  - pipeline transfer
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: epa-tri
+  role: regulator
+- source_id: epa-rmp
+  role: regulator
+- source_id: epa-echo
+  role: enforcement_authority
+- source_id: epa-frs
+  role: registry_operator
+- source_id: osha
+  role: enforcement_authority
+- source_id: phmsa
+  role: regulator
+targets:
+- target_id: cfr-40-68
+  priority: 1
+- target_id: cfr-29-1910-119
+  priority: 1
+- target_id: cfr-40-355
+  priority: 1
+- target_id: cfr-40-372
+  priority: 1
+- target_id: cfr-49-172
+  priority: 2
+- target_id: cfr-6-27
+  priority: 3
+- target_id: ds-epa-echo-facilities
+  priority: 1
+- target_id: ds-epa-tri-releases
+  priority: 1
+- target_id: ds-epa-frs-facilities
+  priority: 1
+- target_id: ds-osha-inspections
+  priority: 2
+- target_id: ds-phmsa-incidents
+  priority: 2
+required_facts:
+- chemical identity and CAS number
+- maximum quantity on site per process
+- process type
+- facility location
+- operator role
+- NAICS code (candidate signal only)
+- transport mode and packaging
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- TSCA instruments are not yet selected.
+- Statutory authority for 6 CFR 27 (CFATS) is reported to have lapsed in 2023; current status must be verified before
+  use.
+- Public availability of RMP facility data is limited and unconfirmed.
+- Supplier and dependency relationships have no identified public source.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

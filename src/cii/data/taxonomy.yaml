@@ -1,0 +1,23 @@
+# 16-sector organizing taxonomy. sector_id values are permanent: they must
+# never change, even if a label is renamed. Labels and aliases are mutable.
+# mvp_rank selects pilot wedges; it is NOT a measure of criticality.
+taxonomy_id: cisa-16
+version: "2026.12-1"
+basis: CISA critical infrastructure sector list (organizing taxonomy; an entity may belong to several sectors)
+sectors:
+  - {sector_id: chem,     number: 1,  label: Chemical,                               mvp_rank: 1, aliases: [chemical sector]}
+  - {sector_id: comm-fac, number: 2,  label: Commercial Facilities,                  mvp_rank: 2, aliases: [commercial facilities sector]}
+  - {sector_id: comms,    number: 3,  label: Communications,                         mvp_rank: 2, aliases: [telecommunications, telecom]}
+  - {sector_id: crit-mfg, number: 4,  label: Critical Manufacturing,                 mvp_rank: 2, aliases: [manufacturing]}
+  - {sector_id: dams,     number: 5,  label: Dams,                                   mvp_rank: 2, aliases: [dams sector]}
+  - {sector_id: dib,      number: 6,  label: Defense Industrial Base,                mvp_rank: 3, aliases: [defense industrial base sector]}
+  - {sector_id: emerg,    number: 7,  label: Emergency Services,                     mvp_rank: 3, aliases: [emergency services sector]}
+  - {sector_id: energy,   number: 8,  label: Energy,                                 mvp_rank: 1, aliases: [energy sector]}
+  - {sector_id: fin,      number: 9,  label: Financial Services,                     mvp_rank: 2, aliases: [financial sector, banking and finance]}
+  - {sector_id: food-ag,  number: 10, label: Food and Agriculture,                   mvp_rank: 2, aliases: [food and ag, agriculture]}
+  - {sector_id: gov-fac,  number: 11, label: Government Facilities,                  mvp_rank: 3, aliases: [government services and facilities]}
+  - {sector_id: health,   number: 12, label: Healthcare and Public Health,           mvp_rank: 1, aliases: [healthcare, hph]}
+  - {sector_id: it,       number: 13, label: Information Technology,                 mvp_rank: 1, aliases: [information technology sector]}
+  - {sector_id: nuclear,  number: 14, label: "Nuclear Reactors, Materials, and Waste", mvp_rank: 3, aliases: [nuclear]}
+  - {sector_id: trans,    number: 15, label: Transportation Systems,                 mvp_rank: 1, aliases: [transportation]}
+  - {sector_id: water,    number: 16, label: Water and Wastewater Systems,           mvp_rank: 1, aliases: [water, water and wastewater]}

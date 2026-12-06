@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cii"
+version = "0.1.0"
+description = "Critical Infrastructure Intelligence: evidence-first sector catalog, source registry, offline planner and coverage reporting"
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.6", "PyYAML>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+cii = "cii.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cii = ["data/*.yaml", "data/profiles/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

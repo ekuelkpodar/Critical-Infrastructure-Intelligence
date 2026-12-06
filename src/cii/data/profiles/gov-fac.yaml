@@ -1,0 +1,66 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: gov-fac
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Federal, state, local and tribal sites, elections, public services and contractors.
+jurisdiction: US federal
+srma_candidate: DHS (FPS) and GSA
+subsectors:
+- subsector_id: gov-fac.buildings
+  label: Government buildings
+  activities:
+  - facility operation
+  - leasing
+- subsector_id: gov-fac.elections
+  label: Election infrastructure
+  activities:
+  - election administration
+- subsector_id: gov-fac.education
+  label: Education facilities
+  activities:
+  - school operation
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: gsa-buildings
+  role: registry_operator
+- source_id: usaspending
+  role: funder
+- source_id: sam-gov
+  role: registry_operator
+- source_id: eac
+  role: publisher
+- source_id: fema
+  role: funder
+targets:
+- target_id: cfr-41-102-74
+  priority: 2
+- target_id: cfr-48-52
+  priority: 2
+- target_id: ds-usaspending-awards
+  priority: 2
+- target_id: ds-sam-entities
+  priority: 3
+- target_id: ds-openfema-declarations
+  priority: 3
+required_facts:
+- owning or leasing agency
+- facility security level (if public)
+- contract and clauses
+- level of government
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- Sensitive facility details must be protected and are excluded.
+- Election administration is state and local law; not selected.
+- Facility security standards are not public regulations.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

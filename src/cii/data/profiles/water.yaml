@@ -1,0 +1,73 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: water
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Utilities, watersheds, intakes, treatment, distribution, wastewater and power/chemical dependencies.
+jurisdiction: US federal
+srma_candidate: EPA
+subsectors:
+- subsector_id: water.drinking
+  label: Drinking water
+  activities:
+  - source water intake
+  - treatment
+  - distribution
+- subsector_id: water.wastewater
+  label: Wastewater
+  activities:
+  - collection
+  - treatment
+  - discharge
+- subsector_id: water.stormwater
+  label: Stormwater
+  activities:
+  - stormwater management
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: epa-sdwis
+  role: regulator
+- source_id: epa-echo
+  role: enforcement_authority
+- source_id: epa-frs
+  role: registry_operator
+- source_id: usgs-water
+  role: publisher
+- source_id: fema
+  role: funder
+targets:
+- target_id: cfr-40-141
+  priority: 1
+- target_id: cfr-40-142
+  priority: 2
+- target_id: cfr-40-122
+  priority: 1
+- target_id: ds-epa-sdwis-systems
+  priority: 1
+- target_id: ds-epa-echo-facilities
+  priority: 1
+- target_id: ds-epa-frs-facilities
+  priority: 2
+required_facts:
+- public water system type
+- population served
+- source water type
+- treatment processes and chemicals
+- discharge permit status
+- primacy agency
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- Most systems are regulated by state primacy agencies; state rules and records are not selected.
+- Individual NPDES permits are facility-specific and not selected.
+- Power and chemical dependency data has no identified public source.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

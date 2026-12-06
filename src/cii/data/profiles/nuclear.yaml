@@ -1,0 +1,67 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: nuclear
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Reactors, fuel cycle, radioactive materials, waste, licensees and emergency zones.
+jurisdiction: US federal
+srma_candidate: DHS (CISA)
+subsectors:
+- subsector_id: nuclear.reactors
+  label: Power and research reactors
+  activities:
+  - reactor operation
+- subsector_id: nuclear.fuel
+  label: Fuel cycle
+  activities:
+  - fuel fabrication
+  - enrichment
+- subsector_id: nuclear.materials
+  label: Radioactive materials
+  activities:
+  - medical and industrial source use
+- subsector_id: nuclear.waste
+  label: Waste
+  activities:
+  - spent fuel storage
+  - waste disposal
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: nrc-adams
+  role: regulator
+- source_id: eia
+  role: statistical_agency
+- source_id: doe
+  role: sector_coordinator
+targets:
+- target_id: cfr-10-50
+  priority: 1
+- target_id: cfr-10-73
+  priority: 1
+- target_id: cfr-10-20
+  priority: 2
+- target_id: ds-nrc-public-records
+  priority: 1
+- target_id: ds-eia-open-data
+  priority: 3
+required_facts:
+- license type and docket
+- facility type
+- materials possessed and quantities
+- NRC or Agreement State jurisdiction
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- Safeguards-sensitive information is excluded.
+- Agreement State materials programs are not selected.
+- DOE and EPA instruments are not yet selected.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

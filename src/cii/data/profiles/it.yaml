@@ -1,0 +1,80 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: it
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Cloud and data centers, software, DNS, identity, semiconductors and service dependencies.
+jurisdiction: US federal
+srma_candidate: DHS (CISA)
+subsectors:
+- subsector_id: it.cloud
+  label: Cloud and data centers
+  activities:
+  - cloud hosting
+  - colocation
+- subsector_id: it.software
+  label: Software
+  activities:
+  - software publishing
+  - managed services
+- subsector_id: it.naming
+  label: Internet naming and identity
+  activities:
+  - DNS operation
+  - identity services
+- subsector_id: it.hardware
+  label: Hardware
+  activities:
+  - semiconductor manufacturing
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: fedramp
+  role: accreditation_body
+- source_id: cisa-kev
+  role: sector_coordinator
+- source_id: nvd
+  role: publisher
+- source_id: sec-edgar
+  role: regulator
+- source_id: nist
+  role: standards_body
+targets:
+- target_id: cfr-16-314
+  priority: 2
+- target_id: cfr-17-229
+  priority: 2
+- target_id: cfr-15-7
+  priority: 2
+- target_id: cfr-15-774
+  priority: 3
+- target_id: ds-cisa-kev
+  priority: 1
+- target_id: ds-nvd-cve
+  priority: 1
+- target_id: ds-fedramp-marketplace
+  priority: 1
+- target_id: ds-sec-submissions
+  priority: 3
+required_facts:
+- services provided and customers served
+- federal contract or authorization status
+- public company status
+- data types processed
+- products and versions deployed
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- NIST frameworks are guidance unless incorporated or required.
+- Most obligations arise from contracts and customer sector, not an IT-sector rule.
+- Data center siting and permits are local; not selected.
+- Service dependency relationships have no identified public source.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

@@ -1,0 +1,74 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: dib
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Contractors, programs, components, contract clauses, supply tiers and certifications.
+jurisdiction: US federal
+srma_candidate: DoD
+subsectors:
+- subsector_id: dib.primes
+  label: Prime contractors
+  activities:
+  - system integration
+- subsector_id: dib.suppliers
+  label: Suppliers
+  activities:
+  - component manufacturing
+  - subcontracting
+- subsector_id: dib.services
+  label: Defense services
+  activities:
+  - engineering services
+  - sustainment
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: sam-gov
+  role: registry_operator
+- source_id: usaspending
+  role: funder
+- source_id: dod-cmmc
+  role: regulator
+- source_id: ddtc
+  role: regulator
+- source_id: bis
+  role: regulator
+- source_id: nist
+  role: standards_body
+targets:
+- target_id: cfr-32-170
+  priority: 1
+- target_id: cfr-48-252
+  priority: 1
+- target_id: cfr-48-52
+  priority: 2
+- target_id: cfr-22-120
+  priority: 2
+- target_id: cfr-15-774
+  priority: 2
+- target_id: ds-sam-entities
+  priority: 2
+- target_id: ds-usaspending-awards
+  priority: 2
+required_facts:
+- contract and clauses included
+- contractor role and tier
+- controlled data handled (CUI/FCI)
+- contract dates
+- item export classification
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- Obligations depend on contract, role, dates and controlled-data status; contract text is not public.
+- NIST SP 800-171 is guidance unless contractually required.
+- CUI and classified material are excluded from this platform.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

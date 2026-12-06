@@ -1,0 +1,68 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: comms
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Carriers, networks, spectrum, subsea and satellite links, equipment and outages.
+jurisdiction: US federal
+srma_candidate: DHS (CISA)
+subsectors:
+- subsector_id: comms.wireline
+  label: Wireline
+  activities:
+  - local exchange service
+  - long-haul transport
+- subsector_id: comms.wireless
+  label: Wireless
+  activities:
+  - mobile service
+  - spectrum licensing
+- subsector_id: comms.satellite
+  label: Satellite and subsea
+  activities:
+  - satellite operation
+  - submarine cable landing
+- subsector_id: comms.broadcast
+  label: Broadcast and cable
+  activities:
+  - broadcasting
+  - cable service
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: fcc-uls
+  role: regulator
+- source_id: fcc-ecfs
+  role: regulator
+targets:
+- target_id: cfr-47-4
+  priority: 1
+- target_id: cfr-47-64
+  priority: 2
+- target_id: cfr-47-9
+  priority: 2
+- target_id: cfr-15-7
+  priority: 3
+- target_id: ds-fcc-uls-licenses
+  priority: 1
+required_facts:
+- carrier or licensee type
+- services offered
+- license and call sign
+- outage scope and duration
+- customer data handled
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- FCC outage reports are presumed confidential; only authorized public information may be used.
+- Equipment authorization and broadband map data are not yet selected.
+- State utility commission rules are not selected.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

@@ -1,0 +1,99 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: trans
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Aviation, rail, roads, transit, maritime, ports, pipelines and logistics nodes.
+jurisdiction: US federal
+srma_candidate: DHS and DOT
+subsectors:
+- subsector_id: trans.aviation
+  label: Aviation
+  activities:
+  - airport operation
+  - air carrier operation
+- subsector_id: trans.rail
+  label: Rail
+  activities:
+  - freight rail
+  - passenger rail
+- subsector_id: trans.highway
+  label: Highway and motor carrier
+  activities:
+  - trucking
+  - bus operation
+- subsector_id: trans.maritime
+  label: Maritime
+  activities:
+  - port operation
+  - vessel operation
+- subsector_id: trans.pipeline
+  label: Pipeline
+  activities:
+  - gas pipeline transport
+  - liquid pipeline transport
+- subsector_id: trans.transit
+  label: Mass transit
+  activities:
+  - transit operation
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: faa
+  role: regulator
+- source_id: fra
+  role: regulator
+- source_id: fmcsa
+  role: regulator
+- source_id: fta
+  role: funder
+- source_id: uscg
+  role: regulator
+- source_id: phmsa
+  role: regulator
+- source_id: nhtsa
+  role: regulator
+- source_id: bts
+  role: statistical_agency
+targets:
+- target_id: cfr-49-172
+  priority: 1
+- target_id: cfr-49-192
+  priority: 2
+- target_id: cfr-49-195
+  priority: 2
+- target_id: cfr-49-1580
+  priority: 2
+- target_id: cfr-33-105
+  priority: 2
+- target_id: cfr-14-139
+  priority: 2
+- target_id: cfr-49-390
+  priority: 2
+- target_id: ds-bts-ntad
+  priority: 1
+- target_id: ds-fra-safety
+  priority: 2
+- target_id: ds-phmsa-incidents
+  priority: 2
+required_facts:
+- mode of transport
+- operator or carrier type and registration
+- cargo type and hazard class
+- interstate or intrastate operation
+- facility type and location
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- TSA security directives are often non-public; excluded.
+- Each mode has many more parts than are selected here.
+- Port and state operating permits are not selected.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

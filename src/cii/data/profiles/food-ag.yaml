@@ -1,0 +1,71 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: food-ag
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Farms, processors, feed, cold chain, slaughter, distribution and food imports.
+jurisdiction: US federal
+srma_candidate: USDA and HHS
+subsectors:
+- subsector_id: food-ag.production
+  label: Agricultural production
+  activities:
+  - crop farming
+  - animal production
+- subsector_id: food-ag.processing
+  label: Processing
+  activities:
+  - food manufacturing
+  - slaughter
+  - feed manufacturing
+- subsector_id: food-ag.distribution
+  label: Distribution
+  activities:
+  - cold storage
+  - wholesale distribution
+  - food import
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: usda-nass
+  role: statistical_agency
+- source_id: usda-fsis
+  role: regulator
+- source_id: openfda
+  role: regulator
+- source_id: usda-aphis
+  role: regulator
+- source_id: epa-pesticides
+  role: regulator
+targets:
+- target_id: cfr-21-117
+  priority: 1
+- target_id: cfr-9-417
+  priority: 1
+- target_id: cfr-40-180
+  priority: 3
+- target_id: ds-fsis-establishments
+  priority: 1
+- target_id: ds-openfda-enforcement
+  priority: 2
+required_facts:
+- products handled
+- FDA or FSIS jurisdiction over the product
+- facility registration
+- business size
+- import or export activity
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- APHIS animal and plant health instruments are not yet selected.
+- State food and agriculture rules are not selected.
+- Farm-level operational data is largely non-public.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard

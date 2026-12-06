@@ -1,0 +1,80 @@
+# Discovery scope only: unreviewed candidate links, not proof of applicability.
+sector_id: crit-mfg
+taxonomy_version: 2026.12-1
+status: candidate
+owner: research-lead (role; named owner not yet assigned)
+scope: Manufacturers, industrial sites, machinery, materials, suppliers and OT dependencies.
+jurisdiction: US federal
+srma_candidate: DHS (CISA)
+subsectors:
+- subsector_id: crit-mfg.metals
+  label: Primary metals
+  activities:
+  - iron and steel production
+  - aluminum production
+- subsector_id: crit-mfg.machinery
+  label: Machinery
+  activities:
+  - engine and turbine manufacturing
+- subsector_id: crit-mfg.electrical
+  label: Electrical equipment
+  activities:
+  - transformer manufacturing
+- subsector_id: crit-mfg.transport-equip
+  label: Transportation equipment
+  activities:
+  - vehicle manufacturing
+  - aerospace parts manufacturing
+sources:
+- source_id: ecfr
+  role: publisher
+- source_id: federal-register
+  role: publisher
+- source_id: census-cbp
+  role: statistical_agency
+- source_id: epa-tri
+  role: regulator
+- source_id: epa-echo
+  role: enforcement_authority
+- source_id: epa-frs
+  role: registry_operator
+- source_id: osha
+  role: enforcement_authority
+- source_id: bis
+  role: regulator
+targets:
+- target_id: cfr-29-1910
+  priority: 1
+- target_id: cfr-40-372
+  priority: 2
+- target_id: cfr-15-774
+  priority: 3
+- target_id: ds-census-cbp
+  priority: 2
+- target_id: ds-epa-echo-facilities
+  priority: 2
+- target_id: ds-epa-tri-releases
+  priority: 2
+- target_id: ds-epa-frs-facilities
+  priority: 2
+- target_id: ds-osha-inspections
+  priority: 2
+required_facts:
+- products manufactured
+- processes and materials used
+- facility location
+- export destinations and item classification
+- employee count
+review_policy: All links are candidates. Promotion needs an independent human reviewer and a separate approver;
+  model output is never approved automatically.
+known_gaps:
+- Product-specific rules (NHTSA, FCC, CPSC) are not selected.
+- Incorporated-by-reference standards are copyrighted; metadata only.
+- OT dependency data has no identified public source.
+- State, territorial, tribal and local rules and permits are not selected or measured.
+unselected_layers:
+- state
+- territorial
+- tribal
+- local
+- private_standard
