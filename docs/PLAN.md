@@ -47,12 +47,15 @@ breadth". That needs no network and no RegKG, so it came first:
 4. **Human review of the source registry** for the pilot datasets (EPA
    ECHO/SDWIS/TRI, EIA, CMS, openFDA, CISA KEV, NVD, BTS): endpoint, terms,
    rate limits, redistribution. No job is `ready` until then.
-5. **Dataset adapter interface and the first adapter**: allowlisted hosts,
-   bounded fetch, size caps, immutable raw artifact with manifest, resume.
-   Fixtures first, then one bounded live sample per pilot sector.
-6. **Chemical prototype**: facility, chemical, process, permit/rule,
-   release/inspection and supplier records from public data, as candidate
-   assertions pointing at RegKG provision ids.
+5. ~~Dataset collection framework~~ Done on synthetic fixtures: gates
+   (verified source, approved rights, adapter, explicit live flag), https and
+   host allowlist on every hop, size and request caps, hashed raw store,
+   manifest, resume. **Still needed:** one real adapter per pilot dataset,
+   written from the source's API documentation once the source is verified.
+6. ~~Chemical data model~~ Done: `FacilityRecord` is the shape an adapter
+   emits; loading creates entities and candidate edges and facts.
+   **Still needed:** real records (after step 4), and a person to propose
+   which provisions are relevant to which activity.
 7. **Read API (`/v2`)** over catalog, coverage and RegKG status.
 8. **Retrieval benchmark** of 100+ labeled questions before any vector or
    graph retrieval.

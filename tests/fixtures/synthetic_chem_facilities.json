@@ -1,0 +1,39 @@
+{
+  "_note": "SYNTHETIC TEST DATA. No facility, company, identifier or event here is real.",
+  "facilities": [
+    {
+      "facility": {"namespace": "synthetic-frs", "value": "SYN-0001"},
+      "name": "Synthetic Test Plant Alpha",
+      "state": "ZZ",
+      "operator": {"namespace": "synthetic-org", "value": "ORG-900"},
+      "operator_name": "Fictional Operator Nine Hundred",
+      "holdings": [
+        {"chemical": {"namespace": "synthetic-cas", "value": "0000-00-1"}, "name": "Testium chloride",
+         "process": "storage-tank-1", "max_quantity_lbs": 12000},
+        {"chemical": {"namespace": "synthetic-cas", "value": "0000-00-2"}, "name": "Examplene",
+         "process": "reactor-a", "max_quantity_lbs": null}
+      ],
+      "permits": [{"namespace": "synthetic-permit", "value": "P-77"}],
+      "enforcement": [
+        {"id": {"namespace": "synthetic-insp", "value": "I-1"}, "stage": "inspection", "date": "2025-03-01"},
+        {"id": {"namespace": "synthetic-case", "value": "C-1"}, "stage": "allegation", "date": "2025-04-01"},
+        {"id": {"namespace": "synthetic-case", "value": "C-1"}, "stage": "final_action", "date": "2025-09-01",
+         "outcome": "dismissed"}
+      ],
+      "releases": [{"id": {"namespace": "synthetic-release", "value": "R-5"}, "date": "2025-02-10",
+                    "chemical": {"namespace": "synthetic-cas", "value": "0000-00-1"}}],
+      "suppliers": [{"namespace": "synthetic-org", "value": "ORG-901"}]
+    },
+    {
+      "facility": {"namespace": "synthetic-frs", "value": "SYN-0002"},
+      "name": "Synthetic Test Plant Beta",
+      "state": "ZZ",
+      "operator": {"namespace": "synthetic-org", "value": "ORG-900"},
+      "holdings": [
+        {"chemical": {"namespace": "synthetic-cas", "value": "0000-00-1"}, "name": "Testium chloride",
+         "process": "storage-tank-9", "max_quantity_lbs": 400}
+      ],
+      "suppliers": [{"namespace": "synthetic-org", "value": "ORG-901"}]
+    }
+  ]
+}

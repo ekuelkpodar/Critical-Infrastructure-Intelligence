@@ -1,0 +1,209 @@
+"""Bounded collection of public datasets.
+
+Law is never fetched here (RegKG does that). A dataset is fetched only when
+its source has been verified and its rights approved by a person, the caller
+passes live=True, and the URL is https on the source's allowlisted hosts.
+Retrieved bytes are untrusted input: they are stored, hashed and handed to
+the adapter, never executed or followed.
+"""
+from __future__ import annotations
+
+import hashlib
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Protocol
+
+from .catalog import Catalog
+from .models import SourceStatus
+from .planner import canonical_json
+from .raw import RawStore
+
+REDIRECTS = (301, 302, 303, 307, 308)
+
+
+class CollectError(Exception):
+    """The source or network failed."""
+
+
+class Refused(CollectError):
+    """Our own policy refused the request. Never recorded as a source failure."""
+
+
+@dataclass(frozen=True)
+class Response:
+    status: int
+    body: bytes
+    url: str
+
+
+def check_url(url: str, hosts) -> None:
+    u = urllib.parse.urlsplit(url)
+    if u.scheme != "https":
+        raise Refused(f"only https is allowed: {url}")
+    if u.username or u.password or "@" in u.netloc:
+        raise Refused("credentials in a URL are not allowed")
+    if u.port not in (None, 443):
+        raise Refused(f"non-standard port refused: {url}")
+    if (u.hostname or "").lower() not in set(hosts):
+        raise Refused(f"host {u.hostname!r} is not on the source's allowlist")
+
+
+class Transport(Protocol):
+    def get(self, url: str, hosts, max_bytes: int) -> Response: ...
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None  # redirects are followed by hand so each hop is checked
+
+
+class HttpTransport:
+    """urllib GET with an allowlist check on every hop, a size cap and a timeout."""
+
+    def __init__(self, timeout: float = 30, max_redirects: int = 3, user_agent: str = "cii-collector/0.1"):
+        self.timeout, self.max_redirects, self.user_agent = timeout, max_redirects, user_agent
+        self._opener = urllib.request.build_opener(_NoRedirect)
+
+    def get(self, url: str, hosts, max_bytes: int) -> Response:
+        for _ in range(self.max_redirects + 1):
+            check_url(url, hosts)
+            req = urllib.request.Request(url, headers={"User-Agent": self.user_agent, "Accept": "application/json"})
+            try:
+                with self._opener.open(req, timeout=self.timeout) as r:
+                    body = r.read(max_bytes + 1)
+                    if len(body) > max_bytes:
+                        raise CollectError(f"response larger than the {max_bytes}-byte cap")
+                    return Response(r.status, body, url)
+            except urllib.error.HTTPError as e:
+                if e.code in REDIRECTS and e.headers.get("Location"):
+                    url = urllib.parse.urljoin(url, e.headers["Location"])
+                    continue
+                return Response(e.code, b"", url)
+            except (urllib.error.URLError, TimeoutError) as e:
+                raise CollectError(f"network error: {e}") from e
+        raise CollectError("too many redirects")
+
+
+class Adapter(Protocol):
+    """One source's knowledge: which URLs make up a target, and how to read them."""
+    source_id: str
+    name: str
+    version: str
+
+    def requests(self, target) -> list[str]: ...
+    def normalize(self, target, bodies: list[bytes]) -> list[dict]: ...
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class Collector:
+    def __init__(self, catalog: Catalog, raw: RawStore, transport: Transport, adapters: dict[str, Adapter], *,
+                 live: bool = False, max_requests_per_source: int = 20, max_bytes: int = 5_000_000,
+                 retries: int = 2, clock=_now):
+        self.catalog, self.raw, self.transport, self.adapters = catalog, raw, transport, adapters
+        self.live, self.cap, self.max_bytes, self.retries, self.clock = (
+            live, max_requests_per_source, max_bytes, retries, clock)
+        self.requests_made: dict[str, int] = {}
+
+    def gate(self, target_id: str) -> str | None:
+        """Why this target may not be fetched, or None when it may."""
+        target = self.catalog.targets.get(target_id)
+        if target is None:
+            return "unknown target"
+        if target.kind in ("cfr_part", "cfr_section"):
+            return "law is ingested by RegKG, not here"
+        source = self.catalog.sources[target.source_id]
+        if source.status not in (SourceStatus.verified, SourceStatus.active):
+            return f"source {source.source_id} is {source.status.value}; a person must verify it first"
+        if source.rights_status != "approved":
+            return f"source rights are {source.rights_status}; storing content needs 'approved'"
+        if not source.hosts:
+            return "source has no allowlisted hosts"
+        adapter = self.adapters.get(source.source_id)
+        if adapter is None or adapter.source_id != source.source_id:
+            return f"no adapter for source {source.source_id}"
+        if not self.live:
+            return "live collection was not requested"
+        return None
+
+    def job_key(self, target, adapter) -> str:
+        payload = canonical_json({"source": target.source_id, "locator": target.locator,
+                                  "adapter": adapter.name, "adapter_version": adapter.version})
+        return "job_" + hashlib.sha256(payload.encode()).hexdigest()[:20]
+
+    def collect(self, target_id: str, store=None) -> dict:
+        reason = self.gate(target_id)
+        if reason:
+            return {"target_id": target_id, "state": "blocked", "reason": reason, "requests_made": 0, "artifacts": []}
+        target = self.catalog.targets[target_id]
+        source = self.catalog.sources[target.source_id]
+        adapter = self.adapters[source.source_id]
+        key = self.job_key(target, adapter)
+        done = {r["url"]: r["sha256"] for r in self.raw.records() if r.get("job_key") == key and r.get("ok")}
+        result = {"target_id": target_id, "job_key": key, "state": "complete", "reason": None,
+                  "requests_made": 0, "artifacts": []}
+
+        for url in adapter.requests(target):
+            if url in done:  # resume: this request already succeeded
+                result["artifacts"].append(done[url])
+                continue
+            entry = {"job_key": key, "source_id": source.source_id, "target_id": target_id, "url": url,
+                     "adapter": adapter.name, "adapter_version": adapter.version,
+                     "rights_status": source.rights_status, "ok": False, "sha256": None, "bytes": None,
+                     "status": None, "error": None}
+            try:
+                check_url(url, source.hosts)
+                resp = self._fetch(source, url, result)
+            except Refused as e:
+                # Our limit or policy: stop without blaming the source.
+                result.update(state="partial", reason=f"refused by policy: {e}")
+                break
+            except CollectError as e:
+                entry.update(error=str(e), retrieved_at=self.clock())
+                self.raw.record(entry)
+                result.update(state="partial", reason=str(e))
+                break
+            entry.update(status=resp.status, retrieved_at=self.clock())
+            if resp.status != 200:
+                entry["error"] = f"HTTP {resp.status}"
+                self.raw.record(entry)
+                result.update(state="partial", reason=entry["error"])
+                break
+            sha = self.raw.put(resp.body)
+            entry.update(ok=True, sha256=sha, bytes=len(resp.body))
+            self.raw.record(entry)
+            result["artifacts"].append(sha)
+
+        if result["state"] == "complete":
+            result["content_hash"] = "sha256:" + hashlib.sha256("".join(result["artifacts"]).encode()).hexdigest()
+            result["records"] = adapter.normalize(target, [self.raw.get(s) for s in result["artifacts"]])
+        if store is not None:
+            store.record_target(target_id, result["state"], 2 if result["state"] == "complete" else 1,
+                                content_hash=result.get("content_hash"), note=result["reason"] or "")
+        return result
+
+    def _fetch(self, source, url: str, result: dict) -> Response:
+        last: CollectError | None = None
+        for _ in range(self.retries + 1):
+            used = self.requests_made.get(source.source_id, 0)
+            if used >= self.cap:
+                raise Refused(f"request cap of {self.cap} reached for {source.source_id}")
+            self.requests_made[source.source_id] = used + 1
+            result["requests_made"] += 1
+            try:
+                resp = self.transport.get(url, source.hosts, self.max_bytes)
+            except Refused:
+                raise
+            except CollectError as e:
+                last = e
+                continue
+            if resp.status >= 500:  # 4xx, including 403, is never retried
+                last = CollectError(f"HTTP {resp.status}")
+                continue
+            return resp
+        raise last

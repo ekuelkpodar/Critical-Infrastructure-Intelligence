@@ -24,7 +24,10 @@ Early prototype. What exists today:
 | Append-only evidence store with three-actor review | done, not yet populated |
 | Three-valued assessment engine | done, ships with no real rules |
 | RegKG bridge: shared IDs, read-only corpus and store reader, 50-industry map | done |
-| Dataset adapters, search, API, UI | **not started** |
+| Dataset collector: allowlist, caps, hashed raw store, manifest, resume | done; no real adapter, every source still blocked |
+| Graph vocabulary, entity registry, bounded neighbourhood query | done |
+| Chemical prototype loader (facility, process, chemical, permit, enforcement, release, supplier) | done on synthetic records only |
+| Real dataset adapters, search, API, UI | **not started** |
 
 Legal text lives in [RegKG](https://github.com/ekuelkpodar/Regulatory-Intelligence-Knowledge-Graph),
 which this platform reads and never writes (ADR 0002). RegKG holds 23 of the
@@ -70,6 +73,10 @@ src/cii/coverage.py            coverage records and L0-L7 maturity
 src/cii/store.py               append-only assertions, review events, target states
 src/cii/assess.py              applicable / not_applicable / unknown with a trace
 src/cii/regkg.py               read-only bridge to RegKG
+src/cii/raw.py                 immutable content-addressed raw store and manifest
+src/cii/collect.py             gated, bounded dataset collection
+src/cii/graph.py               edge vocabulary, entities, neighbourhood, facts
+src/cii/chem.py                chemical-sector record schema and loader
 src/cii/data/industry_map.yaml RegKG's 50 industries mapped to sectors
 ```
 

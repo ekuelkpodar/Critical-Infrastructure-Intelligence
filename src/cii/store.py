@@ -47,6 +47,25 @@ CREATE TABLE IF NOT EXISTS review_event (
     at             TEXT NOT NULL
 );
 
+CREATE VIEW IF NOT EXISTS assertion_status AS
+SELECT a.assertion_id,
+       COALESCE((SELECT e.decision FROM review_event e WHERE e.assertion_id = a.assertion_id
+                 ORDER BY e.event_id DESC LIMIT 1), 'candidate') AS status
+FROM assertion a;
+
+-- An entity is identified by exactly one namespaced external id (EPA Registry
+-- ID, CIK, ...). A name is a label, never identity. Saying two entities are
+-- the same thing is a SAME_AS assertion that needs review, not a merge.
+CREATE TABLE IF NOT EXISTS entity (
+    entity_id      TEXT PRIMARY KEY,
+    kind           TEXT NOT NULL,
+    namespace      TEXT NOT NULL,
+    external_id    TEXT NOT NULL,
+    label          TEXT NOT NULL DEFAULT '',   -- as first seen in a source; not identity
+    created_at     TEXT NOT NULL,
+    UNIQUE (kind, namespace, external_id)
+);
+
 CREATE TABLE IF NOT EXISTS target_event (
     event_id       INTEGER PRIMARY KEY AUTOINCREMENT,
     target_id      TEXT NOT NULL,
@@ -57,7 +76,7 @@ CREATE TABLE IF NOT EXISTS target_event (
     at             TEXT NOT NULL
 );
 """
-_IMMUTABLE = ("assertion", "review_event", "target_event")
+_IMMUTABLE = ("assertion", "review_event", "target_event", "entity")
 
 
 class ReviewError(Exception):
@@ -145,6 +164,23 @@ class EvidenceStore:
         if row is None:
             raise KeyError(assertion_id)
         return {**dict(row), "status": self.status(assertion_id), "history": self.history(assertion_id)}
+
+    # -- entities ----------------------------------------------------------
+    def mint_entity(self, kind: str, namespace: str, external_id: str, label: str = "") -> str:
+        """Return the stable id for (kind, namespace, external_id), creating it once."""
+        kind, namespace, external_id = kind.strip(), namespace.strip(), str(external_id).strip()
+        if not (kind and namespace and external_id):
+            raise ValueError("an entity needs a kind and a namespaced external id; a name is not identity")
+        digest = hashlib.sha256(canonical_json([kind, namespace, external_id]).encode()).hexdigest()[:16]
+        eid = f"ent-{kind}-{digest}"
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO entity VALUES (?,?,?,?,?,?)",
+                            (eid, kind, namespace, external_id, label, _now()))
+        return eid
+
+    def entity(self, entity_id: str) -> dict | None:
+        row = self.db.execute("SELECT * FROM entity WHERE entity_id = ?", (entity_id,)).fetchone()
+        return dict(row) if row else None
 
     # -- target lifecycle ---------------------------------------------------
     def record_target(self, target_id: str, state: str, maturity: int,
