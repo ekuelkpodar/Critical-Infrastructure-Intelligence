@@ -1,0 +1,8 @@
+{"title": "SYNTHETIC TEST FILE - not CISA data", "catalogVersion": "0000.00.00", "dateReleased": "2026-01-01T00:00:00Z", "count": 2,
+ "vulnerabilities": [
+  {"cveID": "CVE-1999-00001", "vendorProject": "Fictional Vendor", "product": "Imaginary Router", "vulnerabilityName": "Synthetic test entry one",
+   "dateAdded": "2026-01-01", "shortDescription": "Not a real vulnerability.", "requiredAction": "None; test data.", "dueDate": "2026-01-22",
+   "knownRansomwareCampaignUse": "Unknown", "notes": "", "cwes": []},
+  {"cveID": "CVE-1999-00002", "vendorProject": "Fictional Vendor", "product": "Imaginary Switch", "vulnerabilityName": "Synthetic test entry two",
+   "dateAdded": "2026-01-02", "shortDescription": "Not a real vulnerability.", "requiredAction": "None; test data.", "dueDate": "2026-01-23"}
+ ]}

@@ -148,6 +148,19 @@ def cmd_coverage(cat, args):
                         "maturity", "src_rights_unreviewed", "known_gaps"]))
 
 
+def cmd_collect(cat, args):
+    from .adapters import ADAPTERS
+    from .collect import Collector, HttpTransport
+    from .raw import RawStore
+    c = Collector(cat, RawStore(args.raw), HttpTransport(), ADAPTERS, live=args.live,
+                  max_requests_per_source=args.max_requests)
+    store = EvidenceStore(args.db) if args.db else None
+    result = c.collect(args.target, store=store if c.gate(args.target) is None else None)
+    result.pop("records", None)
+    print(json.dumps(result, indent=2))
+    return 0 if result["state"] == "complete" else 2
+
+
 def cmd_dashboard(cat, args):
     from pathlib import Path
     from . import dashboard
@@ -214,6 +227,12 @@ def main(argv: list[str] | None = None) -> int:
     cov.add_argument("--db", help="evidence store with recorded target states")
     cov.add_argument("--as-of", help="report date (default: today)")
 
+    col = add("collect", cmd_collect, "fetch one dataset target (refused unless its source is verified)")
+    col.add_argument("target")
+    col.add_argument("--raw", required=True, help="directory for the raw artifact store")
+    col.add_argument("--db", help="evidence store to record the target state in")
+    col.add_argument("--live", action="store_true", help="required to make any network request")
+    col.add_argument("--max-requests", type=int, default=20)
     dash = add("dashboard", cmd_dashboard, "write a self-contained offline coverage page")
     dash.add_argument("--out", required=True)
     dash.add_argument("--db", help="evidence store with recorded target states")
@@ -235,8 +254,7 @@ def main(argv: list[str] | None = None) -> int:
     except CatalogError as e:
         print(e, file=sys.stderr)
         return 1
-    args.fn(cat, args)
-    return 0
+    return args.fn(cat, args) or 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,134 @@
+# Source review packets
+
+Prepared 2026-12-06 from the sources' own documentation pages, for the
+project owner to decide on. **Nothing here is a decision.** Every source is
+still `candidate` in `sources.yaml`. To approve one, read its section, follow
+the links if you want to check, then make the edit shown under "If you approve".
+
+Quotes are verbatim from the page named. "Not found" means the pages read did
+not say; it does not mean no such term exists. The pages were read through an
+automated reader, so check a quote against its page before relying on it.
+
+## Summary
+
+| Source | Docs readable | Key needed | Stated limit | Reuse terms found | Ready for your decision |
+| --- | --- | --- | --- | --- | --- |
+| CISA KEV | yes | no | none stated | CC0, explicit | **Yes** |
+| openFDA | yes | yes (free) | 240/min, 120,000/day with key | CC0 with exceptions | **Yes** |
+| EIA Open Data | yes | yes (free) | 5,000 rows per call; rate number not found | public domain, attribution asked | **Yes** |
+| EPA FRS | yes | not stated | 25-mile search radius | none on the API pages | Partly: no terms found |
+| EPA Envirofacts (SDWIS, TRI) | partly | not stated | requests under 15 minutes | none on the API page | Partly: table names and terms not found |
+| EPA ECHO | partly | not stated | "a limit" with no number | none on pages read | No: endpoint and terms not found |
+| NVD | no | - | - | - | No: pages need a browser |
+| CMS Provider Data | no | - | - | - | No: pages need a browser |
+| BTS NTAD | no | - | - | - | No: pages refused or empty |
+
+For the last three, open the documentation in a browser yourself, or tell me
+to try again with a real browser session.
+
+---
+
+## CISA Known Exploited Vulnerabilities (`cisa-kev`)
+
+- **Feed:** `https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json`
+  (linked from https://www.cisa.gov/known-exploited-vulnerabilities-catalog). One file, no paging.
+- **Key:** none mentioned.
+- **Limits:** none stated.
+- **Licence** (https://www.cisa.gov/sites/default/files/licenses/kev/license.txt): "The KEV database is
+  distributed under the Creative Commons 0 1.0 License. You may use this data in any legal manner but note
+  that information provided at any 3rd party links included in the KEV database are bound by the policies
+  and licenses of those 3rd party websites."
+- **Condition:** use "does not authorize you to use the CISA Logo or DHS Seal, nor should such use be
+  interpreted as an endorsement by CISA or DHS."
+- **Fields** (published JSON schema): `catalogVersion`, `dateReleased`, `count`, `vulnerabilities[]` with
+  `cveID`, `vendorProject`, `product`, `vulnerabilityName`, `dateAdded`, `shortDescription`,
+  `requiredAction`, `dueDate`, and optional `knownRansomwareCampaignUse`, `notes`, `cwes`.
+- **Updates:** when entries change, typically on weekdays (mirror README at github.com/cisagov/kev-data).
+- **Adapter:** written (`src/cii/adapters/cisa_kev.py`), tested on a synthetic file only. Never run live.
+
+If you approve, in `sources.yaml`:
+```yaml
+status: verified, rights_status: approved, rate_policy: "none stated; one file per refresh",
+notes: "CC0 per CISA licence file, read <date>. No CISA logo or implied endorsement. Third-party links keep their own terms."
+```
+
+## openFDA (`openfda`)
+
+- **Host:** `api.fda.gov` ("openFDA requires you to use `https://api.fda.gov` for all queries",
+  https://open.fda.gov/apis/authentication/).
+- **Key:** "An API key is required to make calls to the openFDA API. The key is free of charge." The same
+  page also lists limits for calls with no key.
+- **Limits:** "With an API key: 240 requests per minute, per key. 120,000 requests per day, per key."
+  Without: "240 requests per minute, per IP address. 1,000 requests per day, per IP address."
+- **Licence** (https://open.fda.gov/terms/): "Unless otherwise noted, the content, data, documentation,
+  code, and related materials on openFDA is public domain and made available with a Creative Commons CC0
+  1.0 Universal dedication."
+- **Exceptions:** "Some data on openFDA may not be public domain." GMDN device terms are licensed from
+  The GMDN Agency and may not be extracted for commercial services without its licence.
+- **Use limits on recall data** (enforcement pages): "This data should not be used as a method to collect
+  data to issue alerts to the public, nor should it be used to track the lifecycle of a recall."
+- **Updates:** weekly.
+- **Not found:** the enforcement endpoint pattern and response envelope (on sub-pages not read).
+
+The recall-data caution matters for this product: an alert feature built on openFDA enforcement
+records would go against the source's own guidance. If you approve, record that in `notes`, and
+exclude GMDN fields.
+
+## EIA Open Data (`eia`)
+
+- **Host:** `api.eia.gov`; pattern `https://api.eia.gov/v2/{route}/data?api_key=...` with `data[]`,
+  `facets[...][]`, `frequency`, `start`, `end`, `offset`, `length`
+  (https://www.eia.gov/opendata/documentation.php).
+- **Key:** required, free. Bulk files at `www.eia.gov/opendata/bulk/` need none.
+- **Limits:** "EIA's API limits its data returns to the first 5,000 rows responsive to the request."
+  A per-second and per-hour throttle is mentioned; no number was found.
+- **Reuse** (https://www.eia.gov/about/copyrights_reuse.php): "U.S. government publications are in the
+  public domain and are not subject to copyright protection. You may use and/or distribute any of our data."
+- **Attribution asked:** "Source: U.S. Energy Information Administration (Oct 2008)" style, with date.
+- **Condition** (API terms): "You may not modify or falsely represent content accessed through the API
+  and still claim the source is the EIA."
+
+## EPA Facility Registry Service (`epa-frs`)
+
+- **Host:** `ofmpub.epa.gov`; example
+  `https://ofmpub.epa.gov/frs_public2/frs_rest_services.get_facilities?state_abbr=VA&...&output=JSON`
+  (https://www.epa.gov/frs/frs-api).
+- **Key:** not stated. **Limits:** "The maximum search radius is 25 miles." No row or rate limit found.
+- **Fields:** `RegistryId`, `FacilityName`, `LocationAddress`, `CityName`, `CountyName`, `StateAbbr`,
+  `ZipCode`, `Latitude83`, `Longitude83`; program fields `ProgramSystemAcronym`, `ProgramSystemId`.
+- **Terms:** none on the API pages. See the general EPA note below.
+- **Open:** the JSON envelope is not documented on the page; an adapter needs one real response or the
+  2014 PDF guide to be written correctly.
+
+## EPA Envirofacts: SDWIS and TRI (`epa-sdwis`, `epa-tri`)
+
+- **Host:** `data.epa.gov`; pattern
+  `https://data.epa.gov/dmapservice/[table]/[column][operator][value]/[first]:[last]/[format]`
+  (https://www.epa.gov/enviro/envirofacts-data-service-api).
+- **Limits:** "The service currently limits requests to being completed in under 15 minutes." Page with
+  `first:last`.
+- **Not found:** SDWIS and TRI table names (the SDWIS model page returned 404), key requirement, terms.
+- **TRI basic files:** CSV downloads with "the 100 most-used data fields"; no download URL or field list
+  on the page. Facilities "may revise previous years' TRI submissions".
+
+## EPA ECHO (`epa-echo`)
+
+- Services are "available through a simple URL HTTP link" in "XML, JSON, or JSONP formats"
+  (https://echo.epa.gov/tools/web-services). The endpoint host and parameters were not in the text read;
+  `echodata.epa.gov` in the registry is from memory and unconfirmed.
+- "To download a large volume of data, please use the ECHO Data Downloads." Bulk files are weekly zips of CSV.
+- **Data quality:** "information for larger facilities is much more complete than that for smaller
+  facilities"; quality before November 2000 "should be considered unknown".
+- **Terms:** none found on the pages read.
+
+## General EPA note
+
+https://www.epa.gov/web-policies-and-procedures/epa-disclaimers: "These documents may be freely
+distributed and used for non-commercial, scientific and educational purposes." and "Individual documents
+on the EPA website may have different copyright conditions." The page says its statements "do not
+necessarily apply to any particular work". Geospatial data "is by default in the public domain".
+
+**This is the point to think about before a paid product.** The general page speaks of non-commercial
+use, and no EPA API page read gives a data licence. Federal works are generally not copyrightable, but
+I did not find EPA saying so for these datasets. For commercial reuse, ask EPA or a lawyer rather than
+rely on my reading.

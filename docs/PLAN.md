@@ -44,14 +44,18 @@ breadth". That needs no network and no RegKG, so it came first:
    will not fetch law.
 3. ~~Make the planner RegKG-aware~~ Done: law jobs are `held`, `regkg_resume`
    or `regkg_ingest`; only dataset jobs count as fetches here.
-4. **Human review of the source registry** for the pilot datasets (EPA
-   ECHO/SDWIS/TRI, EIA, CMS, openFDA, CISA KEV, NVD, BTS): endpoint, terms,
-   rate limits, redistribution. No job is `ready` until then.
+4. **Owner: decide on the source review packets** in
+   [source-review/](source-review/README.md). CISA KEV, openFDA and EIA have
+   clear documented terms and are ready for a decision. The EPA sources have
+   no data licence on the pages read, and EPA's general page speaks of
+   non-commercial use: settle that before a paid product. NVD, CMS and BTS
+   documentation could not be read automatically.
 5. ~~Dataset collection framework~~ Done on synthetic fixtures: gates
    (verified source, approved rights, adapter, explicit live flag), https and
    host allowlist on every hop, size and request caps, hashed raw store,
-   manifest, resume. **Still needed:** one real adapter per pilot dataset,
-   written from the source's API documentation once the source is verified.
+   manifest, resume. The CISA KEV adapter is written from the published schema and
+   tested on a synthetic file. **Still needed:** adapters for the other pilot
+   datasets; EPA FRS and ECHO need one real response or fuller documentation.
 6. ~~Chemical data model~~ Done: `FacilityRecord` is the shape an adapter
    emits; loading creates entities and candidate edges and facts.
    **Still needed:** real records (after step 4), and a person to propose
