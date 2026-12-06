@@ -92,6 +92,18 @@ def route(ctx: Context, path: str, q: dict) -> dict:
         for s in wanted:
             _sector(ctx, s)
         return build_plan(cat, wanted, regkg.target_states(cat, ctx.checkout) if ctx.checkout else None)
+    if parts == ["changes"]:
+        if not ctx.checkout:
+            raise ApiError(503, "regkg_not_configured", "the server was started without a RegKG checkout")
+        from . import changes
+        wanted = [s for v in q.get("sector", []) for s in v.split(",") if s] or None
+        for s in wanted or []:
+            _sector(ctx, s)
+        since = q.get("since", [""])[0]
+        try:
+            return changes.report(cat, ctx.checkout, since, q.get("until", [None])[0], wanted, ctx.store)
+        except ValueError:
+            raise ApiError(400, "bad_parameter", "since (required) and until must be YYYY-MM-DD")
     if parts == ["regkg"]:
         if not ctx.checkout:
             raise ApiError(503, "regkg_not_configured", "the server was started without a RegKG checkout")

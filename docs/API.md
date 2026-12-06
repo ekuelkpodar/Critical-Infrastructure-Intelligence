@@ -5,7 +5,7 @@
 **Not a product API.** There is no authentication or tenancy yet, so the
 server refuses any non-loopback address, accepts GET only and never writes.
 Reviewer and assessment endpoints from the roadmap (`POST /v2/assessments`,
-`POST /v2/review/decisions`, `/v2/alerts`, `/v2/changes`) are not built.
+`POST /v2/review/decisions`, `/v2/alerts`) are not built.
 
 Every response is `{"request_id", "data"}` or `{"request_id", "error": {"code", "message"}}`.
 Lists take `limit` (1-100) and an opaque `cursor`, and return `next_cursor`.
@@ -17,6 +17,7 @@ Lists take `limit` (1-100) and an opaque `cursor`, and return `next_cursor`.
 | `GET /v2/sectors/{id}/coverage?as_of=YYYY-MM-DD` | Coverage per jurisdiction layer with denominators |
 | `GET /v2/sources` | Source and rights registry |
 | `GET /v2/plan?sector=a,b` | Dry-run plan (all sectors when omitted) |
+| `GET /v2/changes?since=YYYY-MM-DD&until=&sector=a,b` | Observed CFR changes with candidate documents and sectors (needs `--regkg`) |
 | `GET /v2/regkg` | Which CFR targets RegKG holds (needs `--regkg`) |
 | `GET /v2/entities/{id}` | An entity and its reviewed facts (needs `--db`) |
 | `GET /v2/graph/neighborhood?start=ID&depth=1..3&limit=1..100` | Reviewed edges with citations (needs `--db`) |

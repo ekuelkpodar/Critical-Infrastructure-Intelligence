@@ -66,6 +66,20 @@ breadth". That needs no network and no RegKG, so it came first:
 8. **Retrieval benchmark** of 100+ labeled questions before any vector or
    graph retrieval.
 
+## MVP 1 workflow: "what changed and what might need review?"
+
+`cii changes --since DATE` answers the first half from RegKG's committed
+change logs and link proposals: per part and eCFR amendment date, the
+sections changed, the Federal Register documents that might explain it
+(listed, never selected), proposed rules naming the part, and the sectors
+whose profile names the part. `--packet` writes it as a hash-stamped JSON
+evidence packet.
+
+What it cannot say yet: the legal effective date (nobody has recorded one in
+RegKG), which activities or assets are affected (no reviewed relevance links
+exist), or anything about the parts RegKG does not hold. Weekly refresh needs
+the owner to re-run RegKG's ingestion; nothing here schedules it.
+
 ## Review capacity
 
 The project has one person. Independent review needs two beyond the

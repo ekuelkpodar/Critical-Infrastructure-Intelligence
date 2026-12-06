@@ -28,6 +28,8 @@ Early prototype. What exists today:
 | Source review packets with quoted terms | written for 6 sources; 3 unreadable; [docs/source-review](docs/source-review/README.md) |
 | Graph vocabulary, entity registry, bounded neighbourhood query | done |
 | Chemical prototype loader (facility, process, chemical, permit, enforcement, release, supplier) | done on synthetic records only |
+| Changes report: observed CFR changes, candidate documents, sectors to look, evidence packet | done; runs on RegKG's committed records |
+| Review queue and decision commands | done |
 | Local read-only `/v2` API (loopback, no auth) and offline coverage page | done |
 | Real dataset adapters, search, product API with auth, analyst UI | **not started** |
 
@@ -57,6 +59,8 @@ cii regkg-status                         # which CFR targets RegKG holds
 cii regkg-status --store var/all/canonical.sqlite   # plus assertion counts, read-only
 cii legacy-map                           # 50 industries -> 16 sectors
 cii sector-coverage --all                # now reflects RegKG's records
+cii changes --since 2025-01-01 --pilot   # what changed, and which sectors might need to look
+cii changes --since 2025-01-01 chem --packet packet.json   # hash-stamped evidence packet
 cii dashboard --out coverage.html        # self-contained offline page
 cii serve                                # local read-only API, see docs/API.md
 pytest
@@ -81,6 +85,8 @@ src/cii/raw.py                 immutable content-addressed raw store and manifes
 src/cii/collect.py             gated, bounded dataset collection
 src/cii/graph.py               edge vocabulary, entities, neighbourhood, facts
 src/cii/chem.py                chemical-sector record schema and loader
+src/cii/changes.py             observed changes, candidate documents and evidence packets
+src/cii/adapters/              dataset adapters (CISA KEV)
 src/cii/api.py                 local read-only /v2 API
 src/cii/dashboard.py           offline coverage page
 src/cii/data/industry_map.yaml RegKG's 50 industries mapped to sectors

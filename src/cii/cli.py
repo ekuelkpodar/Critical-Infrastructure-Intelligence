@@ -148,6 +148,71 @@ def cmd_coverage(cat, args):
                         "maturity", "src_rights_unreviewed", "known_gaps"]))
 
 
+def cmd_changes(cat, args):
+    from . import changes
+    sel = _select(cat, args) if (args.sectors or args.pilot) else sorted(cat.profiles)
+    try:
+        rep = changes.report(cat, _checkout(args), args.since, args.until, sel,
+                             EvidenceStore(args.db) if args.db else None)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    if args.packet:
+        from pathlib import Path
+        Path(args.packet).write_text(json.dumps(rep, indent=2), encoding="utf-8")
+        print(f"wrote evidence packet {args.packet}  sha256 {rep['packet_sha256']}")
+    if args.json:
+        return print(json.dumps(rep, indent=2))
+    sm = rep["summary"]
+    print(f"Observed changes {rep['since']} to {rep['until'] or 'latest on file'}  (RegKG {str(rep['regkg_commit'])[:12]})")
+    print(f"{sm['changes']} change dates across {sm['parts_with_changes']} parts; "
+          f"{sm['parts_not_held']} selected parts are not held and are absent, not unchanged.")
+    rows = []
+    for c in rep["changes"]:
+        docs = c["candidate_documents"]
+        cand = "-" if docs is None else ("none" if not docs else "; ".join(d["citation"] or "?" for d in docs[:3])
+                                         + (f" +{len(docs) - 3}" if len(docs) > 3 else ""))
+        rows.append([c["amendment_date"], c["citation"], c["units_changed"], c["removed"], cand, ",".join(c["sectors"])])
+    print(_table(rows, ["eCFR date", "part", "units", "removed", "candidate documents (unselected)", "sectors to look"]))
+    if rep["proposed_rules"]:
+        print("\nProposed rules naming a selected part (not binding):")
+        print(_table([[p["publication_date"], p["citation"], p["part_id"], p["comments_close_on"] or "-",
+                       ",".join(p["sectors"])] for p in rep["proposed_rules"]],
+                     ["published", "citation", "part", "comments close", "sectors"]))
+    print()
+    for c in rep["caveats"]:
+        print("* " + c)
+
+
+def cmd_review_queue(cat, args):
+    store = EvidenceStore(args.db)
+    q = ("SELECT a.assertion_id, a.kind, a.subject, a.predicate, a.object, a.source_id, a.method, s.status "
+         "FROM assertion a JOIN assertion_status s USING (assertion_id) WHERE s.status = ?")
+    params = [args.status]
+    if args.kind:
+        q += " AND a.kind = ?"
+        params.append(args.kind)
+    rows = [dict(r) for r in store.db.execute(q + " ORDER BY a.assertion_id LIMIT ?", (*params, args.limit))]
+    if args.json:
+        return print(json.dumps([store.get(r["assertion_id"]) for r in rows], indent=2))
+    print(_table([[r["assertion_id"], r["kind"], r["subject"], r["predicate"], r["object"][:40], r["method"]]
+                  for r in rows], ["assertion", "kind", "subject", "predicate", "object", "proposed by"]))
+    total = store.db.execute("SELECT COUNT(*) FROM assertion_status WHERE status = ?", (args.status,)).fetchone()[0]
+    print(f"\n{len(rows)} shown of {total} with status {args.status}. `cii decide` records a decision.")
+
+
+def cmd_decide(cat, args):
+    from .store import ReviewError
+    store = EvidenceStore(args.db)
+    try:
+        before = store.get(args.assertion)
+        store.decide(args.assertion, args.decision, args.actor, args.note)
+    except KeyError:
+        raise SystemExit(f"unknown assertion {args.assertion}")
+    except ReviewError as e:
+        raise SystemExit(f"refused: {e}")
+    print(f"{args.assertion}: {before['status']} -> {args.decision} by {args.actor}")
+
+
 def cmd_collect(cat, args):
     from .adapters import ADAPTERS
     from .collect import Collector, HttpTransport
@@ -227,6 +292,22 @@ def main(argv: list[str] | None = None) -> int:
     cov.add_argument("--db", help="evidence store with recorded target states")
     cov.add_argument("--as-of", help="report date (default: today)")
 
+    ch = add("changes", cmd_changes, "observed CFR changes and the sectors that might need to look", sectors=True)
+    ch.add_argument("--since", required=True, help="YYYY-MM-DD")
+    ch.add_argument("--until", help="YYYY-MM-DD")
+    ch.add_argument("--db", help="evidence store, to show reviewed activity links")
+    ch.add_argument("--packet", help="also write the report as a hash-stamped JSON evidence packet")
+    rq = add("review-queue", cmd_review_queue, "assertions waiting for a decision")
+    rq.add_argument("--db", required=True)
+    rq.add_argument("--status", default="candidate", choices=["candidate", "reviewed", "approved", "rejected"])
+    rq.add_argument("--kind", help="edge or fact")
+    rq.add_argument("--limit", type=int, default=50)
+    dec = add("decide", cmd_decide, "record your own review decision on one assertion")
+    dec.add_argument("assertion")
+    dec.add_argument("decision", choices=["reviewed", "approved", "rejected"])
+    dec.add_argument("--db", required=True)
+    dec.add_argument("--actor", required=True, help="who is deciding; must not be the proposer")
+    dec.add_argument("--note", default="")
     col = add("collect", cmd_collect, "fetch one dataset target (refused unless its source is verified)")
     col.add_argument("target")
     col.add_argument("--raw", required=True, help="directory for the raw artifact store")
