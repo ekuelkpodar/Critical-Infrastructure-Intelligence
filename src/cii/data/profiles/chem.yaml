@@ -2,7 +2,7 @@
 sector_id: chem
 taxonomy_version: 2026.12-1
 status: candidate
-owner: research-lead (role; named owner not yet assigned)
+owner: project-owner
 scope: Chemical plants, processes, chemicals, storage, releases, transport and suppliers.
 jurisdiction: US federal
 srma_candidate: DHS (CISA)

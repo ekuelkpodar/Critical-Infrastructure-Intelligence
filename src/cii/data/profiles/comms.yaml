@@ -2,7 +2,7 @@
 sector_id: comms
 taxonomy_version: 2026.12-1
 status: candidate
-owner: research-lead (role; named owner not yet assigned)
+owner: project-owner
 scope: Carriers, networks, spectrum, subsea and satellite links, equipment and outages.
 jurisdiction: US federal
 srma_candidate: DHS (CISA)

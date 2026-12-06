@@ -2,7 +2,7 @@
 sector_id: nuclear
 taxonomy_version: 2026.12-1
 status: candidate
-owner: research-lead (role; named owner not yet assigned)
+owner: project-owner
 scope: Reactors, fuel cycle, radioactive materials, waste, licensees and emergency zones.
 jurisdiction: US federal
 srma_candidate: DHS (CISA)

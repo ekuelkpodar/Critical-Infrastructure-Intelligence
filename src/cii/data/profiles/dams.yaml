@@ -2,7 +2,7 @@
 sector_id: dams
 taxonomy_version: 2026.12-1
 status: candidate
-owner: research-lead (role; named owner not yet assigned)
+owner: project-owner
 scope: Dam projects, owners, hydropower, levees, navigation locks and downstream dependencies.
 jurisdiction: US federal
 srma_candidate: DHS (CISA)

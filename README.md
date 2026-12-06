@@ -23,11 +23,17 @@ Early prototype. What exists today:
 | Coverage report with explicit denominators | done |
 | Append-only evidence store with three-actor review | done, not yet populated |
 | Three-valued assessment engine | done, ships with no real rules |
-| Collection adapters, ingestion, search, API, UI | **not started** |
+| RegKG bridge: shared IDs, read-only corpus and store reader, 50-industry map | done |
+| Dataset adapters, search, API, UI | **not started** |
 
-Nothing has been fetched from any source. No source's terms, endpoint or
-coverage has been confirmed by a person, so every planned job reports
-`needs_source_review`. See [docs/PLAN.md](docs/PLAN.md) for the roadmap.
+Legal text lives in [RegKG](https://github.com/ekuelkpodar/Regulatory-Intelligence-Knowledge-Graph),
+which this platform reads and never writes (ADR 0002). RegKG holds 23 of the
+45 CFR targets selected here; none is reviewed. This repository has fetched
+nothing itself, and no source's terms have been confirmed by a person, so
+every planned job reports `needs_source_review`.
+
+See [docs/PLAN.md](docs/PLAN.md) for the roadmap and
+[docs/REGKG_BASELINE.md](docs/REGKG_BASELINE.md) for the audit of RegKG.
 
 ## Use
 
@@ -39,6 +45,13 @@ cii sources
 cii sector-plan --dry-run --pilot        # the six rank-1 sectors
 cii sector-plan --dry-run --all --json
 cii sector-coverage --all
+
+# with a RegKG checkout
+export CII_REGKG_DIR=/path/to/Regulatory-Intelligence-Knowledge-Graph
+cii regkg-status                         # which CFR targets RegKG holds
+cii regkg-status --store var/all/canonical.sqlite   # plus assertion counts, read-only
+cii legacy-map                           # 50 industries -> 16 sectors
+cii sector-coverage --all                # now reflects RegKG's records
 pytest
 ```
 
@@ -56,6 +69,8 @@ src/cii/planner.py             deduplicated dry-run plan with a reproducible has
 src/cii/coverage.py            coverage records and L0-L7 maturity
 src/cii/store.py               append-only assertions, review events, target states
 src/cii/assess.py              applicable / not_applicable / unknown with a trace
+src/cii/regkg.py               read-only bridge to RegKG
+src/cii/data/industry_map.yaml RegKG's 50 industries mapped to sectors
 ```
 
 ## Ground rules
@@ -65,7 +80,7 @@ src/cii/assess.py              applicable / not_applicable / unknown with a trac
 - One canonical record per legal instrument or dataset, shared across sectors.
 - Every assertion carries its source, artifact, evidence and dates. The
   proposer, reviewer and approver must be three different actors; nothing is
-  approved automatically.
+  approved automatically. With one person on the project, nothing is approved.
 - Missing or conflicting facts produce `unknown`, never a guess.
 - Coverage is complete selected targets over selected targets. Counting
   profiles or planned jobs is not coverage.

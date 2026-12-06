@@ -2,7 +2,7 @@
 sector_id: crit-mfg
 taxonomy_version: 2026.12-1
 status: candidate
-owner: research-lead (role; named owner not yet assigned)
+owner: project-owner
 scope: Manufacturers, industrial sites, machinery, materials, suppliers and OT dependencies.
 jurisdiction: US federal
 srma_candidate: DHS (CISA)

@@ -2,7 +2,7 @@
 sector_id: it
 taxonomy_version: 2026.12-1
 status: candidate
-owner: research-lead (role; named owner not yet assigned)
+owner: project-owner
 scope: Cloud and data centers, software, DNS, identity, semiconductors and service dependencies.
 jurisdiction: US federal
 srma_candidate: DHS (CISA)

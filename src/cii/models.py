@@ -65,6 +65,8 @@ class Source(Strict):
     update_cadence: str = "unconfirmed"
     status: SourceStatus = SourceStatus.candidate
     adapter_status: Literal["none", "planned", "implemented"] = "none"
+    # The same source's id in RegKG's config/sources.json, where one exists.
+    regkg_source_id: str | None = None
     notes: str = ""
 
     _id = field_validator("source_id")(_check_id)

@@ -32,11 +32,11 @@ stay compatible with RegKG's existing 50-industry catalog.
 
 ## Legacy 50-industry catalog
 
-Not yet mapped: RegKG was not available when this was written. The intended
-attachment is additive: a mapping file of `legacy_industry_id -> [sector_id]`
-(many-to-many), with legacy IDs preserved unchanged and legacy targets
-resolved to the same canonical `(source, locator)` keys so no statute or
-document is duplicated.
+`industry_map.yaml` maps each of RegKG's 50 industry ids to zero or more
+sectors (many-to-many). RegKG ids are referenced unchanged; no entity is
+duplicated. Every pairing is unreviewed. Ten industries have no sector
+candidate and Dams has no industry. With a checkout, the map is validated
+against RegKG's own taxonomy and version. See ADR 0002.
 
 ## Consequences
 

@@ -2,7 +2,7 @@
 sector_id: fin
 taxonomy_version: 2026.12-1
 status: candidate
-owner: research-lead (role; named owner not yet assigned)
+owner: project-owner
 scope: Banks, payments, clearing, insurance, exchanges and critical providers.
 jurisdiction: US federal
 srma_candidate: Treasury

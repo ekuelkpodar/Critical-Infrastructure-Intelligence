@@ -2,7 +2,7 @@
 sector_id: energy
 taxonomy_version: 2026.12-1
 status: candidate
-owner: research-lead (role; named owner not yet assigned)
+owner: project-owner
 scope: Electricity, oil, gas, generation, transmission, pipelines, storage and fuel.
 jurisdiction: US federal
 srma_candidate: DOE

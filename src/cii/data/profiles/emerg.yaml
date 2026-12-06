@@ -2,7 +2,7 @@
 sector_id: emerg
 taxonomy_version: 2026.12-1
 status: candidate
-owner: research-lead (role; named owner not yet assigned)
+owner: project-owner
 scope: EMS, fire, law enforcement, emergency management, dispatch and mutual aid.
 jurisdiction: US federal
 srma_candidate: DHS (CISA)

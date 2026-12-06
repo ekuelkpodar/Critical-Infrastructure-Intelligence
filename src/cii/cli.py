@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import date
 
 from .catalog import CatalogError, load_catalog
 from .coverage import sector_coverage
 from .planner import build_plan
+from . import regkg
 from .store import EvidenceStore
 
 
@@ -75,8 +77,50 @@ def cmd_plan(cat, args):
     print(f"\nplan_hash {plan['plan_hash']}")
 
 
+def _checkout(args, required=True):
+    path = args.regkg or os.environ.get("CII_REGKG_DIR")
+    if not path:
+        if required:
+            raise SystemExit("pass --regkg PATH (a RegKG checkout) or set CII_REGKG_DIR")
+        return None
+    try:
+        return regkg.RegKGCheckout(path)
+    except FileNotFoundError as e:
+        raise SystemExit(str(e))
+
+
+def cmd_regkg_status(cat, args):
+    report = regkg.status_report(cat, _checkout(args), args.store)
+    if args.json:
+        return print(json.dumps(report, indent=2))
+    print(f"RegKG commit {report['regkg_commit']}  taxonomy {report['regkg_taxonomy_version']}  "
+          f"{report['regkg_parts_on_file']} parts on file")
+    print(f"{report['held']} of {report['cfr_targets']} CFR targets are held by RegKG. Nothing is reviewed.")
+    rows = [[r["canonical_id"], r["state"], r["sections"] if r["sections"] is not None else "-",
+             r["candidates_unreviewed"] if r["candidates_unreviewed"] is not None else "-", ",".join(r["sectors"])]
+            for r in report["targets"]]
+    print(_table(rows, ["canonical_id", "state", "sections", "unreviewed_candidates", "sectors"]))
+
+
+def cmd_legacy_map(cat, args):
+    try:
+        m = regkg.load_industry_map(cat, _checkout(args, required=False))
+    except ValueError as e:
+        raise SystemExit(str(e))
+    if args.json:
+        return print(json.dumps(m, indent=2))
+    print(f"RegKG taxonomy {m['regkg_taxonomy_version']}; every pairing is {m['status']}.")
+    print(_table([[s, ", ".join(i) or "-"] for s, i in m["by_sector"].items()], ["sector", "regkg industries"]))
+    print("\nno sector candidate: " + ", ".join(m["unmapped_industries"]))
+
+
 def cmd_coverage(cat, args):
-    states = EvidenceStore(args.db).target_states() if args.db else {}
+    states = {}
+    checkout = _checkout(args, required=False)
+    if checkout:
+        states.update(regkg.target_states(cat, checkout))
+    if args.db:
+        states.update(EvidenceStore(args.db).target_states())
     as_of = args.as_of or date.today().isoformat()
     reports = [sector_coverage(cat, sid, as_of, states) for sid in _select(cat, args)]
     if args.json:
@@ -91,6 +135,8 @@ def cmd_coverage(cat, args):
                      r["sources"]["rights_unreviewed"], len(r["known_gaps"])])
     print(f"Federal layer, as of {as_of}. Denominator = selected targets. "
           "Other layers have no selected targets yet (see --json).")
+    print("CFR states: " + ("from RegKG committed records; complete = on file, not reviewed."
+                            if checkout else "RegKG not consulted (pass --regkg)."))
     print(_table(rows, ["sector", "selected", "complete", "pct", "blocked", "unreviewed_links",
                         "maturity", "src_rights_unreviewed", "known_gaps"]))
 
@@ -103,6 +149,7 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(name, help=help_)
         p.set_defaults(fn=fn)
         p.add_argument("--json", action="store_true", help="machine-readable output")
+        p.add_argument("--regkg", help="path to a RegKG checkout (default: $CII_REGKG_DIR)")
         if sectors:
             p.add_argument("sectors", nargs="*", help="sector ids, labels or aliases")
             p.add_argument("--all", action="store_true", help="all 16 sectors")
@@ -114,6 +161,9 @@ def main(argv: list[str] | None = None) -> int:
     add("sources", cmd_sources, "show the source and rights registry")
     add("sector-plan", cmd_plan, "deduplicated collection plan", sectors=True).add_argument(
         "--dry-run", action="store_true", help="required: plan only, no network or writes")
+    add("regkg-status", cmd_regkg_status, "which CFR targets RegKG already holds").add_argument(
+        "--store", help="RegKG canonical.sqlite, opened read-only, for assertion counts")
+    add("legacy-map", cmd_legacy_map, "RegKG's 50 industries mapped to the 16 sectors")
     cov = add("sector-coverage", cmd_coverage, "coverage with explicit denominators", sectors=True)
     cov.add_argument("--db", help="evidence store with recorded target states")
     cov.add_argument("--as-of", help="report date (default: today)")

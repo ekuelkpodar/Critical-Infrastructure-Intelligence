@@ -2,7 +2,7 @@
 sector_id: water
 taxonomy_version: 2026.12-1
 status: candidate
-owner: research-lead (role; named owner not yet assigned)
+owner: project-owner
 scope: Utilities, watersheds, intakes, treatment, distribution, wastewater and power/chemical dependencies.
 jurisdiction: US federal
 srma_candidate: EPA
