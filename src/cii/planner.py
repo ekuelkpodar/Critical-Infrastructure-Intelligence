@@ -11,7 +11,7 @@ import json
 from .catalog import Catalog
 from .models import SourceStatus
 
-PLAN_SCHEMA = "cii.plan/1"
+PLAN_SCHEMA = "cii.plan/2"
 # Unmeasured planning defaults, used until a pilot fetch records real sizes.
 DEFAULT_ESTIMATES = {
     "cfr_part": (2, 750_000),
@@ -38,8 +38,13 @@ def _readiness(source) -> str:
     return "ready"
 
 
-def build_plan(catalog: Catalog, sector_ids: list[str]) -> dict:
-    """Return a dry-run plan. Same catalog + same sectors => identical plan_hash."""
+def build_plan(catalog: Catalog, sector_ids: list[str], held: dict[str, dict] | None = None) -> dict:
+    """Return a dry-run plan. Same catalog, sectors and held records => identical plan_hash.
+
+    `held` is regkg.target_states(): CFR targets RegKG already has on file.
+    Law is ingested by RegKG only, so a CFR job is either already held or is
+    work for RegKG's `add-part`; this platform fetches datasets and nothing else.
+    """
     selected = sorted(set(sector_ids))
     unknown = [s for s in selected if s not in catalog.profiles]
     if unknown:
@@ -71,7 +76,20 @@ def build_plan(catalog: Catalog, sector_ids: list[str]) -> dict:
         primary = next(t for t in catalog.targets.values() if t.source_id == src and t.locator == loc)
         d_req, d_bytes = DEFAULT_ESTIMATES[primary.kind]
         sectors = sorted(set().union(*job["targets"].values()))
+        is_law = primary.kind in ("cfr_part", "cfr_section")
+        rec = (held or {}).get(primary.target_id)
+        if not is_law:
+            action = "fetch"
+        elif held is None:
+            action = "regkg_unknown"   # no RegKG checkout consulted
+        elif rec is None:
+            action = "regkg_ingest"    # owner runs add-part in RegKG
+        else:
+            action = "held" if rec["state"] == "complete" else "regkg_resume"
         out_jobs.append({
+            "action": action,
+            "executor": "regkg" if is_law else "cii",
+            "regkg_content_hash": rec["content_hash"] if rec else None,
             "job_id": _job_id(src, loc),
             "source_id": src,
             "locator": loc,
@@ -102,9 +120,13 @@ def build_plan(catalog: Catalog, sector_ids: list[str]) -> dict:
         "target_references": references,
         "job_count": len(out_jobs),
         "deduplicated": references - len(out_jobs),
-        "est_requests": sum(j["est_requests"] for j in out_jobs),
-        "est_bytes": sum(j["est_bytes"] for j in out_jobs),
-        "readiness": {k: sum(1 for j in out_jobs if j["readiness"] == k)
+        "regkg_consulted": held is not None,
+        "actions": {k: sum(1 for j in out_jobs if j["action"] == k)
+                    for k in ("held", "regkg_resume", "regkg_ingest", "regkg_unknown", "fetch")},
+        # Estimates cover only what this platform would fetch itself.
+        "est_requests": sum(j["est_requests"] for j in out_jobs if j["executor"] == "cii"),
+        "est_bytes": sum(j["est_bytes"] for j in out_jobs if j["executor"] == "cii"),
+        "readiness": {k: sum(1 for j in out_jobs if j["executor"] == "cii" and j["readiness"] == k)
                       for k in ("ready", "needs_source_review", "blocked")},
         "by_source": by_source,
         "jobs": out_jobs,

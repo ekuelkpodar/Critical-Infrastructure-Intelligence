@@ -70,6 +70,22 @@ def test_states_come_from_committed_records(cat, checkout):
     assert fed["relevance_review"]["candidate"] == 11  # held is not reviewed
 
 
+def test_planner_separates_held_law_from_dataset_fetches(cat, checkout):
+    from cii.planner import build_plan
+    held = regkg.target_states(cat, checkout)
+    plan = build_plan(cat, ["chem"], held)
+    by = {j["locator"]: j for j in plan["jobs"]}
+    assert by["title:40/part:68"]["action"] == "held" and by["title:40/part:68"]["regkg_content_hash"]
+    assert by["title:40/part:355"]["action"] == "regkg_resume"
+    assert by["title:40/part:372"]["action"] == "regkg_ingest"
+    assert by["facility-search"]["action"] == "fetch" and by["facility-search"]["executor"] == "cii"
+    assert plan["actions"] == {"held": 2, "regkg_resume": 1, "regkg_ingest": 3, "regkg_unknown": 0, "fetch": 5}
+    assert plan["est_requests"] == 5  # datasets only; this platform never fetches law
+    assert plan["plan_hash"] == build_plan(cat, ["chem"], regkg.target_states(cat, checkout))["plan_hash"]
+    blind = build_plan(cat, ["chem"])
+    assert blind["actions"]["regkg_unknown"] == 6 and blind["plan_hash"] != plan["plan_hash"]
+
+
 def test_status_report(cat, checkout):
     r = regkg.status_report(cat, checkout)
     assert r["cfr_targets"] == 45 and r["held"] == 4 and r["regkg_parts_on_file"] == 3

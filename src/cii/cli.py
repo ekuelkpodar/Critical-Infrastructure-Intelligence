@@ -61,19 +61,26 @@ def cmd_sources(cat, args):
 def cmd_plan(cat, args):
     if not args.dry_run:
         raise SystemExit("only --dry-run is available: collection adapters are not implemented yet")
-    plan = build_plan(cat, _select(cat, args))
+    checkout = _checkout(args, required=False)
+    plan = build_plan(cat, _select(cat, args), regkg.target_states(cat, checkout) if checkout else None)
     if args.json:
         return print(json.dumps(plan, indent=2))
     print(f"DRY RUN (no network, no writes)  taxonomy {plan['taxonomy_version']}")
     print(f"sectors: {', '.join(plan['sectors'])}")
     print(f"{plan['target_references']} target references -> {plan['job_count']} jobs "
           f"({plan['deduplicated']} deduplicated)")
-    print(f"estimated {plan['est_requests']} requests, {plan['est_bytes'] / 1e6:.1f} MB (unmeasured defaults)")
-    print("readiness: " + ", ".join(f"{k}={v}" for k, v in plan["readiness"].items()))
+    a = plan["actions"]
+    if plan["regkg_consulted"]:
+        print(f"law (RegKG): {a['held']} held, {a['regkg_resume']} partial, {a['regkg_ingest']} to ingest with add-part")
+    else:
+        print(f"law (RegKG): {a['regkg_unknown']} jobs, status unknown (pass --regkg)")
+    print(f"datasets (here): {a['fetch']} to fetch, estimated {plan['est_requests']} requests, "
+          f"{plan['est_bytes'] / 1e6:.1f} MB (unmeasured defaults)")
+    print("dataset readiness: " + ", ".join(f"{k}={v}" for k, v in plan["readiness"].items()))
     print()
-    rows = [[j["job_id"], j["source_id"], j["locator"], j["priority"], j["readiness"], ",".join(j["sectors"])]
+    rows = [[j["job_id"], j["source_id"], j["locator"], j["priority"], j["action"], ",".join(j["sectors"])]
             for j in plan["jobs"]]
-    print(_table(rows, ["job_id", "source", "locator", "pri", "readiness", "sectors"]))
+    print(_table(rows, ["job_id", "source", "locator", "pri", "action", "sectors"]))
     print(f"\nplan_hash {plan['plan_hash']}")
 
 

@@ -42,8 +42,8 @@ breadth". That needs no network and no RegKG, so it came first:
 2. **Owner: decide which of the 22 CFR targets not held by RegKG to ingest**
    (`cii regkg-status` lists them) and run `add-part` there. This repository
    will not fetch law.
-3. **Make the planner RegKG-aware**: a CFR job for a part RegKG holds should
-   be reported as held, not as work to do.
+3. ~~Make the planner RegKG-aware~~ Done: law jobs are `held`, `regkg_resume`
+   or `regkg_ingest`; only dataset jobs count as fetches here.
 4. **Human review of the source registry** for the pilot datasets (EPA
    ECHO/SDWIS/TRI, EIA, CMS, openFDA, CISA KEV, NVD, BTS): endpoint, terms,
    rate limits, redistribution. No job is `ready` until then.
