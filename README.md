@@ -27,7 +27,8 @@ Early prototype. What exists today:
 | Dataset collector: allowlist, caps, hashed raw store, manifest, resume | done; no real adapter, every source still blocked |
 | Graph vocabulary, entity registry, bounded neighbourhood query | done |
 | Chemical prototype loader (facility, process, chemical, permit, enforcement, release, supplier) | done on synthetic records only |
-| Real dataset adapters, search, API, UI | **not started** |
+| Local read-only `/v2` API (loopback, no auth) and offline coverage page | done |
+| Real dataset adapters, search, product API with auth, analyst UI | **not started** |
 
 Legal text lives in [RegKG](https://github.com/ekuelkpodar/Regulatory-Intelligence-Knowledge-Graph),
 which this platform reads and never writes (ADR 0002). RegKG holds 23 of the
@@ -55,6 +56,8 @@ cii regkg-status                         # which CFR targets RegKG holds
 cii regkg-status --store var/all/canonical.sqlite   # plus assertion counts, read-only
 cii legacy-map                           # 50 industries -> 16 sectors
 cii sector-coverage --all                # now reflects RegKG's records
+cii dashboard --out coverage.html        # self-contained offline page
+cii serve                                # local read-only API, see docs/API.md
 pytest
 ```
 
@@ -77,6 +80,8 @@ src/cii/raw.py                 immutable content-addressed raw store and manifes
 src/cii/collect.py             gated, bounded dataset collection
 src/cii/graph.py               edge vocabulary, entities, neighbourhood, facts
 src/cii/chem.py                chemical-sector record schema and loader
+src/cii/api.py                 local read-only /v2 API
+src/cii/dashboard.py           offline coverage page
 src/cii/data/industry_map.yaml RegKG's 50 industries mapped to sectors
 ```
 

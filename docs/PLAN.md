@@ -56,7 +56,9 @@ breadth". That needs no network and no RegKG, so it came first:
    emits; loading creates entities and candidate edges and facts.
    **Still needed:** real records (after step 4), and a person to propose
    which provisions are relevant to which activity.
-7. **Read API (`/v2`)** over catalog, coverage and RegKG status.
+7. ~~Read API and coverage page~~ Done as a local, loopback-only, GET-only
+   API ([API.md](API.md)) and `cii dashboard`. **Still needed:** authentication
+   and tenancy before anything is exposed; changes, alerts and write endpoints.
 8. **Retrieval benchmark** of 100+ labeled questions before any vector or
    graph retrieval.
 

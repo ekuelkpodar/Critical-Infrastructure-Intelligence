@@ -1,0 +1,26 @@
+# Local read API (`/v2`)
+
+`cii serve [--db STORE] [--regkg CHECKOUT]` starts it on `127.0.0.1:8765`.
+
+**Not a product API.** There is no authentication or tenancy yet, so the
+server refuses any non-loopback address, accepts GET only and never writes.
+Reviewer and assessment endpoints from the roadmap (`POST /v2/assessments`,
+`POST /v2/review/decisions`, `/v2/alerts`, `/v2/changes`) are not built.
+
+Every response is `{"request_id", "data"}` or `{"request_id", "error": {"code", "message"}}`.
+Lists take `limit` (1-100) and an opaque `cursor`, and return `next_cursor`.
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /v2/sectors` | The 16 sectors and profile status |
+| `GET /v2/sectors/{id}` | One sector and its discovery-scope profile |
+| `GET /v2/sectors/{id}/coverage?as_of=YYYY-MM-DD` | Coverage per jurisdiction layer with denominators |
+| `GET /v2/sources` | Source and rights registry |
+| `GET /v2/plan?sector=a,b` | Dry-run plan (all sectors when omitted) |
+| `GET /v2/regkg` | Which CFR targets RegKG holds (needs `--regkg`) |
+| `GET /v2/entities/{id}` | An entity and its reviewed facts (needs `--db`) |
+| `GET /v2/graph/neighborhood?start=ID&depth=1..3&limit=1..100` | Reviewed edges with citations (needs `--db`) |
+
+Entity and graph answers contain `reviewed` or `approved` assertions only and
+no parameter widens that. To see candidates, use `cii neighborhood --include-candidates`
+on the machine that holds the store.

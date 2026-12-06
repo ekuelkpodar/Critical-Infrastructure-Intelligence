@@ -148,6 +148,45 @@ def cmd_coverage(cat, args):
                         "maturity", "src_rights_unreviewed", "known_gaps"]))
 
 
+def cmd_dashboard(cat, args):
+    from pathlib import Path
+    from . import dashboard
+    states = EvidenceStore(args.db).target_states() if args.db else {}
+    html = dashboard.render(cat, args.as_of or date.today().isoformat(), _checkout(args, required=False), states)
+    Path(args.out).write_text(html, encoding="utf-8")
+    print(f"wrote {args.out} ({len(html)} bytes)")
+
+
+def cmd_serve(cat, args):
+    from . import api
+    store = EvidenceStore(args.db) if args.db else None
+    try:
+        server = api.make_server(api.Context(cat, store, _checkout(args, required=False)), args.host, args.port)
+    except ValueError as e:
+        raise SystemExit(str(e))
+    print(f"read-only API on http://{args.host}:{args.port}/v2/sectors (loopback only, Ctrl-C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+
+def cmd_neighborhood(cat, args):
+    from . import graph
+    if not args.db:
+        raise SystemExit("--db is required")
+    statuses = graph.STATUSES if args.include_candidates else ("reviewed", "approved")
+    try:
+        out = graph.neighborhood(EvidenceStore(args.db), args.entity, args.depth, statuses, args.limit)
+    except graph.GraphError as e:
+        raise SystemExit(str(e))
+    if args.json:
+        return print(json.dumps(out, indent=2))
+    print(_table([[e["status"], e["subject"], e["predicate"], e["object"], e["source_id"]] for e in out["edges"]],
+                 ["status", "subject", "predicate", "object", "source"]))
+    print(f"\n{len(out['edges'])} edges, {len(out['nodes'])} nodes" + (" (truncated)" if out["truncated"] else ""))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="cii", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -174,6 +213,21 @@ def main(argv: list[str] | None = None) -> int:
     cov = add("sector-coverage", cmd_coverage, "coverage with explicit denominators", sectors=True)
     cov.add_argument("--db", help="evidence store with recorded target states")
     cov.add_argument("--as-of", help="report date (default: today)")
+
+    dash = add("dashboard", cmd_dashboard, "write a self-contained offline coverage page")
+    dash.add_argument("--out", required=True)
+    dash.add_argument("--db", help="evidence store with recorded target states")
+    dash.add_argument("--as-of")
+    srv = add("serve", cmd_serve, "local read-only /v2 API")
+    srv.add_argument("--db", help="evidence store")
+    srv.add_argument("--host", default="127.0.0.1")
+    srv.add_argument("--port", type=int, default=8765)
+    nb = add("neighborhood", cmd_neighborhood, "edges around one entity, with citations")
+    nb.add_argument("entity")
+    nb.add_argument("--db", help="evidence store")
+    nb.add_argument("--depth", type=int, default=1)
+    nb.add_argument("--limit", type=int, default=100)
+    nb.add_argument("--include-candidates", action="store_true", help="also show unreviewed edges, labelled")
 
     args = ap.parse_args(argv)
     try:

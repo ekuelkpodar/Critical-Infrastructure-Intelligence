@@ -1,0 +1,163 @@
+"""Local read-only API (/v2). GET only, loopback only, no authentication.
+
+Authentication and tenancy are not designed yet, so this server refuses to
+bind to anything but a loopback address. It never writes. Graph and entity
+answers contain reviewed or approved assertions only; candidates do not
+leave the store through the API.
+"""
+from __future__ import annotations
+
+import ipaddress
+import json
+import uuid
+from datetime import date
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+from . import graph, regkg
+from .coverage import sector_coverage
+from .planner import build_plan
+
+PUBLIC_STATUSES = ("reviewed", "approved")
+MAX_LIMIT = 100
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        self.status, self.code, self.message = status, code, message
+
+
+class Context:
+    def __init__(self, catalog, store=None, checkout=None):
+        self.catalog, self.store, self.checkout = catalog, store, checkout
+
+    def target_states(self) -> dict:
+        states = regkg.target_states(self.catalog, self.checkout) if self.checkout else {}
+        if self.store:
+            states.update(self.store.target_states())
+        return states
+
+
+def _int(q, name, default, lo, hi):
+    raw = q.get(name, [str(default)])[0]
+    if not raw.isdigit() or not lo <= int(raw) <= hi:
+        raise ApiError(400, "bad_parameter", f"{name} must be an integer {lo}..{hi}")
+    return int(raw)
+
+
+def _page(items: list[dict], key: str, q) -> dict:
+    """Cursor pagination over items sorted by a stable id."""
+    limit = _int(q, "limit", 50, 1, MAX_LIMIT)
+    cursor = q.get("cursor", [""])[0]
+    items = sorted(items, key=lambda i: i[key])
+    rest = [i for i in items if i[key] > cursor]
+    page = rest[:limit]
+    return {"items": page, "next_cursor": page[-1][key] if len(rest) > limit else None, "total": len(items)}
+
+
+def _sector(ctx, sid):
+    if sid not in ctx.catalog.sectors:
+        raise ApiError(404, "not_found", f"no sector {sid!r}")
+    return sid
+
+
+def route(ctx: Context, path: str, q: dict) -> dict:
+    cat = ctx.catalog
+    parts = [p for p in path.split("/") if p]
+    if parts[:1] != ["v2"]:
+        raise ApiError(404, "not_found", "unknown path; this API serves /v2")
+    parts = parts[1:]
+
+    if parts == ["sectors"]:
+        return {"taxonomy_version": cat.taxonomy.version, **_page(
+            [{**s.model_dump(), "profile_status": cat.profiles[s.sector_id].status} for s in cat.taxonomy.sectors],
+            "sector_id", q)}
+    if len(parts) == 2 and parts[0] == "sectors":
+        sid = _sector(ctx, parts[1])
+        return {"sector": cat.sectors[sid].model_dump(), "profile": cat.profiles[sid].model_dump(),
+                "note": "A profile is a discovery scope, not a statement that any rule applies."}
+    if len(parts) == 3 and parts[0] == "sectors" and parts[2] == "coverage":
+        as_of = q.get("as_of", [date.today().isoformat()])[0]
+        try:
+            date.fromisoformat(as_of)
+        except ValueError:
+            raise ApiError(400, "bad_parameter", "as_of must be YYYY-MM-DD")
+        return {**sector_coverage(cat, _sector(ctx, parts[1]), as_of, ctx.target_states()),
+                "regkg_consulted": ctx.checkout is not None}
+    if parts == ["sources"]:
+        # Registry facts only. There are no credentials in the registry to leak.
+        return _page([s.model_dump(mode="json") for s in cat.sources.values()], "source_id", q)
+    if parts == ["plan"]:
+        wanted = [s for v in q.get("sector", []) for s in v.split(",") if s] or sorted(cat.profiles)
+        for s in wanted:
+            _sector(ctx, s)
+        return build_plan(cat, wanted, regkg.target_states(cat, ctx.checkout) if ctx.checkout else None)
+    if parts == ["regkg"]:
+        if not ctx.checkout:
+            raise ApiError(503, "regkg_not_configured", "the server was started without a RegKG checkout")
+        return regkg.status_report(cat, ctx.checkout)
+
+    if parts and parts[0] in ("entities", "graph"):
+        if not ctx.store:
+            raise ApiError(503, "store_not_configured", "the server was started without an evidence store")
+        if len(parts) == 2 and parts[0] == "entities":
+            ent = ctx.store.entity(parts[1])
+            if ent is None:
+                raise ApiError(404, "not_found", f"no entity {parts[1]!r}")
+            facts = [f.model_dump() for f in graph.facts_for(ctx.store, parts[1], PUBLIC_STATUSES)]
+            return {"entity": ent, "facts": facts, "statuses": list(PUBLIC_STATUSES),
+                    "note": "The label is as first seen in a source; it is not proof of identity."}
+        if parts == ["graph", "neighborhood"]:
+            start = q.get("start", [""])[0]
+            if not start:
+                raise ApiError(400, "bad_parameter", "start is required")
+            depth = _int(q, "depth", 1, 1, graph.MAX_DEPTH)
+            limit = _int(q, "limit", 50, 1, MAX_LIMIT)
+            return graph.neighborhood(ctx.store, start, depth, PUBLIC_STATUSES, limit)
+    raise ApiError(404, "not_found", f"unknown path /{'/'.join(['v2'] + parts)}")
+
+
+def handle(ctx: Context, method: str, target: str) -> tuple[int, dict]:
+    """Pure request handler: returns (status, body). Used by the server and by tests."""
+    request_id = uuid.uuid4().hex
+    try:
+        if method != "GET":
+            raise ApiError(405, "method_not_allowed", "this API is read-only")
+        u = urlsplit(target)
+        return 200, {"request_id": request_id, "data": route(ctx, u.path, parse_qs(u.query))}
+    except ApiError as e:
+        return e.status, {"request_id": request_id, "error": {"code": e.code, "message": e.message}}
+    except Exception:  # never leak internals
+        return 500, {"request_id": request_id, "error": {"code": "internal", "message": "internal error"}}
+
+
+def check_bind(host: str) -> None:
+    try:
+        ok = host == "localhost" or ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        ok = False
+    if not ok:
+        raise ValueError(f"refusing to bind to {host!r}: without authentication this API is loopback-only")
+
+
+def make_server(ctx: Context, host: str = "127.0.0.1", port: int = 8765) -> HTTPServer:
+    check_bind(host)
+
+    class Handler(BaseHTTPRequestHandler):
+        def _respond(self):
+            status, body = handle(ctx, self.command, self.path)
+            data = json.dumps(body).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("X-Request-Id", body["request_id"])
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+        do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = _respond
+
+        def log_message(self, fmt, *args):  # access log line with the request id comes from the caller
+            pass
+
+    # Single-threaded on purpose: requests share one SQLite connection.
+    return HTTPServer((host, port), Handler)

@@ -89,7 +89,8 @@ def _now() -> str:
 
 class EvidenceStore:
     def __init__(self, path: str = ":memory:"):
-        self.db = sqlite3.connect(path)
+        # One connection; callers must not use it from two threads at once.
+        self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys = ON")
         self.db.executescript(_DDL)
