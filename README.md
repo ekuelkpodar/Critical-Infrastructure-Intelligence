@@ -24,7 +24,7 @@ Early prototype. What exists today:
 | Append-only evidence store with three-actor review | done, not yet populated |
 | Three-valued assessment engine | done, ships with no real rules |
 | RegKG bridge: shared IDs, read-only corpus and store reader, 50-industry map | done |
-| Dataset collector: allowlist, caps, hashed raw store, manifest, resume | done; one adapter (CISA KEV), every source still blocked pending your review |
+| Dataset collector: allowlist, caps, hashed raw store, manifest, resume, refresh | done; adapters for CISA KEV and openFDA enforcement (both run live) and EIA (waiting for a key); three sources approved by the owner, the rest blocked |
 | Source review packets with quoted terms | written for 6 sources; 3 unreadable; [docs/source-review](docs/source-review/README.md) |
 | Graph vocabulary, entity registry, bounded neighbourhood query | done |
 | Chemical prototype loader (facility, process, chemical, permit, enforcement, release, supplier) | done on synthetic records only |
