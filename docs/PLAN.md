@@ -8,8 +8,8 @@ repository stands against them.
 
 RegKG is the canonical legal store and this platform reads it (ADR 0002).
 The audit of RegKG at a pinned commit is in [REGKG_BASELINE.md](REGKG_BASELINE.md).
-Its main finding: RegKG's README and the roadmap say 14 CFR parts are held,
-but 147 are on file, with 65,044 unreviewed candidates.
+Its main finding: the roadmap says 14 CFR parts are held, but RegKG now holds
+all 168 parts its catalog names, with 69,667 unreviewed candidates.
 
 ## Phase status
 
@@ -37,10 +37,11 @@ breadth". That needs no network and no RegKG, so it came first:
 
 ## Next steps, in order
 
-1. **Owner: bring RegKG's README up to date** with the 147-part corpus, so
-   the two repositories and the roadmap stop disagreeing.
+1. **Owner: merge or discard RegKG branch `claude/readme-corpus-refresh`**,
+   which corrects the last four README passages that described 14 parts.
 2. **Owner: decide which of the 22 CFR targets not held by RegKG to ingest**
-   (`cii regkg-status` lists them) and run `add-part` there. This repository
+   (`cii regkg-status` lists them). None is in RegKG's catalog, so each must
+   be added there before `add-part` can load it. This repository
    will not fetch law.
 3. ~~Make the planner RegKG-aware~~ Done: law jobs are `held`, `regkg_resume`
    or `regkg_ingest`; only dataset jobs count as fetches here.
@@ -84,7 +85,7 @@ the owner to re-run RegKG's ingestion; nothing here schedules it.
 
 The project has one person. Independent review needs two beyond the
 proposer, so nothing can be `approved` yet; see ADR 0002 for how single-person
-review is labelled. 65,044 candidates in RegKG plus everything here is far
+review is labelled. 69,667 candidates in RegKG plus everything here is far
 more than one reviewer can clear, so review should be scoped to one narrow
 slice (for example 40 CFR 68 for the chemical prototype) before anything else
 is ingested.

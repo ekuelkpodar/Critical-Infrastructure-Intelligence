@@ -1,50 +1,51 @@
 # RegKG baseline (roadmap Phase 0)
 
-Audit of `ekuelkpodar/Regulatory-Intelligence-Knowledge-Graph`, read-only, on
-2026-12-06. Everything below was observed at the pinned commit; nothing in
-RegKG was changed.
+Audit of `ekuelkpodar/Regulatory-Intelligence-Knowledge-Graph`, read-only,
+first on 2026-12-06 at commit `ce2d478` and repeated on 2026-12-07 at the
+commit below. Everything here was observed at that commit.
 
 ## Pin
 
 | | |
 | --- | --- |
-| Commit | `ce2d478f6a5e04f3a364c73171a8b44063dd4fb3` (2026-12-06T06:57:16Z) |
+| Commit | `dcb9b0362a3855b3a9ec520ae0b3bd4d559602dc` (2026-12-07) |
 | Branch | `claude/serene-dijkstra-seew05` (default) |
-| Clone | shallow, depth 1 |
 
 ## Tests at the pin
 
 | Command | Result |
 | --- | --- |
-| `python scripts/test.py` | 3 tests, OK |
-| `python -m pytest` | 1141 passed, 16 skipped in 44.17s |
+| `python scripts/test.py` | OK |
+| `python -m pytest` | 1236 passed, 16 skipped in 52.87s |
 
-The skipped tests include the browser checks, whose Playwright browsers are
-not all available in this environment. They were not run.
+The skipped tests were not run here.
 
 ## Counts: documented versus committed
 
 | Item | README / CLAUDE.md say | Observed at the pin |
 | --- | --- | --- |
 | Industry profiles | 50 | 50 |
-| Authorities | 83 | 83 |
-| Registered sources | 32, 4 with adapters | 32, 4 with adapters |
 | `industry-plan --dry-run --all` | 195 references, 168 jobs | 195 references, 168 jobs, 36 unresolved targets |
-| Plan job states | 14 parts held | **146 succeeded, 1 partial, 21 planned** |
-| CFR parts with a committed manifest | 14 | **147** |
-| Sections | 718 | **16,722** |
-| Appendices | 7 | **369** |
-| Observed section versions | 980 | **24,868** |
-| Pattern-matched candidates | 3,122 | **65,044** |
+| Plan job states | all 168 held | 168 succeeded |
+| CFR parts with a committed manifest | 168 in 24 titles | 168 in 24 titles |
+| Records per part | five | 168 each of manifest, links, candidates, retrieval baseline, FR text |
+| Sections | 18,141 | 18,141 |
+| Appendices | 435 | 435 |
+| Observed section versions | 27,649 | 27,649 |
+| Snapshots | 8,614 | 8,614 |
+| Pattern-matched candidates | 69,667 | 69,667 |
+| Federal Register text records | 4,559 (3,622 distinct) | 4,559 (3,622 distinct) |
 | Reviewed or approved assertions | none | none on file; the store itself is not in the repository |
 
-**The README and CLAUDE.md are stale.** The last commits loaded about 133
-more parts ("Add the records of further catalog parts as they finish
-loading") without updating the prose. The roadmap PDF repeats the stale
-14-part figures. Use the committed records, not the README, for any baseline.
+The headline figures now agree with the committed records. RegKG's
+twenty-third session loaded every remaining catalog part and updated the
+prose (its ADR 0024). Four README passages still described the earlier
+14-part corpus; they are corrected on RegKG branch
+`claude/readme-corpus-refresh` (commit `da7f6e5`, documentation only, not
+merged). The roadmap PDF still repeats the 14-part figures.
 
-One part is `partial`: it has a manifest but lacks one companion record
-(146 Federal Register text records for 147 manifests).
+Change since the first audit (`ce2d478`): 147 parts became 168, the one
+partial part is complete, and candidates rose from 65,044 to 69,667.
 
 ## What is and is not in the repository
 
@@ -83,7 +84,7 @@ These are RegKG's own standing rules and bind anything that shares its store:
 | --- | --- |
 | CFR targets here | 45 |
 | Already held by RegKG | 23 |
-| Not held | 22 (listed by `cii regkg-status`) |
+| Not held | 22 (listed by `cii regkg-status`); none is in RegKG's catalog, so each would first have to be added there by the owner |
 | Source ids shared with RegKG's registry | 25, all resolve |
 | RegKG industries mapped to sectors | 40 of 50; 10 have no sector candidate; Dams has no industry |
 
