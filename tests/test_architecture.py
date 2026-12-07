@@ -24,7 +24,7 @@ LAYERS = [
     ("evidence", {"store", "assess", "graph", "modules"}),
     ("integration", {"regkg", "collect", "adapters", "datasets", "changes"}),
     ("modules", {"sectors", "engines", "chem"}),
-    ("application", {"api", "dashboard", "cli"}),
+    ("application", {"api", "dashboard", "cli", "evaluate"}),
 ]
 RANK = {name: i for i, (_, names) in enumerate(LAYERS) for name in names}
 

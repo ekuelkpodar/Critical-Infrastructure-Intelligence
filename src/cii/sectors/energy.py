@@ -31,7 +31,8 @@ def _load(rec, mint, edge, fact) -> None:
         fact(plant, "net_generation_as_reported",
              {"period": rec["period"], "fuel": rec.get("fuel2002"), "value": rec["generation"],
               "units": rec.get("generation-units")},
-             {**ident, "fuel2002": rec.get("fuel2002"), "generation": rec["generation"]}, iso(str(rec["period"])))
+             {**ident, "fuel2002": rec.get("fuel2002"), "generation": rec["generation"],
+              "generation-units": rec.get("generation-units")}, iso(str(rec["period"])))
 
 
 MODULE = register(Module(

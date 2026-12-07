@@ -63,7 +63,7 @@ earlier documents.
 | 7 | External repositories through versioned interfaces | RegKG only. No other repository has been read or integrated |
 | 8 | Independent sector dashboards, apps, deployments | Read-only API and coverage page can be scoped to a sector. No per-sector application beyond that |
 | 9 | Cross-sector reasoning, evidence, temporal analytics | Evidence-backed and dated assertions exist; the changes report is the only temporal analysis. No cross-sector reasoning |
-| 10 | Authentication, authorization, provenance, review, evaluation, tenant isolation | Provenance and review exist. Authentication, authorization, evaluation and tenant isolation: **not built** |
+| 10 | Authentication, authorization, provenance, review, evaluation, tenant isolation | Provenance and review exist. Evaluation: a harness with a synthetic gold set and a citation audit; no reviewed gold set. Authentication, authorization and tenant isolation: **not built** |
 
 ## External repositories
 

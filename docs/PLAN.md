@@ -26,7 +26,7 @@ for anything architectural.
 | 1 Sector model | Exactly 16 stable IDs, no alias collisions, deterministic validation, legacy taxonomy compatible | Done. 50 RegKG industries mapped to sectors, unreviewed |
 | 2 Planner and coverage | Shared targets become one job; dry run has no network or writes; explicit denominators | Done. Coverage reads RegKG's committed records |
 | 3 Bounded pilot | Fixtures, hashes, reproducible manifests for six sectors | Partly. Legal half: RegKG's default branch holds 23 of 45 CFR targets (44 on its pull request 9). Datasets: 3 of 25 targets have an adapter (KEV and openFDA fetched live, EIA waiting for a key); 3 of 57 sources approved |
-| 4 Review and usability | Reviewer gate, citation accuracy, benchmark | Review rules exist in both stores; nothing reviewed; no benchmark |
+| 4 Review and usability | Reviewer gate, citation accuracy, benchmark | Review rules exist in both stores; nothing reviewed; `cii evaluate` runs a synthetic gold set and a citation audit, no reviewed benchmark |
 | 5-8 | Expansion, entities, analytics, production | Not started |
 
 ## What was built first, and why

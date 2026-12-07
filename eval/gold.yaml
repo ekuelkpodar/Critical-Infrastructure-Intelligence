@@ -1,0 +1,67 @@
+# Gold questions for `cii evaluate`.
+#
+# The corpus is the synthetic fixtures under tests/fixtures: hand-written records
+# that describe nothing real. Answers are known because the fixtures were written
+# by hand. This is a regression check. It is NOT a reviewed benchmark over real
+# data: that needs a reviewer, and the project has none yet.
+#
+# expect: a value, a list of nodes (edge questions), {several: [...]} for a fact
+# with more than one value on record, or "unknown" when the platform must not answer.
+schema: cii.eval/1
+title: Synthetic regression set
+corpus_is: synthetic
+corpus:
+  - {target_id: ds-cisa-kev, file: ../tests/fixtures/synthetic_kev.json}
+  - {target_id: ds-openfda-enforcement, file: ../tests/fixtures/synthetic_openfda.json, split_by_path: true}
+  - {target_id: ds-eia-open-data, file: ../tests/fixtures/synthetic_eia.json}
+  - {target_id: ds-epa-frs-facilities, file: ../tests/fixtures/synthetic_frs.zip}
+questions:
+  # --- cyber engine (CISA KEV) ---
+  - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
+  - {id: kev-due-2, ask: fact, entity: [vulnerability, cve, CVE-1999-00002], key: cisa_due_date, expect: "2026-01-23"}
+  - {id: kev-affects-1, ask: edge, entity: [vulnerability, cve, CVE-1999-00001], predicate: AFFECTS,
+     expect: [[product, cisa-kev-product, Fictional Vendor/Imaginary Router]]}
+  - {id: kev-vendor-products, ask: edge, direction: in, entity: [organization, cisa-kev-vendor, Fictional Vendor], predicate: PRODUCED_BY,
+     expect: [[product, cisa-kev-product, Fictional Vendor/Imaginary Router], [product, cisa-kev-product, Fictional Vendor/Imaginary Switch]]}
+  - {id: kev-ransomware-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: known_ransomware_campaign_use_as_reported, expect: "Unknown",
+     why: "The source's own word is 'Unknown'; that is its answer, not ours."}
+  - {id: kev-ransomware-2-absent, ask: fact, entity: [vulnerability, cve, CVE-1999-00002], key: known_ransomware_campaign_use_as_reported, expect: unknown,
+     why: "The source left the field out for this entry."}
+  - {id: kev-not-listed, ask: fact, entity: [vulnerability, cve, CVE-1999-99999], key: listed_in_cisa_kev_on, expect: unknown,
+     why: "Not in the corpus. Absence from a held copy is not a finding that it is unlisted."}
+  # --- health sector (openFDA enforcement) ---
+  - {id: fda-class, ask: fact, entity: [recall, openfda-recall, X-DR-0001-1999], key: classification_as_reported, expect: "Class II"}
+  - {id: fda-category, ask: fact, entity: [recall, openfda-recall, X-DE-0002-1999], key: category, expect: device}
+  - {id: fda-report-date, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: report_date, expect: "19990201"}
+  - {id: fda-firm-recalls, ask: edge, entity: [organization, openfda-firm, Synthetic Firm 1 (test data)], predicate: NAMED_IN,
+     expect: [[recall, openfda-recall, X-DR-0001-1999], [recall, openfda-recall, X-DE-0001-1999], [recall, openfda-recall, X-FO-0001-1999]]}
+  - {id: fda-status-never-loaded, ask: fact, entity: [recall, openfda-recall, X-DR-0001-1999], key: status, expect: unknown,
+     why: "Lifecycle fields are deliberately not loaded: the source says its recall data should not drive alerts."}
+  - {id: fda-termination-never-loaded, ask: fact, entity: [recall, openfda-recall, X-DR-0001-1999], key: termination_date, expect: unknown}
+  - {id: fda-no-such-recall, ask: fact, entity: [recall, openfda-recall, X-DR-9999-1999], key: classification_as_reported, expect: unknown}
+  # --- energy sector (EIA) ---
+  - {id: eia-fuel-a, ask: edge, entity: [facility, eia-plant, "99991"], predicate: USES_FUEL, expect: [[fuel, eia-fuel, NG]]}
+  - {id: eia-state-b, ask: edge, entity: [facility, eia-plant, "99992"], predicate: LOCATED_IN, expect: ["jurisdiction:US-ZZ"]}
+  - {id: eia-generation-a, ask: fact, entity: [facility, eia-plant, "99991"], key: net_generation_as_reported,
+     expect: {fuel: NG, period: "1999", units: megawatthours, value: "123.4"}}
+  - {id: eia-generation-b-null, ask: fact, entity: [facility, eia-plant, "99992"], key: net_generation_as_reported, expect: unknown,
+     why: "The source gave null. Null is not zero."}
+  # --- chemical sector (EPA FRS) ---
+  - {id: frs-state, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: LOCATED_IN, expect: ["jurisdiction:US-DE"]}
+  - {id: frs-city-a, ask: fact, entity: [facility, epa-frs, "990000000001"], key: city_as_reported, expect: TESTVILLE}
+  - {id: frs-programs-a, ask: fact, entity: [facility, epa-frs, "990000000001"], key: listed_under_program_id,
+     expect: {several: [{id: DET000000001, program: RCRAINFO}, {id: 00000DETST1, program: TRIS}]}}
+  - {id: frs-city-b-blank, ask: fact, entity: [facility, epa-frs, "990000000002"], key: city_as_reported, expect: unknown,
+     why: "The source left the city blank."}
+  - {id: frs-coordinates-b-blank, ask: fact, entity: [facility, epa-frs, "990000000002"], key: coordinates_as_reported, expect: unknown}
+  - {id: frs-outside-pilot, ask: fact, entity: [facility, epa-frs, "990000000003"], key: city_as_reported, expect: unknown,
+     why: "In the file but outside the pilot scope (no TRI link), so never loaded."}
+  - {id: frs-handles-not-claimed, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: HANDLES, expect: unknown,
+     why: "FRS identifies a facility. It says nothing about what the facility handles."}
+  - {id: frs-same-as-not-claimed, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: SAME_AS, expect: unknown,
+     why: "Identity across systems is a person's judgement; no loader may propose it."}
+  - {id: frs-relevance-not-claimed, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: RELEVANT_TO_ACTIVITY, expect: unknown,
+     why: "No loader may say a rule is relevant to a facility."}
+  # --- across sectors ---
+  - {id: cross-eia-plant-is-not-an-frs-facility, ask: fact, entity: [facility, epa-frs, "99991"], key: city_as_reported, expect: unknown,
+     why: "An EIA plant code is not an FRS registry id; namespaces are never mixed."}

@@ -7,7 +7,7 @@ layer.
 ```mermaid
 flowchart TB
   subgraph APP["application (per-sector deployments are scoped instances of these)"]
-    cli; api; dashboard
+    cli; api; dashboard; evaluate
   end
   subgraph MOD["modules (never import each other)"]
     chem["sectors/chem"]; health["sectors/health"]; energy["sectors/energy"]; cyber["engines/cyber"]
@@ -38,7 +38,7 @@ flowchart TB
 | evidence | `store`, `assess`, `graph`, `modules` | catalog and below |
 | integration | `regkg`, `collect`, `adapters`, `datasets`, `changes` | evidence and below |
 | modules | `sectors/*`, `engines/*` (`chem` shim) | integration and below; **never another module** |
-| application | `api`, `dashboard`, `cli` | everything below |
+| application | `api`, `dashboard`, `cli`, `evaluate` | everything below |
 
 Two deferred imports exist on purpose and are the only upward references:
 the registry (`modules.load_all`) imports the built-in module list, and

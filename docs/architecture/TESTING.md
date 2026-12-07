@@ -28,7 +28,29 @@ Rules for tests:
 
 Not covered yet: load and performance, concurrency (the store has one
 writer), browser tests of the coverage page, security testing of an
-authenticated API (none exists), evaluation against a gold set (none exists).
+authenticated API (none exists), evaluation against a reviewed gold set over
+real data (only a synthetic one exists).
+
+## Evaluation
+
+`cii evaluate` builds a store from the synthetic fixtures through the real
+collector and loaders, then asks the questions in `eval/gold.yaml` twice: in
+the default view (reviewed evidence only) and in the candidate view. It
+reports answers that are correct, wrong, or wrongly "unknown"; cases where
+it must say "unknown" and does, or answers without evidence; whether each
+cited artifact exists and still verifies, whether the assertion repeats
+what the record says, and whether the cited fragment carries the answer;
+and any default-view answer resting on unreviewed evidence. Anything short
+of a full score exits non-zero.
+
+`cii evaluate --audit --db ... --raw ...` re-checks every assertion in a
+real store against the artifact it cites. It shows that what was written
+matches what was fetched. It does not show the source is right, and it is
+not a review. A fragment whose keys are not record fields (a record hash,
+for instance) is only checked for pointing at a record that exists.
+
+The gold set's answers are known because its corpus is hand-written. It
+guards against regressions; it is not a benchmark of real-world accuracy.
 
 ## Acceptance criteria
 
@@ -52,7 +74,7 @@ Measured on 2026-12-07 at this commit.
 | A14 | Documents that contradict the code | 0 known | 0 known after the audit's nine corrections |
 | A15 | API endpoints reachable without authentication off-loopback | 0 | 0 (the server refuses to bind off loopback; there is no authentication) |
 | A16 | Tenant isolation test | passes | **does not exist** |
-| A17 | Evaluation benchmark in CI | runs | **does not exist** |
+| A17 | Evaluation benchmark in CI | runs | **runs on a synthetic gold set** (28 questions, all pass). No reviewed gold set over real data |
 | A18 | External repositories integrated through a pinned interface | each one audited first | 1 (RegKG); others not audited |
 
 Expansion to all 16 sectors should wait for A13 to reach 3 of 3, because two

@@ -33,6 +33,7 @@ Early prototype. What exists today:
 | Changes report: observed CFR changes, candidate documents, sectors to look, evidence packet | done; runs on RegKG's committed records, and with `--raw` on fetched datasets (KEV entries and openFDA recall reports dated in the window) |
 | Dataset loader: fetched records become entities and candidate assertions citing the raw artifact | done for CISA KEV and openFDA; nothing loaded is reviewed |
 | Review queue and decision commands | done |
+| Evaluation: gold questions and a citation audit (`cii evaluate`) | done on a synthetic gold set, run in CI; no reviewed gold set over real data |
 | Local read-only `/v2` API (loopback, no auth) | done |
 | Evidence console: one offline page (no scripts) with sectors, datasets, evidence counts, modules, law and sources; one-sector view | done (`cii dashboard`) |
 | Search, product API with authentication and tenant isolation, analyst UI, evaluation benchmark | **not started** |
@@ -76,6 +77,8 @@ cii changes --since 2025-01-01 chem --packet packet.json   # hash-stamped eviden
 cii modules                                                # sector and engine modules and what each adds
 cii serve --sector chem                                    # one sector application (read-only, loopback)
 cii dashboard --out console.html --raw var/raw --db var/cii.sqlite   # the evidence console, all sectors
+cii evaluate                              # score the gold questions on the synthetic corpus
+cii evaluate --audit --db var/cii.sqlite --raw var/raw   # re-check a store's citations against what was fetched
 cii dashboard --out chem.html --sector chem                # the same page for one sector
 cii collect ds-cisa-kev --live --raw var/raw                # fetch an approved dataset
 cii load ds-cisa-kev --raw var/raw --db var/cii.sqlite     # unreviewed entities and candidate assertions

@@ -23,7 +23,7 @@ In priority order. "Accept when" is the test that closes the item.
 | P3 | Tenant isolation: store and raw directory per tenant | a test with two tenants shows neither can read, list or infer the other's entities, by id or by search |
 | P4 | Review in the product: queue, evidence view, decision with reason | a decision made through the API is recorded with actor and is subject to the three-actor rule |
 | P5 | Audit log of reads of private data | every private read has an append-only record |
-| P6 | Evaluation harness | citation accuracy and abstention rate reported in CI against a reviewed gold set |
+| P6 | Evaluation harness. **Partly done:** `cii evaluate` scores 28 gold questions on the synthetic corpus in CI (accuracy, abstention, citation checks) and `--audit` re-checks any store's citations. **Still needed:** a gold set over real data, which needs a reviewer | citation accuracy and abstention rate reported in CI against a reviewed gold set |
 | P7 | Search across held evidence, with citations | a query returns sourced passages or abstains; never generated text without a citation |
 
 ## Engines

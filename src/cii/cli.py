@@ -279,6 +279,54 @@ def cmd_load(cat, args):
     print(json.dumps(result, indent=2))
 
 
+def cmd_evaluate(cat, args):
+    import tempfile
+    from . import evaluate
+    from .adapters import ADAPTERS
+    from .raw import RawStore
+    if args.audit:
+        if not (args.db and args.raw):
+            raise SystemExit("--audit needs --db and --raw")
+        out = evaluate.audit(EvidenceStore(args.db), cat, RawStore(args.raw), ADAPTERS)
+        if args.json:
+            print(json.dumps(out, indent=2))
+        else:
+            print(f"{out['assertions']} assertions re-checked against the artifacts they cite")
+            print(_table([[src, c["matches"], c["mismatch"], c["unresolved"], c["not_checkable"]]
+                          for src, c in sorted(out["by_source"].items())],
+                         ["source", "match the record", "mismatch", "artifact missing", "not checkable"]))
+            for e in out["examples"]:
+                print(f"  {e['problem']}: {e['assertion_id']} ({e['source_id']})")
+            print("\n" + ("PASS" if out["passed"] else "FAIL") + ". " + out["note"])
+        return 0 if out["passed"] else 1
+    try:
+        gold = evaluate.load_gold(args.gold)
+        with tempfile.TemporaryDirectory() as tmp:
+            store, raw = evaluate.build_corpus(gold, cat, ADAPTERS, tmp)
+            out = evaluate.run(gold, store, cat, raw, ADAPTERS)
+    except (OSError, evaluate.GoldError) as e:
+        raise SystemExit(str(e))
+    if args.json:
+        print(json.dumps(out, indent=2))
+        return 0 if out["passed"] else 1
+    o, c, d = out["outcomes"], out["citations"], out["default_view"]
+    print(f"{out['gold']} ({out['corpus_is']} corpus): {out['questions']} questions")
+    print(f"  answered correctly        {out['accuracy']['correct']} of {out['accuracy']['of']}"
+          f"  (wrong {o['wrong']}, wrongly said unknown {o['missed']})")
+    print(f"  said unknown when it must {out['abstention']['abstained']} of {out['abstention']['of']}"
+          f"  (answered without evidence {o['unsupported']})")
+    print(f"  citations                 {c['given']} given; {c['artifact_found_and_hash_verified']} artifacts verified; "
+          f"{c['match_the_source_record']} match the record; {c['carry_the_answer']} carry the answer")
+    print(f"  default view              {d['answers']} answers; {d['resting_on_unreviewed_evidence']} resting on "
+          f"unreviewed evidence")
+    for r in out["rows"]:
+        if r["outcome"] in ("wrong", "missed", "unsupported") or r["citation_problems"]:
+            print(f"  ! {r['id']}: {r['outcome']}; expected {json.dumps(r['expected'])}, got {json.dumps(r['answer'])}"
+                  + "".join(f"\n      {p}" for p in r["citation_problems"]))
+    print("\n" + ("PASS" if out["passed"] else "FAIL") + ". " + out["note"])
+    return 0 if out["passed"] else 1
+
+
 def cmd_dashboard(cat, args):
     from pathlib import Path
     from . import dashboard
@@ -389,6 +437,11 @@ def main(argv: list[str] | None = None) -> int:
     ld.add_argument("--raw", required=True, help="raw artifact store written by collect")
     ld.add_argument("--db", required=True, help="evidence store")
     ld.add_argument("--actor", default="cii-loader", help="recorded as the proposer")
+    ev = add("evaluate", cmd_evaluate, "score the gold questions, or re-check a store's citations (no network)")
+    ev.add_argument("--gold", default="eval/gold.yaml", help="gold set to score (default: eval/gold.yaml)")
+    ev.add_argument("--audit", action="store_true", help="instead, re-check every assertion in --db against --raw")
+    ev.add_argument("--db", help="evidence store to audit")
+    ev.add_argument("--raw", help="raw artifact store the evidence cites")
     dash = add("dashboard", cmd_dashboard, "write a self-contained offline coverage page")
     dash.add_argument("--out", required=True)
     dash.add_argument("--sector", action="append", help="only this sector (repeatable)")
