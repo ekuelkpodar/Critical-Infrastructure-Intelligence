@@ -1,5 +1,11 @@
 # Source review packets
 
+> **Second round, 2026-12-07.** Five sources were re-read: EPA TRI, EPA ECHO,
+> NVD, CMS Provider Data and BTS NTAD. Their packets are under "Second round"
+> near the end. None of the five is changed in `sources.yaml`: each waits for
+> the owner's decision. The older sections for TRI, ECHO, NVD, CMS and BTS
+> above that heading are kept as first written and are superseded by it.
+
 Prepared 2026-12-06 from the sources' own documentation pages, for the
 project owner to decide on. **Nothing here is a decision.** Every source is
 still `candidate` in `sources.yaml`. To approve one, read its section, follow
@@ -17,14 +23,15 @@ automated reader, so check a quote against its page before relying on it.
 | openFDA | yes | yes (free) | 240/min, 120,000/day with key | CC0 with exceptions | **Yes** |
 | EIA Open Data | yes | yes (free) | 5,000 rows per call; rate number not found | public domain, attribution asked | **Yes** |
 | EPA FRS | yes | not stated | 25-mile search radius | none on the API pages | Partly: no terms found |
-| EPA Envirofacts (SDWIS, TRI) | partly | not stated | requests under 15 minutes | none on the API page | Partly: table names and terms not found |
-| EPA ECHO | partly | not stated | "a limit" with no number | none on pages read | No: endpoint and terms not found |
-| NVD | no | - | - | - | No: pages need a browser |
-| CMS Provider Data | no | - | - | - | No: pages need a browser |
-| BTS NTAD | no | - | - | - | No: pages refused or empty |
+| EPA Envirofacts (SDWIS) | partly | not stated | requests under 15 minutes | none on the API page | Partly: table names and terms not found |
+| EPA TRI | yes (re-read 2026-12-07) | no | requests under 15 minutes | none on the API page; rights already approved for research use | **Yes: endpoint to confirm** (see below) |
+| EPA ECHO | yes (re-read 2026-12-07) | no | none stated for the bulk files | none on pages read; rights already approved for research use | **Yes: endpoint to confirm** (see below) |
+| NVD | yes (browser, 2026-12-07) | optional (free) | 5 per 30 s without a key, 50 per 30 s with | public domain; a notice is asked | **Yes** |
+| CMS Provider Data | yes (browser, 2026-12-07) | no | "no rate limits"; 1,500 rows per call | none found | Partly: no reuse statement found |
+| BTS NTAD | partly (bts.gov refused; data portal read) | not stated | not found | "available for unrestricted public use" per dataset | Partly: reuse is clear, limits not found |
 
-For the last three, open the documentation in a browser yourself, or tell me
-to try again with a real browser session.
+NVD, CMS and BTS were re-read on 2026-12-07 with a real browser session; see
+"Second round" below. `www.bts.gov` still refused every request.
 
 ---
 
@@ -134,6 +141,119 @@ necessarily apply to any particular work". Geospatial data "is by default in the
 use, and no EPA API page read gives a data licence. Federal works are generally not copyrightable, but
 I did not find EPA saying so for these datasets. For commercial reuse, ask EPA or a lawyer rather than
 rely on my reading.
+
+## Second round (2026-12-07)
+
+Read from the sources' own pages on 2026-12-07. NVD and CMS pages only render
+in a browser, so they were read with one. To check an endpoint I made at most
+two small requests to it and kept nothing: that is reading documentation, not
+collection. **Nothing here is a decision.**
+
+### NVD (`nvd`): ready for a decision
+
+- **Endpoint:** "Base URL https://services.nvd.nist.gov/rest/json/cves/2.0"
+  (https://nvd.nist.gov/developers/vulnerabilities). It answered one request
+  for one record.
+- **Key:** optional. "API keys are passed in the request header" as `apiKey`.
+  A key is requested by email and tied to one address.
+- **Limits:** "The public rate limit (without an API key) is 5 requests in a
+  rolling 30 second window; the rate limit with an API key is 50 requests in
+  a rolling 30 second window." Also: "It is recommended that users \"sleep\"
+  their scripts for six seconds between requests", updates "No more than once
+  every two hours", and "The maximum allowable range when using any date
+  range parameters is 120 consecutive days."
+  (https://nvd.nist.gov/developers/start-here)
+- **Reuse:** "All NIST publications are available in the public domain
+  according to Title 17 of the United States Code".
+- **Asked of users:** to "display the following notice prominently within the
+  application: \"This product uses the NVD API but is not endorsed or
+  certified by the NVD.\"" And: "If you modify the content accessed through
+  the API, you may not attribute the source as the NVD."
+  (https://nvd.nist.gov/developers/terms-of-use)
+- **What approval would commit us to:** showing that notice on the console
+  and in API answers; one requestor, at least six seconds between requests;
+  keeping NVD content unmodified where it is attributed to NVD.
+- **What it would add:** severity scores and affected-product identifiers
+  for the CVEs that CISA KEV lists. A pilot would ask only for KEV's CVEs.
+- **If you approve:** `status: verified`, `rights_status: approved`; I add
+  the notice and write the adapter.
+
+### EPA ECHO (`epa-echo`): rights approved; endpoint to confirm
+
+- **Endpoint proposed:** the weekly bulk files on `echo.epa.gov`, the host
+  the FRS file already comes from:
+  `https://echo.epa.gov/files/echodownloads/echo_exporter.zip` ("ECHO
+  Exporter (ZIP) (392 MB)": "more than 1.5 million regulated facilities in
+  one zip file", "Over 130 data fields", "updated weekly") and
+  `.../case_downloads.zip` (enforcement cases)
+  (https://echo.epa.gov/tools/data-downloads). Not downloaded.
+- **Registry correction needed:** `sources.yaml` lists `echodata.epa.gov`,
+  which was from memory. The confirmed host is `echo.epa.gov`.
+- **Limits:** none stated for the files. EPA says to use the downloads, not
+  the web services, for volume. Our own six-day wait would apply.
+- **Data quality, in EPA's words:** "the data quality before November 2000
+  has not been assessed and should be considered unknown."
+- **Care needed:** enforcement and compliance records describe allegations
+  and stages. They would load as candidates that say what a record states
+  and at what stage, never that a facility violated anything.
+- **If you confirm:** hosts become `[echo.epa.gov]`, `status: verified`; the
+  research-use limit stays. The exporter joins to the FRS facilities already
+  held by registry id.
+
+### EPA TRI (`epa-tri`): rights approved; endpoint to confirm
+
+- **Endpoint proposed:** Envirofacts on `data.epa.gov`, in the documented
+  form `https://data.epa.gov/dmapservice/[table]/[column]/[operator]/[value]/[first]:[last]/[format]`
+  (https://www.epa.gov/enviro/envirofacts-data-service-api). Two tables
+  answered one small request each: `tri.tri_facility` (identity, parent
+  company, `epa_registry_id`) and `tri.tri_reporting_form` (one row per
+  chemical report). The table names came from trying them; I did not find a
+  page that lists them, so treat them as observed, not documented.
+- **Limit:** "The service currently limits requests to being completed in
+  under 15 minutes." Paged with `first:last`.
+- **Not confirmed:** which table holds release quantities, and its fields.
+  An adapter for quantities needs that first.
+- **Care needed:** facilities "may revise previous years' TRI submissions",
+  so a figure is a report as of a fetch date. A reported release is not a
+  violation.
+- **If you confirm:** hosts `[data.epa.gov]`, `status: verified`; a first
+  adapter would cover facility identity and which chemicals each pilot
+  facility reported, not quantities.
+
+### CMS Provider Data (`cms-provider-data`): no reuse statement found
+
+- **Endpoint:** `https://data.cms.gov/provider-data/api/1/datastore/query/{dataset id}/0?offset=N`;
+  the catalogue of 239 datasets is at
+  `.../api/1/metastore/schemas/dataset/items`. Both forms are in CMS's own
+  FAQ or answered one request (https://data.cms.gov/provider-data/about).
+- **Key:** "The Provider Data Catalog API does not require an API key".
+- **Limits:** "No, there are no rate limits or restrictions on the PDC API.
+  If your application requires a large number of API calls or expects to
+  receive a high volume of data, please consider contacting the PDC support
+  team". Each call returns "a maximum of 1,500 entries".
+- **Reuse:** not found. All 239 catalogue entries have `accessLevel: public`
+  and an empty `license` field. CMS is a federal agency, so its works are
+  generally not copyrightable, but I did not find CMS saying so here.
+- **Candidates for a pilot:** "Hospital General Information" (`xubh-q36u`).
+- **Decision needed from you:** whether "public, no licence stated, federal
+  agency" is enough for research use, as you decided for EPA.
+
+### BTS NTAD (`bts`): reuse is clear; limits not found
+
+- **What it is:** "a collection of national geospatial datasets of modal and
+  intermodal transportation facilities and networks" (https://geodata.bts.gov/).
+- **Reuse, stated on each dataset read (3 of 3):** "This NTAD dataset is a
+  work of the United States government as defined in 17 U.S.C. § 101 and as
+  such are not protected by any U.S. copyrights. This work is available for
+  unrestricted public use."
+- **Endpoint:** the portal's catalogue answered at
+  `https://geodata.bts.gov/api/search/v1/collections/dataset/items`. Each
+  dataset is then served from an ArcGIS feature service whose host I have
+  not confirmed, so the allowlist cannot be written yet.
+- **Not found:** rate limits; any terms page. `www.bts.gov` refused every
+  request, including from a browser.
+- **Decision needed from you:** approve the rights now (they are stated) and
+  let me confirm the feature-service host for one named dataset, or wait.
 
 ## Decisions
 
