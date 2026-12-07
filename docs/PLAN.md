@@ -37,12 +37,12 @@ breadth". That needs no network and no RegKG, so it came first:
 
 ## Next steps, in order
 
-1. **Owner: merge or discard RegKG branch `claude/readme-corpus-refresh`**,
-   which corrects the last four README passages that described 14 parts.
-2. **Owner: decide which of the 22 CFR targets not held by RegKG to ingest**
-   (`cii regkg-status` lists them). None is in RegKG's catalog, so each must
-   be added there before `add-part` can load it. This repository
-   will not fetch law.
+1. **Owner: merge RegKG pull requests 8 and 9** (README corrections, then
+   the 21 added parts). Until 9 is merged, `cii regkg-status` against
+   RegKG's default branch still shows 22 targets not held.
+2. **Owner: run `add-part` in the main RegKG store** for the 21 added parts,
+   so their text is held there, and decide whether RegKG should accept
+   hyphenated part numbers (41 CFR 102-74 is the one target left out).
 3. ~~Make the planner RegKG-aware~~ Done: law jobs are `held`, `regkg_resume`
    or `regkg_ingest`; only dataset jobs count as fetches here.
 4. **Owner: decide on the remaining source review packets** in
