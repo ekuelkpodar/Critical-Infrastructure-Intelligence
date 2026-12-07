@@ -51,6 +51,11 @@ questions:
   - {id: frs-city-a, ask: fact, entity: [facility, epa-frs, "990000000001"], key: city_as_reported, expect: TESTVILLE}
   - {id: frs-programs-a, ask: fact, entity: [facility, epa-frs, "990000000001"], key: listed_under_program_id,
      expect: {several: [{id: DET000000001, program: RCRAINFO}, {id: 00000DETST1, program: TRIS}]}}
+  - {id: frs-naics-a, ask: fact, entity: [facility, epa-frs, "990000000001"], key: naics_code_as_listed,
+     expect: {several: [{code: "999991", program: TRIS, id: 00000DETST1}, {code: "999992", program: RCRAINFO, id: DET000000001}]},
+     why: "Two program systems list different codes; both are kept, neither is chosen."}
+  - {id: frs-naics-b-none, ask: fact, entity: [facility, epa-frs, "990000000002"], key: naics_code_as_listed, expect: unknown,
+     why: "No program system lists an industry code for it."}
   - {id: frs-city-b-blank, ask: fact, entity: [facility, epa-frs, "990000000002"], key: city_as_reported, expect: unknown,
      why: "The source left the city blank."}
   - {id: frs-coordinates-b-blank, ask: fact, entity: [facility, epa-frs, "990000000002"], key: coordinates_as_reported, expect: unknown}

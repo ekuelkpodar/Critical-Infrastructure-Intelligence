@@ -147,6 +147,11 @@ def _frs_load(rec, mint, edge, fact) -> None:
         # identity judgement (SAME_AS), which only a person may make; this records the listing only.
         fact(fac, "listed_under_program_id", {"program": p["ProgramSystemAcronym"], "id": p["ProgramSystemId"]},
              {**ident, **p})
+    for field, name in (("naics", "naics_code_as_listed"), ("sic", "sic_code_as_listed")):
+        for c in rec.get(field, ()):
+            # What a program system lists for the facility. A code describes an industry; it does not
+            # say what the facility handles or that any rule applies to it.
+            fact(fac, name, dict(c), {**ident, field: dict(c)})
 
 
 # The chemical sector needs no vocabulary of its own yet: facilities, processes, chemicals,
@@ -163,7 +168,8 @@ MODULE = register(Module(
         show=("FacilityName", "CityName", "StateAbbr"),
         caveat="A small pilot sample (one state, facilities the TRI system links to) of a file EPA says is "
                "not the complete registry. "
-               "A facility listed here is identified, nothing more: it says nothing about what the facility "
-               "handles or whether any rule applies to it. Research use only.",
+               "A facility listed here is identified and carries the industry codes EPA program systems list "
+               "for it, nothing more: it says nothing about what the facility handles or whether any rule "
+               "applies to it. Research use only.",
     ),),
 ))

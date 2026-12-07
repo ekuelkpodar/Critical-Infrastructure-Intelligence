@@ -206,9 +206,20 @@ def cmd_changes(cat, args):
         for t in rep["datasets"]["targets"]:
             print(f"\n{t['label']} ({t['source_id']}), fetched {t['retrieved_at']}: {t['records_in_window']} of "
                   f"{t['records_held']} held records dated in the window; sectors to look: {','.join(t['sectors'])}")
-            prev = t["not_in_the_previous_fetch"]
-            if prev:
-                print(f"  {prev['count']} records were not in the fetch of {prev['previous_retrieved_at']}")
+            cmp = t["compared_with_the_previous_fetch"]
+            if cmp is None:
+                print("  Not compared with an earlier fetch: only one copy read by this adapter is held.")
+            else:
+                print(f"  Against the fetch of {cmp['previous_retrieved_at']}: {cmp['added']['count']} added, "
+                      f"{cmp['no_longer_listed']['count']} no longer listed, {cmp['changed']['count']} changed, "
+                      f"{cmp['unchanged']} unchanged.")
+                for label, ids in (("added", cmp["added"]["ids"]), ("no longer listed", cmp["no_longer_listed"]["ids"])):
+                    if ids:
+                        print(f"    {label}: {', '.join(ids[:10])}" + (" ..." if len(ids) > 10 else ""))
+                for item in cmp["changed"]["items"][:10]:
+                    print(f"    changed: {item['id']} ({', '.join(item['fields'])})")
+                if cmp["no_longer_listed"]["count"]:
+                    print("    No longer listed means absent from the copy fetched; it is not a finding that anything ended.")
             cols = [k for k in ("vendorProject", "product", "category", "recalling_firm", "classification")
                     if any(k in i for i in t["items"])]
             if t["items"]:

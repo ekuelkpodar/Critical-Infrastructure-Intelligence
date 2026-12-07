@@ -205,6 +205,15 @@ live once**.
   program identifiers they are listed under (2,255 candidate assertions).
   No link between an FRS record and a program record is asserted; that is
   a person's judgement.
+- Version 3 also reads the NAICS and SIC files: 647 NAICS and 391 SIC
+  listings on the 196 pilot facilities. Codes are listed per program
+  record, so a facility can carry several; each is kept with the program
+  system that lists it and none is chosen as "the" code. In those two
+  files EPA's data dictionary names a column `PGM_SYS_ACRNM`, but the file
+  fetched on 2026-12-07 spells it `PGM_SYS_ACNRM`; either is read.
+- A new adapter version does not fetch the file again: bytes fetched for
+  the same target within the refresh wait are reused, and the manifest
+  records which job they came from.
 - Reading the archive takes about half a minute, so the records made from
   it are kept in a rebuildable cache beside the raw store (`derived/`). The
   cache is not evidence; assertions cite the raw artifact.

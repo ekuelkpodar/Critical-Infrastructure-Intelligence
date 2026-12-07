@@ -138,10 +138,26 @@ def changes(catalog, raw, adapters, since: str, until: str | None, sector_ids: l
                 items.append({"id": bind.record_id(rec), "date": d, **{k: rec[k] for k in bind.show if k in rec}})
         items.sort(key=lambda i: (i["date"], i["id"]), reverse=True)
         before = held_copy(catalog, raw, adapters, tid, back=1)
-        new_ids = None
+        new_ids = compared = None
         if before is not None:
-            old = {bind.record_id(r) for r in before["records"]}
-            new_ids = sorted(bind.record_id(r) for r in copy["records"] if bind.record_id(r) not in old)
+            def content(r):
+                return {k: v for k, v in r.items() if k not in (*BOOKKEEPING, *bind.not_compared)}
+            old = {bind.record_id(r): content(r) for r in before["records"]}
+            new = {bind.record_id(r): content(r) for r in copy["records"]}
+            new_ids = sorted(i for i in new if i not in old)
+            gone = sorted(i for i in old if i not in new)
+            changed = sorted((i, sorted(k for k in {*old[i], *new[i]} if old[i].get(k) != new[i].get(k)))
+                             for i in new if i in old and old[i] != new[i])
+            compared = {
+                "previous_retrieved_at": before["retrieved_at"],
+                "added": {"count": len(new_ids), "ids": new_ids[:MAX_LISTED]},
+                "no_longer_listed": {"count": len(gone), "ids": gone[:MAX_LISTED]},
+                "changed": {"count": len(changed),
+                            "items": [{"id": i, "fields": f} for i, f in changed[:MAX_LISTED]]},
+                "unchanged": len(new) - len(new_ids) - len(changed),
+                "note": "A comparison of two fetched copies. A record no longer listed has left the copy we "
+                        "fetch; that is not a finding that anything closed, ended or was resolved.",
+            }
         out.append({
             "target_id": tid, "source_id": copy["source_id"], "label": catalog.targets[tid].label,
             "sectors": sorted(scope[tid]), "retrieved_at": copy["retrieved_at"], "run": copy["run"],
@@ -151,6 +167,9 @@ def changes(catalog, raw, adapters, since: str, until: str | None, sector_ids: l
             "items": items[:MAX_LISTED], "items_truncated": len(items) > MAX_LISTED,
             "not_in_the_previous_fetch": None if new_ids is None else {
                 "previous_retrieved_at": before["retrieved_at"], "count": len(new_ids), "ids": new_ids[:MAX_LISTED]},
+            # None: only one copy is held (or the earlier one was read by an older adapter), so nothing
+            # was compared. That is not "no change".
+            "compared_with_the_previous_fetch": compared,
             "caveat": bind.caveat, "review_status": "unreviewed",
         })
     return {"targets": out, "not_held": not_held}

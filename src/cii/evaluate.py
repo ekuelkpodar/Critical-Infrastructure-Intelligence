@@ -200,8 +200,11 @@ class _Citations:
         if len(mine) != 1:
             return "mismatch"
         record = mine[0]
-        shared = [k for k in fragment if k in record]
-        return "matches" if all(record[k] == fragment[k] for k in shared) else "mismatch"
+        def says(key) -> bool:
+            have, cited = record[key], fragment[key]
+            # A record may list several entries under one field; citing one of them is citing the record.
+            return have == cited or (isinstance(have, list) and not isinstance(cited, list) and cited in have)
+        return "matches" if all(says(k) for k in fragment if k in record) else "mismatch"
 
 
 def _supports(question: dict, got, cite: dict) -> bool:

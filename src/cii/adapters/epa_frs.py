@@ -14,6 +14,8 @@ Release Inventory system (TRIS) links to. A sample for building and review,
 not the registry.
 
 The file gives coordinates without naming a datum, and no date per record.
+Industry codes (NAICS, SIC) are listed per program record, so one facility
+can carry several; each is kept with the program system that lists it.
 
 Use limit recorded by the owner: non-commercial research and internal use.
 """
@@ -27,6 +29,8 @@ import zipfile
 URL = "https://echo.epa.gov/files/echodownloads/frs_downloads.zip"
 PILOT_STATE, PILOT_PROGRAM = "DE", "TRIS"
 FACILITIES, LINKS = "FRS_FACILITIES.csv", "FRS_PROGRAM_LINKS.csv"
+PROGRAM_COLUMNS = ("PGM_SYS_ACRNM", "PGM_SYS_ACNRM")
+CODE_FILES = (("naics", "FRS_NAICS_CODES.csv", "NAICS_CODE"), ("sic", "FRS_SIC_CODES.csv", "SIC_CODE"))
 FACILITY_COLUMNS = {"REGISTRY_ID": "RegistryId", "FAC_NAME": "FacilityName", "FAC_STREET": "LocationAddress",
                     "FAC_CITY": "CityName", "FAC_COUNTY": "CountyName", "FAC_STATE": "StateAbbr",
                     "FAC_ZIP": "ZipCode", "LATITUDE_MEASURE": "Latitude", "LONGITUDE_MEASURE": "Longitude"}
@@ -58,7 +62,7 @@ def _clean(value) -> str | None:
 
 
 class EpaFrsAdapter:
-    source_id, name, version = "epa-frs", "epa_frs_facilities", "2"
+    source_id, name, version = "epa-frs", "epa_frs_facilities", "3"
     max_bytes = 600_000_000                # one national file; the collector's usual cap is far smaller
     cache_normalized = True                # reading the archive takes about half a minute
     min_refresh_seconds = 6 * 24 * 3600    # EPA refreshes it about weekly; do not pull it more often
@@ -89,7 +93,7 @@ class EpaFrsAdapter:
                 if rid in found:
                     raise ValueError(f"FRS facility row {n} repeats REGISTRY_ID {rid}")
                 rec = {out: v for col, out in FACILITY_COLUMNS.items() if (v := _clean(row.get(col))) is not None}
-                rec["programs"] = []
+                rec["programs"], rec["naics"], rec["sic"] = [], [], []
                 found[rid] = rec
             seen = set()
             for row in _rows(archive, LINKS, ("REGISTRY_ID", *LINK_COLUMNS)):
@@ -102,12 +106,32 @@ class EpaFrsAdapter:
                     continue                      # a link without both identifiers, or one already read
                 seen.add(key)
                 rec["programs"].append(link)
+            # Industry codes are listed per program record: the same facility can carry different
+            # codes in different systems, so each is kept with the program that lists it.
+            for field, member, column in CODE_FILES:
+                seen = set()
+                for row in _rows(archive, member, ("REGISTRY_ID", "PGM_SYS_ID", column)):
+                    rec = found.get((row.get("REGISTRY_ID") or "").strip())
+                    # EPA's data dictionary says PGM_SYS_ACRNM; the file fetched on 2026-12-07 spells it
+                    # PGM_SYS_ACNRM. Either is read; a file with neither is refused.
+                    acronym = next((c for c in PROGRAM_COLUMNS if c in row), None)
+                    if acronym is None:
+                        raise ValueError(f"FRS: {member} lacks a program acronym column")
+                    code, program, pid = (_clean(row.get(c)) for c in (column, acronym, "PGM_SYS_ID"))
+                    if rec is None or not code or not program or not pid:
+                        continue
+                    key = (rec["RegistryId"], code, program, pid)
+                    if key not in seen:
+                        seen.add(key)
+                        rec[field].append({"code": code, "program": program, "id": pid})
         out = []
         for rid in sorted(found):
             rec = found[rid]
             if not any(p["ProgramSystemAcronym"] == PILOT_PROGRAM for p in rec["programs"]):
                 continue
             rec["programs"].sort(key=lambda p: (p["ProgramSystemAcronym"], p["ProgramSystemId"]))
+            for field, _, _ in CODE_FILES:
+                rec[field].sort(key=lambda c: (c["code"], c["program"], c["id"]))
             rec["record_index"] = len(out)
             out.append(rec)
         if len(out) > MAX_FACILITIES:

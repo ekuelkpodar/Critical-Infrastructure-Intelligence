@@ -197,6 +197,17 @@ class Collector:
                 return result
             run, latest = run + 1, {}
         done = {u: r["sha256"] for u, r in latest.items()}
+        wait = (max(self.min_refresh_seconds, getattr(adapter, "min_refresh_seconds", 0))
+                if self.min_refresh_seconds else 0)
+        # Bytes do not depend on who reads them. When this job has nothing yet (a new adapter version,
+        # say) but the same URL was fetched for this target recently, reuse that artifact instead of
+        # asking the source again.
+        recent = {}
+        if not mine and wait:
+            for r in self.raw.records():
+                age = self._age(r.get("retrieved_at")) if r.get("ok") and r.get("target_id") == target_id else None
+                if age is not None and 0 <= age < wait and r["url"] in urls:
+                    recent[r["url"]] = r
         result = {"target_id": target_id, "job_key": key, "run": run, "state": "complete", "reason": None,
                   "requests_made": 0, "artifacts": []}
         api_key = self._key(adapter)
@@ -204,6 +215,16 @@ class Collector:
         for url in urls:
             if url in done:  # resume: this request already succeeded in this run
                 result["artifacts"].append(done[url])
+                continue
+            if url in recent:
+                held = recent[url]
+                self.raw.record({"job_key": key, "run": run, "source_id": source.source_id, "target_id": target_id,
+                                 "url": url, "adapter": adapter.name, "adapter_version": adapter.version,
+                                 "rights_status": source.rights_status, "ok": True, "sha256": held["sha256"],
+                                 "bytes": held["bytes"], "status": held["status"], "error": None,
+                                 "retrieved_at": held["retrieved_at"], "reused_from_job": held["job_key"]})
+                result["artifacts"].append(held["sha256"])
+                result["reason"] = "held bytes fetched earlier for this target were reused; the source was not asked"
                 continue
             entry = {"job_key": key, "run": run, "source_id": source.source_id, "target_id": target_id, "url": url,
                      "adapter": adapter.name, "adapter_version": adapter.version,
