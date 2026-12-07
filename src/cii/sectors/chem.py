@@ -135,13 +135,13 @@ def _frs_load(rec, mint, edge, fact) -> None:
         edge(fac, "LOCATED_IN", graph.ref("jurisdiction", f"US-{rec['StateAbbr'].upper()}"),
              {**ident, "StateAbbr": rec["StateAbbr"]})
     for key, name in (("LocationAddress", "street_address_as_reported"), ("CityName", "city_as_reported"),
-                      ("CountyName", "county_as_reported"), ("ZipCode", "zip_code_as_reported"),
-                      ("FIPSCode", "fips_code_as_reported")):
+                      ("CountyName", "county_as_reported"), ("ZipCode", "zip_code_as_reported")):
         if rec.get(key):
             fact(fac, name, rec[key], {**ident, key: rec[key]})
-    if rec.get("Latitude83") and rec.get("Longitude83"):
-        fact(fac, "coordinates_nad83_as_reported", {"latitude": rec["Latitude83"], "longitude": rec["Longitude83"]},
-             {**ident, "Latitude83": rec["Latitude83"], "Longitude83": rec["Longitude83"]})
+    if rec.get("Latitude") and rec.get("Longitude"):
+        # The file names no datum, so none is claimed here.
+        fact(fac, "coordinates_as_reported", {"latitude": rec["Latitude"], "longitude": rec["Longitude"]},
+             {**ident, "Latitude": rec["Latitude"], "Longitude": rec["Longitude"]})
     for p in rec.get("programs", ()):
         # An identifier in another EPA system. Saying the two records are the same facility is an
         # identity judgement (SAME_AS), which only a person may make; this records the listing only.
@@ -151,7 +151,7 @@ def _frs_load(rec, mint, edge, fact) -> None:
 
 # The chemical sector needs no vocabulary of its own yet: facilities, processes, chemicals,
 # permits, inspections and incidents are shared by every industrial sector, so they are core.
-# FRS is the one EPA source with a confirmed host. Water and critical manufacturing name the
+# FRS is the one EPA source with a confirmed download. Water and critical manufacturing name the
 # same target; the binding lives here until a second sector needs a different scope.
 MODULE = register(Module(
     module_id="chem", kind="sector", version="1", sector_ids=("chem",),
@@ -161,7 +161,8 @@ MODULE = register(Module(
         source_id="epa-frs", record_id=lambda rec: rec["RegistryId"], subject=_frs_subject, load=_frs_load,
         date_field="", date_means="the source gives no date for a facility record",
         show=("FacilityName", "CityName", "StateAbbr"),
-        caveat="A small pilot sample of the registry (one state, facilities known to the TRI system). "
+        caveat="A small pilot sample (one state, facilities the TRI system links to) of a file EPA says is "
+               "not the complete registry. "
                "A facility listed here is identified, nothing more: it says nothing about what the facility "
                "handles or whether any rule applies to it. Research use only.",
     ),),

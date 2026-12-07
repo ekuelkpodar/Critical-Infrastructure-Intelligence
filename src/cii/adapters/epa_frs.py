@@ -1,95 +1,115 @@
-"""EPA Facility Registry Service: facility identities.
+"""EPA Facility Registry Service: facility identities, from EPA's bulk file.
 
-Written from EPA's FRS API page (see docs/source-review). NOT yet run live:
-the documented host redirects to frs-public.epa.gov, which closed every
-connection from the machine this was written on. So two things are
-unconfirmed until a first live run:
+Read from the "FRS Facilities and Linkages" file that EPA's ECHO site
+publishes (https://echo.epa.gov/tools/data-downloads/frs-download-summary).
+EPA says of it: "this is not a complete FRS download"; it holds facilities
+with a valid FRS ID that are cross-referenced to one of the program systems
+ECHO covers. The FRS web service this adapter first used never answered
+from the build machine, so the owner approved switching to the bulk file.
 
-* the JSON envelope. The page names the objects (an "FRS Facility" with
-  RegistryId, FacilityName ... and optional ProgramFacilities) but not the
-  wrapper around them. ``Results.FRSFacility`` is assumed; anything else is
-  refused whole, never guessed at.
-* whether the service caps the rows of one answer.
+One request fetches the national ZIP (several hundred megabytes). It is kept
+whole and hashed, so what EPA served can be replayed; the records made from
+it are a deliberately small pilot: facilities in one state that the Toxics
+Release Inventory system (TRIS) links to. A sample for building and review,
+not the registry.
 
-Scope is a deliberately small pilot: one request, facilities in one state
-that report to the Toxics Release Inventory system (TRIS). It is a sample
-for building and review, not the registry.
+The file gives coordinates without naming a datum, and no date per record.
 
 Use limit recorded by the owner: non-commercial research and internal use.
 """
 from __future__ import annotations
 
-import json
+import csv
+import io
 import re
-import urllib.parse
+import zipfile
 
-BASE = "https://ofmpub.epa.gov/frs_public2/frs_rest_services.get_facilities"
-PILOT = (("state_abbr", "DE"), ("pgm_sys_acrnm", "TRIS"), ("program_output", "yes"), ("output", "JSON"))
+URL = "https://echo.epa.gov/files/echodownloads/frs_downloads.zip"
+PILOT_STATE, PILOT_PROGRAM = "DE", "TRIS"
+FACILITIES, LINKS = "FRS_FACILITIES.csv", "FRS_PROGRAM_LINKS.csv"
+FACILITY_COLUMNS = {"REGISTRY_ID": "RegistryId", "FAC_NAME": "FacilityName", "FAC_STREET": "LocationAddress",
+                    "FAC_CITY": "CityName", "FAC_COUNTY": "CountyName", "FAC_STATE": "StateAbbr",
+                    "FAC_ZIP": "ZipCode", "LATITUDE_MEASURE": "Latitude", "LONGITUDE_MEASURE": "Longitude"}
+LINK_COLUMNS = {"PGM_SYS_ACRNM": "ProgramSystemAcronym", "PGM_SYS_ID": "ProgramSystemId",
+                "PRIMARY_NAME": "ProgramFacilityName"}
 MAX_FACILITIES = 5000
-SIMPLE = ("RegistryId", "FacilityName", "LocationAddress", "SupplementalLocation", "CityName", "CountyName",
-          "StateAbbr", "ZipCode", "FIPSCode", "Latitude83", "Longitude83")
-PROGRAM = ("ProgramSystemAcronym", "ProgramSystemId", "ProgramFacilityName")
+MAX_MEMBER_BYTES = 8_000_000_000          # refuse a member that claims to unpack to more than this
 _REGISTRY_ID = re.compile(r"^\d{6,15}$")
 
 
-def _text(value) -> str | None:
-    """A simple value as text; None when the source left it out."""
-    if isinstance(value, bool) or value is None:
-        return None
-    if isinstance(value, (str, int, float)):
-        s = str(value).strip()
-        return s or None
-    return None
+def _rows(archive: zipfile.ZipFile, member: str, needed):
+    names = {i.filename.rsplit("/", 1)[-1]: i for i in archive.infolist()}
+    info = names.get(member)
+    if info is None:
+        raise ValueError(f"FRS: the archive has no {member}")
+    if info.file_size > MAX_MEMBER_BYTES:
+        raise ValueError(f"FRS: {member} claims to unpack to {info.file_size} bytes; refused")
+    with archive.open(info) as raw:
+        reader = csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8-sig", newline=""))
+        missing = [c for c in needed if c not in (reader.fieldnames or ())]
+        if missing:
+            raise ValueError(f"FRS: {member} lacks the column(s) {', '.join(missing)}")
+        yield from reader
 
 
-def _programs(value) -> list[dict]:
-    if isinstance(value, dict):                       # {"ProgramFacility": [...]} or one program object
-        value = value.get("ProgramFacility", value)
-    if isinstance(value, dict):
-        value = [value]
-    if not isinstance(value, list):
-        return []
-    out = []
-    for p in value:
-        if not isinstance(p, dict):
-            raise ValueError("FRS: a program facility is not an object")
-        row = {k: _text(p.get(k)) for k in PROGRAM}
-        if row["ProgramSystemAcronym"] and row["ProgramSystemId"]:
-            out.append({k: v for k, v in row.items() if v is not None})
-    return sorted(out, key=lambda r: (r["ProgramSystemAcronym"], r["ProgramSystemId"]))
+def _clean(value) -> str | None:
+    s = (value or "").strip()
+    return s or None
 
 
 class EpaFrsAdapter:
-    source_id, name, version = "epa-frs", "epa_frs_facilities", "1"
+    source_id, name, version = "epa-frs", "epa_frs_facilities", "2"
+    max_bytes = 600_000_000                # one national file; the collector's usual cap is far smaller
+    cache_normalized = True                # reading the archive takes about half a minute
+    min_refresh_seconds = 6 * 24 * 3600    # EPA refreshes it about weekly; do not pull it more often
 
     def requests(self, target) -> list[str]:
         if target.locator != "facility-registry":
             raise ValueError(f"epa-frs has no target {target.locator!r}")
-        return [BASE + "?" + urllib.parse.urlencode(PILOT)]
+        return [URL]
 
     def normalize(self, target, bodies: list[bytes]) -> list[dict]:
         (body,) = bodies
-        doc = json.loads(body)
-        results = doc.get("Results") if isinstance(doc, dict) else None
-        items = results.get("FRSFacility") if isinstance(results, dict) else None
-        if isinstance(items, dict):
-            items = [items]                           # a single facility may come as one object
-        if not isinstance(items, list):
-            raise ValueError("FRS: unexpected response envelope (expected Results.FRSFacility)")
-        if len(items) > MAX_FACILITIES:
-            raise ValueError(f"FRS: more than {MAX_FACILITIES} facilities in one answer; narrow the scope")
-        out, seen = [], set()
-        for n, item in enumerate(items):
-            if not isinstance(item, dict):
-                raise ValueError(f"FRS facility {n} is not an object")
-            rid, name = _text(item.get("RegistryId")), _text(item.get("FacilityName"))
-            if not rid or not _REGISTRY_ID.match(rid) or not name:
-                raise ValueError(f"FRS facility {n} lacks a valid RegistryId or a FacilityName")
-            if rid in seen:
-                raise ValueError(f"FRS facility {n} repeats RegistryId {rid}")
-            seen.add(rid)
-            rec = {k: v for k in SIMPLE if (v := _text(item.get(k))) is not None}
-            rec["programs"] = _programs(item.get("ProgramFacilities"))
-            rec["record_index"] = n
+        return self._read(body)
+
+    @staticmethod
+    def _read(body: bytes) -> list[dict]:
+        try:
+            archive = zipfile.ZipFile(io.BytesIO(body))
+        except zipfile.BadZipFile as e:
+            raise ValueError(f"FRS: not a ZIP archive ({e})") from e
+        with archive:
+            found: dict[str, dict] = {}
+            for n, row in enumerate(_rows(archive, FACILITIES, FACILITY_COLUMNS)):
+                if (row.get("FAC_STATE") or "").strip().upper() != PILOT_STATE:
+                    continue
+                rid, name = _clean(row.get("REGISTRY_ID")), _clean(row.get("FAC_NAME"))
+                if not rid or not _REGISTRY_ID.match(rid) or not name:
+                    raise ValueError(f"FRS facility row {n} lacks a valid REGISTRY_ID or a FAC_NAME")
+                if rid in found:
+                    raise ValueError(f"FRS facility row {n} repeats REGISTRY_ID {rid}")
+                rec = {out: v for col, out in FACILITY_COLUMNS.items() if (v := _clean(row.get(col))) is not None}
+                rec["programs"] = []
+                found[rid] = rec
+            seen = set()
+            for row in _rows(archive, LINKS, ("REGISTRY_ID", *LINK_COLUMNS)):
+                rec = found.get((row.get("REGISTRY_ID") or "").strip())
+                if rec is None:
+                    continue
+                link = {out: v for col, out in LINK_COLUMNS.items() if (v := _clean(row.get(col))) is not None}
+                key = (rec["RegistryId"], link.get("ProgramSystemAcronym"), link.get("ProgramSystemId"))
+                if None in key or key in seen:
+                    continue                      # a link without both identifiers, or one already read
+                seen.add(key)
+                rec["programs"].append(link)
+        out = []
+        for rid in sorted(found):
+            rec = found[rid]
+            if not any(p["ProgramSystemAcronym"] == PILOT_PROGRAM for p in rec["programs"]):
+                continue
+            rec["programs"].sort(key=lambda p: (p["ProgramSystemAcronym"], p["ProgramSystemId"]))
+            rec["record_index"] = len(out)
             out.append(rec)
+        if len(out) > MAX_FACILITIES:
+            raise ValueError(f"FRS: more than {MAX_FACILITIES} facilities in the pilot scope; narrow it")
         return out

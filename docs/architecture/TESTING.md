@@ -48,7 +48,7 @@ Measured on 2026-12-07 at this commit.
 | A10 | Assertions without source, artifact and evidence | 0 | 0 (the store refuses them) |
 | A11 | Assertions approved without three distinct people | 0 | 0 (none approved at all) |
 | A12 | Datasets fetched from an unapproved source | 0 | 0 (the collector refuses) |
-| A13 | Reference sectors with real data loaded | 3 of 3 | **1 of 3** (health). Chem: FRS approved and bound, but EPA's server has not answered. Energy: no key |
+| A13 | Reference sectors with real data loaded | 3 of 3 | **2 of 3** (health, chem). Chem holds a pilot sample of FRS facility identities only. Energy: no key |
 | A14 | Documents that contradict the code | 0 known | 0 known after the audit's nine corrections |
 | A15 | API endpoints reachable without authentication off-loopback | 0 | 0 (the server refuses to bind off loopback; there is no authentication) |
 | A16 | Tenant isolation test | passes | **does not exist** |

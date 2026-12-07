@@ -105,6 +105,17 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+def normalized(adapter, target, raw: RawStore, shas) -> list[dict]:
+    """The adapter's records for held artifacts. An adapter for a very large file may ask for the
+    result to be kept beside the raw store, keyed by adapter version and artifact hashes."""
+    def make():
+        return adapter.normalize(target, [raw.get(s) for s in shas])
+    if not getattr(adapter, "cache_normalized", False):
+        return make()
+    return raw.derived(canonical_json({"adapter": adapter.name, "version": adapter.version,
+                                       "locator": target.locator, "artifacts": list(shas)}), make)
+
+
 class Collector:
     def __init__(self, catalog: Catalog, raw: RawStore, transport: Transport, adapters: dict[str, Adapter], *,
                  live: bool = False, max_requests_per_source: int = 20, max_bytes: int = 5_000_000,
@@ -172,14 +183,17 @@ class Collector:
         if mine and all(u in latest for u in urls):
             previous = self._content_hash([latest[u]["sha256"] for u in urls])
             age = self._age(max(latest[u]["retrieved_at"] for u in urls))
-            if age is not None and age < self.min_refresh_seconds:
+            # An adapter for a very large file may ask for a longer wait; 0 from the caller still means "ask now".
+            wait = (max(self.min_refresh_seconds, getattr(adapter, "min_refresh_seconds", 0))
+                    if self.min_refresh_seconds else 0)
+            if age is not None and age < wait:
                 # Our own courtesy limit: answer from what is held rather than ask the source again so soon.
                 shas = [latest[u]["sha256"] for u in urls]
                 result = {"target_id": target_id, "job_key": key, "run": run, "state": "complete",
                           "reason": f"held copy is {int(age)} seconds old; not asked again", "requests_made": 0,
                           "artifacts": shas, "content_hash": previous, "previous_content_hash": None,
                           "changed": None}
-                result["records"] = adapter.normalize(target, [self.raw.get(s) for s in shas])
+                result["records"] = normalized(adapter, target, self.raw, shas)
                 return result
             run, latest = run + 1, {}
         done = {u: r["sha256"] for u, r in latest.items()}
@@ -200,7 +214,8 @@ class Collector:
                 # The recorded URL never carries the key; only the request does.
                 signed = getattr(adapter, "signed", None)
                 headers = adapter.headers(api_key) if api_key and hasattr(adapter, "headers") else None
-                resp = self._fetch(source, signed(url, api_key) if api_key and signed else url, result, headers)
+                resp = self._fetch(source, signed(url, api_key) if api_key and signed else url, result, headers,
+                                   getattr(adapter, "max_bytes", self.max_bytes))
             except Refused as e:
                 # Our limit or policy: stop without blaming the source.
                 result.update(state="partial", reason=self._clean(f"refused by policy: {e}", api_key))
@@ -225,7 +240,7 @@ class Collector:
             result["content_hash"] = self._content_hash(result["artifacts"])
             result["previous_content_hash"] = previous
             result["changed"] = None if previous is None else previous != result["content_hash"]
-            result["records"] = adapter.normalize(target, [self.raw.get(s) for s in result["artifacts"]])
+            result["records"] = normalized(adapter, target, self.raw, result["artifacts"])
         if store is not None:
             store.record_target(target_id, result["state"], 2 if result["state"] == "complete" else 1,
                                 content_hash=result.get("content_hash"), note=result["reason"] or "")
@@ -241,7 +256,9 @@ class Collector:
         except (TypeError, ValueError):
             return None  # a clock we cannot compare never blocks a refresh
 
-    def _fetch(self, source, url: str, result: dict, headers: dict | None = None) -> Response:
+    def _fetch(self, source, url: str, result: dict, headers: dict | None = None,
+               max_bytes: int | None = None) -> Response:
+        max_bytes = self.max_bytes if max_bytes is None else max_bytes
         last: CollectError | None = None
         for _ in range(self.retries + 1):
             used = self.requests_made.get(source.source_id, 0)
@@ -250,8 +267,8 @@ class Collector:
             self.requests_made[source.source_id] = used + 1
             result["requests_made"] += 1
             try:
-                resp = (self.transport.get(url, source.hosts, self.max_bytes, headers) if headers
-                        else self.transport.get(url, source.hosts, self.max_bytes))
+                resp = (self.transport.get(url, source.hosts, max_bytes, headers) if headers
+                        else self.transport.get(url, source.hosts, max_bytes))
             except Refused:
                 raise
             except CollectError as e:

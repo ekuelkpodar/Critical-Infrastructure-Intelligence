@@ -45,6 +45,21 @@ class RawStore:
             raise RawStoreError(f"artifact {sha} does not match its hash")
         return data
 
+    def derived(self, key: str, make):
+        """A rebuildable cache of something computed from artifacts. Never evidence: delete it freely."""
+        path = self.root / "derived" / (hashlib.sha256(key.encode()).hexdigest() + ".json")
+        if path.exists():
+            try:
+                return json.loads(path.read_text(encoding="utf-8"))
+            except ValueError:
+                pass  # a damaged cache file is rebuilt, not trusted
+        value = make()
+        path.parent.mkdir(exist_ok=True)
+        tmp = path.with_suffix(f".tmp{os.getpid()}")
+        tmp.write_text(json.dumps(value), encoding="utf-8")
+        os.replace(tmp, path)
+        return value
+
     def record(self, entry: dict) -> None:
         with open(self.manifest, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry, sort_keys=True) + "\n")

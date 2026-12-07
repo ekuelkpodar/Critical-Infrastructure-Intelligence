@@ -90,6 +90,8 @@ exclude GMDN fields.
 
 ## EPA Facility Registry Service (`epa-frs`)
 
+- **Now read from EPA's bulk file on `echo.epa.gov`** (see "FRS adapter" below). What follows describes
+  the FRS web service, which is no longer used or allowlisted.
 - **Host:** `ofmpub.epa.gov`; example
   `https://ofmpub.epa.gov/frs_public2/frs_rest_services.get_facilities?state_abbr=VA&...&output=JSON`
   (https://www.epa.gov/frs/frs-api).
@@ -176,23 +178,33 @@ confirmation from EPA or counsel", because EPA's general disclaimer speaks
 of non-commercial use and no data licence was found on the API pages.
 
 Approval of rights is not verification of an endpoint. Only FRS has a
-documented host, so only FRS can be fetched once it has an adapter. TRI,
+confirmed download, so only FRS is fetched. TRI,
 ECHO and RMP stay unfetchable until their endpoint, and for RMP what the
 public may access, is confirmed from EPA's own documentation.
 
-FRS adapter (2026-12-07): written from EPA's FRS API page and **not yet run
-successfully**.
+FRS adapter (2026-12-07, version 2): reads EPA's bulk file and **has run
+live once**.
 
-- The documented host `ofmpub.epa.gov` answers 302 to the same path on
-  `frs-public.epa.gov` (which EPA's page also links to). Both are on the
-  source's allowlist.
-- `frs-public.epa.gov` closed every connection from the cloud machine this
-  was built on, including for its front page: three attempts through the
-  collector ended "partial: network error". Whether it answers from another
-  network is not known.
-- So the JSON envelope (`Results.FRSFacility` is assumed) and any row cap
-  are unconfirmed. A different envelope is refused whole, not guessed at.
-- Scope is a pilot: one request, Delaware facilities known to the TRI
-  system. Facilities load as identity only: location, address facts and the
-  program identifiers they are listed under. No link between an FRS record
-  and a program record is asserted; that is a person's judgement.
+- The first version called the FRS web service. Its documented host
+  `ofmpub.epa.gov` redirects to `frs-public.epa.gov`, which closed every
+  connection from the cloud machine. EPA's own state-file host
+  (`ordsext.epa.gov`) answered 502. The owner approved switching to a bulk
+  download; the web-service hosts were taken off the allowlist.
+- The file is "FRS Facilities and Linkages",
+  `https://echo.epa.gov/files/echodownloads/frs_downloads.zip`, described at
+  https://echo.epa.gov/tools/data-downloads/frs-download-summary. EPA says
+  of it: "this is not a complete FRS download"; it holds facilities with a
+  valid FRS ID that are cross-referenced to a program system ECHO covers.
+- First run: one request, 375,840,132 bytes, stored whole under its hash.
+  Members and columns matched EPA's data dictionary. Our own limit: the
+  file is not asked for again within six days unless told to.
+- Records are a pilot: Delaware facilities that the TRI system (TRIS) links
+  to: 196 on the first run, one without coordinates. The file names no
+  datum for coordinates and gives no date per record, so neither is claimed.
+- Facilities load as identity only: location, address facts and the
+  program identifiers they are listed under (2,255 candidate assertions).
+  No link between an FRS record and a program record is asserted; that is
+  a person's judgement.
+- Reading the archive takes about half a minute, so the records made from
+  it are kept in a rebuildable cache beside the raw store (`derived/`). The
+  cache is not evidence; assertions cite the raw artifact.

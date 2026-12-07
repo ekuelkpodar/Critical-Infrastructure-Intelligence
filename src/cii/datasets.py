@@ -31,7 +31,7 @@ def held_copy(catalog, raw, adapters, target_id: str, back: int = 0) -> dict | N
     adapter = adapters.get(target.source_id) if target else None
     if adapter is None:
         return None
-    from .collect import Collector
+    from .collect import Collector, normalized
     key = Collector(catalog, raw, None, adapters).job_key(target, adapter)
     urls = adapter.requests(target)
     runs: dict[int, dict] = {}
@@ -46,7 +46,7 @@ def held_copy(catalog, raw, adapters, target_id: str, back: int = 0) -> dict | N
     return {"target_id": target_id, "source_id": target.source_id, "run": n,
             "retrieved_at": max(runs[n][u]["retrieved_at"] for u in urls), "artifacts": shas,
             "adapter": f"{adapter.name}/{adapter.version}",
-            "records": adapter.normalize(target, [raw.get(s) for s in shas])}
+            "records": normalized(adapter, target, raw, shas)}
 
 
 def iso(value) -> str | None:

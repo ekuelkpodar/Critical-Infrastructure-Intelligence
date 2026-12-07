@@ -70,7 +70,7 @@ breadth". That needs no network and no RegKG, so it came first:
    host allowlist on every hop, size and request caps, hashed raw store,
    manifest, resume. The CISA KEV adapter is written from the published schema and
    tested on a synthetic file. **Still needed:** adapters for the other pilot
-   datasets; EPA FRS and ECHO need one real response or fuller documentation.
+   datasets. EPA FRS now reads EPA's bulk file and has run live; ECHO needs a confirmed endpoint.
 6. ~~Chemical data model~~ Done: `FacilityRecord` is the shape an adapter
    emits; loading creates entities and candidate edges and facts.
    **Still needed:** real records (after step 4), and a person to propose

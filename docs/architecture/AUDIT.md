@@ -14,7 +14,7 @@ earlier documents.
 | Assessment engine | `assess` | Working. Ships with no real rule |
 | Graph | `graph`, `ontology` | Working. Bounded traversal; unreviewed edges hidden by default |
 | RegKG integration | `regkg`, ADR 0002 | Working, read-only, pinned by commit |
-| Dataset collection | `collect`, `raw`, `adapters` | Working. 3 adapters; KEV and openFDA run live; EIA never run |
+| Dataset collection | `collect`, `raw`, `adapters` | Working. 4 adapters; KEV, openFDA and EPA FRS run live; EIA never run |
 | Dataset loading and changes | `datasets`, `changes` | Working for KEV and openFDA on real data; EIA on synthetic rows only |
 | API and coverage page | `api`, `dashboard` | Working. Read-only, loopback only, no authentication |
 | CLI | `cli` | 16 commands; the 15 that existed are kept, `modules` is new |
