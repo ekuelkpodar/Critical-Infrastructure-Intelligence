@@ -11,7 +11,7 @@ targets:
   - {target_id: cfr-10-73,        kind: cfr_part,    source_id: ecfr, locator: "title:10/part:73",   label: "Physical protection of plants and materials"}
   - {target_id: cfr-12-30,        kind: cfr_part,    source_id: ecfr, locator: "title:12/part:30",   label: "Bank safety and soundness standards"}
   - {target_id: cfr-14-139,       kind: cfr_part,    source_id: ecfr, locator: "title:14/part:139",  label: "Certification of airports"}
-  - {target_id: cfr-15-7,         kind: cfr_part,    source_id: ecfr, locator: "title:15/part:7",    label: "ICT and services supply chain"}
+  - {target_id: cfr-15-791,        kind: cfr_part,    source_id: ecfr, locator: "title:15/part:791",   label: "ICT and services supply chain"}
   - {target_id: cfr-15-774,       kind: cfr_part,    source_id: ecfr, locator: "title:15/part:774",  label: "Commerce Control List"}
   - {target_id: cfr-16-314,       kind: cfr_part,    source_id: ecfr, locator: "title:16/part:314",  label: "Safeguarding customer information"}
   - {target_id: cfr-17-229,       kind: cfr_part,    source_id: ecfr, locator: "title:17/part:229",  label: "Regulation S-K disclosure"}
