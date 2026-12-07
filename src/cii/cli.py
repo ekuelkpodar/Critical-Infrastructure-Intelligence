@@ -282,9 +282,15 @@ def cmd_load(cat, args):
 def cmd_dashboard(cat, args):
     from pathlib import Path
     from . import dashboard
-    states = EvidenceStore(args.db).target_states() if args.db else {}
+    store = EvidenceStore(args.db) if args.db else None
+    states = store.target_states() if store else {}
     only = [cat.resolve_sector(s) for s in args.sector] if args.sector else None
-    html = dashboard.render(cat, args.as_of or date.today().isoformat(), _checkout(args, required=False), states, only)
+    raw = None
+    if args.raw:
+        from .raw import RawStore
+        raw = RawStore(args.raw)
+    html = dashboard.render(cat, args.as_of or date.today().isoformat(), _checkout(args, required=False), states, only,
+                            raw=raw, store=store)
     Path(args.out).write_text(html, encoding="utf-8")
     print(f"wrote {args.out} ({len(html)} bytes)")
 
@@ -386,6 +392,7 @@ def main(argv: list[str] | None = None) -> int:
     dash = add("dashboard", cmd_dashboard, "write a self-contained offline coverage page")
     dash.add_argument("--out", required=True)
     dash.add_argument("--sector", action="append", help="only this sector (repeatable)")
+    dash.add_argument("--raw", help="raw artifact store, to show which datasets have been fetched")
     dash.add_argument("--db", help="evidence store with recorded target states")
     dash.add_argument("--as-of")
     srv = add("serve", cmd_serve, "local read-only /v2 API")
