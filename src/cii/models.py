@@ -67,6 +67,8 @@ class Source(Strict):
     adapter_status: Literal["none", "planned", "implemented"] = "none"
     # The same source's id in RegKG's config/sources.json, where one exists.
     regkg_source_id: str | None = None
+    # A limit the owner attached when approving the rights, e.g. research use only. Empty: none recorded.
+    use_limit: str = ""
     notes: str = ""
 
     _id = field_validator("source_id")(_check_id)

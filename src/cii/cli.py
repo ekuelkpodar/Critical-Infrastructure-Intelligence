@@ -69,9 +69,11 @@ def cmd_sources(cat, args):
     srcs = sorted(cat.sources.values(), key=lambda s: s.source_id)
     if args.json:
         return print(json.dumps([s.model_dump(mode="json") for s in srcs], indent=2))
-    rows = [[s.source_id, s.status.value, s.access, s.rights_status, s.adapter_status,
+    rows = [[s.source_id, s.status.value, s.access, s.rights_status + ("*" if s.use_limit else ""), s.adapter_status,
              ",".join(s.hosts) or "-", s.owner] for s in srcs]
     print(_table(rows, ["source_id", "status", "access", "rights", "adapter", "hosts", "owner"]))
+    for limit in sorted({s.use_limit for s in srcs if s.use_limit}):
+        print(f"* use limit: {limit} ({', '.join(s.source_id for s in srcs if s.use_limit == limit)})")
 
 
 def cmd_plan(cat, args):

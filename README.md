@@ -43,8 +43,10 @@ branch holds 23 of the 45 CFR targets selected here, and 44 once its pull
 request 9 is merged; none is reviewed.
 
 This repository fetches datasets only from sources the owner has approved:
-CISA KEV, openFDA and EIA so far (EIA has not been fetched; it needs a key).
-The other 54 sources are unapproved, so their jobs report
+CISA KEV, openFDA and EIA (EIA has not been fetched; it needs a key), and
+EPA FRS for research use only (no adapter yet). Three more EPA sources have
+rights approved for research use but no confirmed endpoint. The other 50
+sources are unapproved, so their jobs report
 `needs_source_review`. Fetched data stays in a local raw store and is not
 committed.
 

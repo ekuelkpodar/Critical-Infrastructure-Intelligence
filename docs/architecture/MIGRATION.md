@@ -12,8 +12,8 @@ that cannot meet that is split until it can.
 | 3 | Dataset bindings move from a table in `datasets` to their owning modules (health, energy, cyber) | reloading real KEV and openFDA data proposes nothing new (checked: 1,814 and 300 records skipped) | done |
 | 4 | Sector-scoped API and coverage page; `/v2/modules`, `/v2/ontology` | unscoped API answers exactly as before | done |
 | 5 | Layering enforced by test | n/a | done |
-| 6 | **Owner decisions** before real data in chem and energy: approve EPA sources (ECHO, TRI, FRS, RMP) or not; provide an EIA key | n/a | waiting |
-| 7 | Chemical reference module on real data: one approved EPA source, adapter, binding, loaded facilities, changes | synthetic chemical tests | blocked on 6 |
+| 6 | **Owner decisions** before real data in chem and energy: EPA sources (approved 2026-12-07, research use only); an EIA key | n/a | EPA done; EIA key waiting |
+| 7 | Chemical reference module on real data: one approved EPA source, adapter, binding, loaded facilities, changes | synthetic chemical tests | unblocked for FRS; not started |
 | 8 | Energy: first live EIA run; confirm or correct field names | synthetic energy tests | blocked on 6 |
 | 9 | Authentication and authorization on the API; then non-loopback binding becomes possible | read-only loopback mode | not started |
 | 10 | Tenant isolation: one store and raw directory per tenant, resolved from the authenticated principal, never from a request parameter | single-tenant mode | not started |

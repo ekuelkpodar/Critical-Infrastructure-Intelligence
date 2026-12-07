@@ -140,6 +140,10 @@ rely on my reading.
 | 2026-12-07 | CISA KEV (`cisa-kev`) | approved: verified, rights approved | project owner |
 | 2026-12-07 | openFDA (`openfda`) | approved: verified, rights approved | project owner |
 | 2026-12-07 | EIA Open Data (`eia`) | approved: verified, rights approved | project owner |
+| 2026-12-07 | EPA FRS (`epa-frs`) | approved for research use only: verified, rights approved with a use limit | project owner |
+| 2026-12-07 | EPA TRI (`epa-tri`) | rights approved for research use only; **not verified** (no confirmed endpoint) | project owner |
+| 2026-12-07 | EPA ECHO (`epa-echo`) | rights approved for research use only; **not verified** (endpoint host unconfirmed) | project owner |
+| 2026-12-07 | EPA RMP (`epa-rmp`) | rights approved for research use only; **not verified** (public access to some fields is limited, no endpoint) | project owner |
 
 The owner approved these three on the packets above ("approve CISA KEV,
 openFDA and EIA"). The cautions in each packet still hold: no CISA logo or
@@ -164,3 +168,14 @@ Adapters (2026-12-07):
   changed. Earlier responses are kept. A held copy younger than an hour is
   not asked for again (`--min-age-minutes`, 0 to always ask); that limit is
   ours, not the source's. An unfinished run is resumed, not restarted.
+
+EPA decision (2026-12-07): the owner approved all four chemical-sector EPA
+sources and chose "research use only for now". Each carries the use limit
+"non-commercial research and internal use only; commercial use needs
+confirmation from EPA or counsel", because EPA's general disclaimer speaks
+of non-commercial use and no data licence was found on the API pages.
+
+Approval of rights is not verification of an endpoint. Only FRS has a
+documented host, so only FRS can be fetched once it has an adapter. TRI,
+ECHO and RMP stay unfetchable until their endpoint, and for RMP what the
+public may access, is confirmed from EPA's own documentation.
