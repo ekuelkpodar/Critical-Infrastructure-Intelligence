@@ -13,6 +13,7 @@ from .store import EvidenceStore
 ENTITY_KINDS = {
     "organization", "facility", "asset", "process", "chemical", "product", "service", "technology",
     "permit", "incident", "inspection", "enforcement_action", "hazard", "control",
+    "vulnerability", "recall",
 }
 # Things identified elsewhere and referenced by id, not minted here.
 REF_KINDS = {"provision", "activity", "jurisdiction", "literal"}
@@ -30,10 +31,12 @@ PREDICATES: dict[str, tuple[set[str], set[str]]] = {
     "HOLDS_PERMIT":         ({"facility"}, {"permit"}),
     "HAD_INCIDENT":         ({"facility", "asset"}, {"incident"}),
     "INSPECTED_BY":         ({"facility"}, {"inspection"}),
-    "NAMED_IN":             ({"facility", "organization"}, {"enforcement_action"}),  # neutral: says nothing of outcome
+    "NAMED_IN":             ({"facility", "organization"}, {"enforcement_action", "recall"}),  # neutral: says nothing of outcome
     "ALLEGED_IN":           ({"facility", "organization"}, {"enforcement_action"}),  # an allegation only
     "FOUND_IN":             ({"facility", "organization"}, {"inspection", "enforcement_action"}),  # a finding
     "DISPOSED_AS":          ({"enforcement_action"}, {"literal"}),                   # a final outcome
+    "AFFECTS":              ({"vulnerability"}, {"product", "technology"}),          # as the source lists it; not a finding about any system
+    "PRODUCED_BY":          ({"product"}, {"organization"}),
     "CONTROL_ADDRESSES":    ({"control"}, {"hazard"}),
     "SAME_AS":              (ENTITY_KINDS, ENTITY_KINDS),                            # an identity claim, reviewed like any other
     "RELEVANT_TO_ACTIVITY": ({"provision"}, {"activity"}),                           # relevance, never applicability

@@ -17,7 +17,7 @@ Lists take `limit` (1-100) and an opaque `cursor`, and return `next_cursor`.
 | `GET /v2/sectors/{id}/coverage?as_of=YYYY-MM-DD` | Coverage per jurisdiction layer with denominators |
 | `GET /v2/sources` | Source and rights registry |
 | `GET /v2/plan?sector=a,b` | Dry-run plan (all sectors when omitted) |
-| `GET /v2/changes?since=YYYY-MM-DD&until=&sector=a,b` | Observed CFR changes with candidate documents and sectors (needs `--regkg`) |
+| `GET /v2/changes?since=YYYY-MM-DD&until=&sector=a,b` | Observed CFR changes with candidate documents and sectors (needs `--regkg`). With `--raw`, also the records in fetched datasets dated in the window; without it `datasets` is null, meaning not looked at |
 | `GET /v2/regkg` | Which CFR targets RegKG holds (needs `--regkg`) |
 | `GET /v2/entities/{id}` | An entity and its reviewed facts (needs `--db`) |
 | `GET /v2/graph/neighborhood?start=ID&depth=1..3&limit=1..100` | Reviewed edges with citations (needs `--db`) |

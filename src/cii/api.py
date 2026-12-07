@@ -28,8 +28,8 @@ class ApiError(Exception):
 
 
 class Context:
-    def __init__(self, catalog, store=None, checkout=None):
-        self.catalog, self.store, self.checkout = catalog, store, checkout
+    def __init__(self, catalog, store=None, checkout=None, raw=None):
+        self.catalog, self.store, self.checkout, self.raw = catalog, store, checkout, raw
 
     def target_states(self) -> dict:
         states = regkg.target_states(self.catalog, self.checkout) if self.checkout else {}
@@ -101,7 +101,7 @@ def route(ctx: Context, path: str, q: dict) -> dict:
             _sector(ctx, s)
         since = q.get("since", [""])[0]
         try:
-            return changes.report(cat, ctx.checkout, since, q.get("until", [None])[0], wanted, ctx.store)
+            return changes.report(cat, ctx.checkout, since, q.get("until", [None])[0], wanted, ctx.store, ctx.raw)
         except ValueError:
             raise ApiError(400, "bad_parameter", "since (required) and until must be YYYY-MM-DD")
     if parts == ["regkg"]:

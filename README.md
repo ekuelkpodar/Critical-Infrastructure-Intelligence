@@ -28,7 +28,8 @@ Early prototype. What exists today:
 | Source review packets with quoted terms | written for 6 sources; 3 unreadable; [docs/source-review](docs/source-review/README.md) |
 | Graph vocabulary, entity registry, bounded neighbourhood query | done |
 | Chemical prototype loader (facility, process, chemical, permit, enforcement, release, supplier) | done on synthetic records only |
-| Changes report: observed CFR changes, candidate documents, sectors to look, evidence packet | done; runs on RegKG's committed records |
+| Changes report: observed CFR changes, candidate documents, sectors to look, evidence packet | done; runs on RegKG's committed records, and with `--raw` on fetched datasets (KEV entries and openFDA recall reports dated in the window) |
+| Dataset loader: fetched records become entities and candidate assertions citing the raw artifact | done for CISA KEV and openFDA; nothing loaded is reviewed |
 | Review queue and decision commands | done |
 | Local read-only `/v2` API (loopback, no auth) and offline coverage page | done |
 | Real dataset adapters, search, product API with auth, analyst UI | **not started** |
@@ -61,6 +62,9 @@ cii legacy-map                           # 50 industries -> 16 sectors
 cii sector-coverage --all                # now reflects RegKG's records
 cii changes --since 2025-01-01 --pilot   # what changed, and which sectors might need to look
 cii changes --since 2025-01-01 chem --packet packet.json   # hash-stamped evidence packet
+cii collect ds-cisa-kev --live --raw var/raw                # fetch an approved dataset
+cii load ds-cisa-kev --raw var/raw --db var/cii.sqlite     # unreviewed entities and candidate assertions
+cii changes --since 2026-11-20 it health --raw var/raw     # CFR changes plus what is new in the datasets
 cii dashboard --out coverage.html        # self-contained offline page
 cii serve                                # local read-only API, see docs/API.md
 pytest
@@ -86,6 +90,7 @@ src/cii/collect.py             gated, bounded dataset collection
 src/cii/graph.py               edge vocabulary, entities, neighbourhood, facts
 src/cii/chem.py                chemical-sector record schema and loader
 src/cii/changes.py             observed changes, candidate documents and evidence packets
+src/cii/datasets.py            held dataset copies -> candidate assertions, and what is new in them
 src/cii/adapters/              dataset adapters (CISA KEV)
 src/cii/api.py                 local read-only /v2 API
 src/cii/dashboard.py           offline coverage page

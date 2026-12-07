@@ -27,6 +27,8 @@ CAVEATS = (
     "A sector appears because its profile names the part as a discovery lead; "
     "this is not a statement that the change applies to any entity.",
     "Parts RegKG does not hold are absent from this report, not unchanged.",
+    "Dataset records are listed by the source's own date from the copy last fetched; a dataset that was "
+    "not fetched is absent, not unchanged. A record listed for a sector says nothing about any entity in it.",
 )
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -64,7 +66,7 @@ def _reviewed_activities(store, pid: str) -> list[dict]:
 
 
 def report(catalog: Catalog, checkout: regkg.RegKGCheckout, since: str, until: str | None = None,
-           sector_ids: list[str] | None = None, store=None) -> dict:
+           sector_ids: list[str] | None = None, store=None, raw=None, adapters=None) -> dict:
     for d in (since, until):
         if d is not None and not _ISO.match(d):
             raise ValueError(f"dates must be YYYY-MM-DD, got {d!r}")
@@ -130,12 +132,24 @@ def report(catalog: Catalog, checkout: regkg.RegKGCheckout, since: str, until: s
     changes.sort(key=lambda c: (c["amendment_date"], c["part_id"]), reverse=True)
     proposed.sort(key=lambda p: (p["publication_date"], p["part_id"], p["document_number"] or ""), reverse=True)
     by_sector = {s: sum(1 for c in changes if s in c["sectors"]) for s in sectors}
+    data = None
+    if raw is not None:
+        from . import datasets
+        if adapters is None:
+            from .adapters import ADAPTERS as adapters
+        data = datasets.changes(catalog, raw, adapters, since, until, sectors)
     out = {
-        "schema": "cii.changes/1", "since": since, "until": until, "sectors": sectors,
+        "schema": "cii.changes/2", "since": since, "until": until, "sectors": sectors,
         "regkg_commit": checkout.commit(),
         "summary": {"changes": len(changes), "parts_with_changes": len({c["part_id"] for c in changes}),
                     "proposed_rules": len(proposed), "parts_read": len(parts_read),
-                    "parts_not_held": len(not_held), "changes_by_sector": by_sector},
+                    "parts_not_held": len(not_held), "changes_by_sector": by_sector,
+                    # None: no raw store was given, so datasets were not looked at (not "no change").
+                    "dataset_records_in_window": None if data is None else sum(
+                        t["records_in_window"] for t in data["targets"]),
+                    "datasets_read": None if data is None else len(data["targets"]),
+                    "datasets_not_held": None if data is None else len(data["not_held"])},
+        "datasets": data,
         "changes": changes, "proposed_rules": proposed,
         "evidence": parts_read, "parts_not_held": not_held, "caveats": list(CAVEATS),
     }

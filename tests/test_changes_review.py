@@ -142,3 +142,13 @@ def test_review_queue_and_decide_commands(tmp_path, capsys):
     assert EvidenceStore(db).status(aid) == "reviewed"
     main(["review-queue", "--db", db])
     assert "0 shown of 0" in capsys.readouterr().out
+
+
+def test_datasets_are_none_without_a_raw_store_and_part_of_the_packet_with_one(cat, checkout, tmp_path):
+    from cii.raw import RawStore
+    without = changes.report(cat, checkout, "2025-01-01")
+    assert without["datasets"] is None and without["summary"]["dataset_records_in_window"] is None
+    with_raw = changes.report(cat, checkout, "2025-01-01", raw=RawStore(tmp_path / "raw"))
+    assert with_raw["datasets"]["targets"] == [] and "ds-cisa-kev" in with_raw["datasets"]["not_held"]
+    assert with_raw["summary"]["datasets_read"] == 0 and changes.verify_packet(with_raw)
+    assert with_raw["packet_sha256"] != without["packet_sha256"]

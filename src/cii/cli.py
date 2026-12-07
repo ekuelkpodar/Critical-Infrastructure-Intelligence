@@ -152,8 +152,12 @@ def cmd_changes(cat, args):
     from . import changes
     sel = _select(cat, args) if (args.sectors or args.pilot) else sorted(cat.profiles)
     try:
+        raw = None
+        if args.raw:
+            from .raw import RawStore
+            raw = RawStore(args.raw)
         rep = changes.report(cat, _checkout(args), args.since, args.until, sel,
-                             EvidenceStore(args.db) if args.db else None)
+                             EvidenceStore(args.db) if args.db else None, raw)
     except ValueError as e:
         raise SystemExit(str(e))
     if args.packet:
@@ -178,6 +182,25 @@ def cmd_changes(cat, args):
         print(_table([[p["publication_date"], p["citation"], p["part_id"], p["comments_close_on"] or "-",
                        ",".join(p["sectors"])] for p in rep["proposed_rules"]],
                      ["published", "citation", "part", "comments close", "sectors"]))
+    if rep["datasets"] is None:
+        print("\nDatasets: not looked at (pass --raw).")
+    else:
+        for t in rep["datasets"]["targets"]:
+            print(f"\n{t['label']} ({t['source_id']}), fetched {t['retrieved_at']}: {t['records_in_window']} of "
+                  f"{t['records_held']} held records dated in the window; sectors to look: {','.join(t['sectors'])}")
+            prev = t["not_in_the_previous_fetch"]
+            if prev:
+                print(f"  {prev['count']} records were not in the fetch of {prev['previous_retrieved_at']}")
+            cols = [k for k in ("vendorProject", "product", "category", "recalling_firm", "classification")
+                    if any(k in i for i in t["items"])]
+            if t["items"]:
+                print(_table([[i["date"], i["id"]] + [str(i.get(k, "-"))[:40] for k in cols] for i in t["items"][:15]],
+                             ["date", "id"] + cols))
+                if len(t["items"]) > 15:
+                    print(f"  ... and {t['records_in_window'] - 15} more (--json for all)")
+            print(f"  * {t['caveat']}")
+        if rep["datasets"]["not_held"]:
+            print(f"\nDatasets not fetched, so absent: {', '.join(rep['datasets']['not_held'])}")
     print()
     for c in rep["caveats"]:
         print("* " + c)
@@ -226,6 +249,18 @@ def cmd_collect(cat, args):
     return 0 if result["state"] == "complete" else 2
 
 
+def cmd_load(cat, args):
+    from . import datasets
+    from .adapters import ADAPTERS
+    from .raw import RawStore
+    try:
+        result = datasets.load(EvidenceStore(args.db), cat, RawStore(args.raw), ADAPTERS, args.target,
+                               created_by=args.actor)
+    except LookupError as e:
+        raise SystemExit(str(e))
+    print(json.dumps(result, indent=2))
+
+
 def cmd_dashboard(cat, args):
     from pathlib import Path
     from . import dashboard
@@ -239,7 +274,11 @@ def cmd_serve(cat, args):
     from . import api
     store = EvidenceStore(args.db) if args.db else None
     try:
-        server = api.make_server(api.Context(cat, store, _checkout(args, required=False)), args.host, args.port)
+        raw = None
+        if args.raw:
+            from .raw import RawStore
+            raw = RawStore(args.raw)
+        server = api.make_server(api.Context(cat, store, _checkout(args, required=False), raw), args.host, args.port)
     except ValueError as e:
         raise SystemExit(str(e))
     print(f"read-only API on http://{args.host}:{args.port}/v2/sectors (loopback only, Ctrl-C to stop)")
@@ -296,6 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     ch.add_argument("--since", required=True, help="YYYY-MM-DD")
     ch.add_argument("--until", help="YYYY-MM-DD")
     ch.add_argument("--db", help="evidence store, to show reviewed activity links")
+    ch.add_argument("--raw", help="raw artifact store, to include what is new in fetched datasets")
     ch.add_argument("--packet", help="also write the report as a hash-stamped JSON evidence packet")
     rq = add("review-queue", cmd_review_queue, "assertions waiting for a decision")
     rq.add_argument("--db", required=True)
@@ -316,12 +356,18 @@ def main(argv: list[str] | None = None) -> int:
     col.add_argument("--max-requests", type=int, default=20)
     col.add_argument("--min-age-minutes", type=int, default=60,
                      help="do not ask a source again while the held copy is younger than this (0: always ask)")
+    ld = add("load", cmd_load, "write a fetched dataset into the evidence store as unreviewed candidates (no network)")
+    ld.add_argument("target")
+    ld.add_argument("--raw", required=True, help="raw artifact store written by collect")
+    ld.add_argument("--db", required=True, help="evidence store")
+    ld.add_argument("--actor", default="cii-loader", help="recorded as the proposer")
     dash = add("dashboard", cmd_dashboard, "write a self-contained offline coverage page")
     dash.add_argument("--out", required=True)
     dash.add_argument("--db", help="evidence store with recorded target states")
     dash.add_argument("--as-of")
     srv = add("serve", cmd_serve, "local read-only /v2 API")
     srv.add_argument("--db", help="evidence store")
+    srv.add_argument("--raw", help="raw artifact store, so /v2/changes includes datasets")
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8765)
     nb = add("neighborhood", cmd_neighborhood, "edges around one entity, with citations")

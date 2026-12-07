@@ -51,7 +51,10 @@ breadth". That needs no network and no RegKG, so it came first:
    day (catalog 2026.12.04, 1,814 entries, one request; the raw file is kept
    locally and not committed). openFDA enforcement was fetched live
    once without a key (300 records, a sample). The EIA adapter is written
-   and waits for a key. The EPA sources have
+   and waits for a key. Both fetched datasets load into the evidence store
+   as unreviewed candidates (`cii load`), and `cii changes --raw` lists their
+   records dated in the window beside the CFR changes. openFDA recall status
+   is deliberately not loaded or compared, following the source's caution. The EPA sources have
    no data licence on the pages read, and EPA's general page speaks of
    non-commercial use: settle that before a paid product. NVD, CMS and BTS
    documentation could not be read automatically.
