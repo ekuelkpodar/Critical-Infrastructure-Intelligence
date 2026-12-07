@@ -9,6 +9,7 @@ the adapter, never executed or followed.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import os
 import urllib.error
 import urllib.parse
@@ -84,7 +85,8 @@ class HttpTransport:
                     url = urllib.parse.urljoin(url, e.headers["Location"])
                     continue
                 return Response(e.code, b"", url)
-            except (urllib.error.URLError, TimeoutError) as e:
+            # OSError covers a refused, reset or dropped connection; HTTPException a malformed answer.
+            except (OSError, http.client.HTTPException) as e:
                 raise CollectError(f"network error: {e}") from e
         raise CollectError("too many redirects")
 

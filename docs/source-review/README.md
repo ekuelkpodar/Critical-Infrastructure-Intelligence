@@ -179,3 +179,20 @@ Approval of rights is not verification of an endpoint. Only FRS has a
 documented host, so only FRS can be fetched once it has an adapter. TRI,
 ECHO and RMP stay unfetchable until their endpoint, and for RMP what the
 public may access, is confirmed from EPA's own documentation.
+
+FRS adapter (2026-12-07): written from EPA's FRS API page and **not yet run
+successfully**.
+
+- The documented host `ofmpub.epa.gov` answers 302 to the same path on
+  `frs-public.epa.gov` (which EPA's page also links to). Both are on the
+  source's allowlist.
+- `frs-public.epa.gov` closed every connection from the cloud machine this
+  was built on, including for its front page: three attempts through the
+  collector ended "partial: network error". Whether it answers from another
+  network is not known.
+- So the JSON envelope (`Results.FRSFacility` is assumed) and any row cap
+  are unconfirmed. A different envelope is refused whole, not guessed at.
+- Scope is a pilot: one request, Delaware facilities known to the TRI
+  system. Facilities load as identity only: location, address facts and the
+  program identifiers they are listed under. No link between an FRS record
+  and a program record is asserted; that is a person's judgement.

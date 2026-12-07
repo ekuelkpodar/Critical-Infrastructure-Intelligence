@@ -1,0 +1,41 @@
+{
+ "note": "SYNTHETIC TEST FILE - not EPA data",
+ "Results": {
+  "FRSFacility": [
+   {
+    "RegistryId": "990000000001",
+    "FacilityName": "SYNTHETIC CHEMICAL WORKS (TEST DATA)",
+    "LocationAddress": "1 NOWHERE RD",
+    "CityName": "NOWHERE",
+    "CountyName": "NONE",
+    "StateAbbr": "ZZ",
+    "ZipCode": "00000",
+    "Latitude83": "0.5",
+    "Longitude83": "-0.5",
+    "ProgramFacilities": [
+     {
+      "ProgramSystemAcronym": "TRIS",
+      "ProgramSystemId": "00000ZZTST1",
+      "ProgramFacilityName": "SYNTHETIC CHEMICAL WORKS"
+     },
+     {
+      "ProgramSystemAcronym": "RCRAINFO",
+      "ProgramSystemId": "ZZT000000001"
+     }
+    ]
+   },
+   {
+    "RegistryId": "990000000002",
+    "FacilityName": "SYNTHETIC STORAGE TERMINAL (TEST DATA)",
+    "StateAbbr": "ZZ",
+    "SupplementalLocation": null,
+    "ProgramFacilities": {
+     "ProgramFacility": {
+      "ProgramSystemAcronym": "TRIS",
+      "ProgramSystemId": "00000ZZTST2"
+     }
+    }
+   }
+  ]
+ }
+}

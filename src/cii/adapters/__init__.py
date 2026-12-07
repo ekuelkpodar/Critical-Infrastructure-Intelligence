@@ -2,6 +2,7 @@
 the collector still requires a person to have verified the source."""
 from .cisa_kev import CisaKevAdapter
 from .eia import EiaAdapter
+from .epa_frs import EpaFrsAdapter
 from .openfda import OpenFdaEnforcementAdapter
 
-ADAPTERS = {a.source_id: a for a in (CisaKevAdapter(), OpenFdaEnforcementAdapter(), EiaAdapter())}
+ADAPTERS = {a.source_id: a for a in (CisaKevAdapter(), OpenFdaEnforcementAdapter(), EiaAdapter(), EpaFrsAdapter())}

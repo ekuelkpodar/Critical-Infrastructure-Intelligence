@@ -14,7 +14,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .. import graph
-from ..modules import Module, register
+from ..modules import DatasetBinding, Module, register
 from ..planner import canonical_json
 from ..store import EvidenceStore
 
@@ -123,11 +123,46 @@ def load_facility_records(store: EvidenceStore, records: list[dict], *, source_i
             "status": "candidate", "note": "Nothing loaded here is reviewed."}
 
 
+def _frs_subject(rec) -> tuple:
+    return ("facility", "epa-frs", rec["RegistryId"], rec["FacilityName"])
+
+
+def _frs_load(rec, mint, edge, fact) -> None:
+    """One FRS facility. Identity only: FRS says where a facility is and which EPA programs know it."""
+    fac = mint(*_frs_subject(rec))
+    ident = {"RegistryId": rec["RegistryId"]}
+    if rec.get("StateAbbr"):
+        edge(fac, "LOCATED_IN", graph.ref("jurisdiction", f"US-{rec['StateAbbr'].upper()}"),
+             {**ident, "StateAbbr": rec["StateAbbr"]})
+    for key, name in (("LocationAddress", "street_address_as_reported"), ("CityName", "city_as_reported"),
+                      ("CountyName", "county_as_reported"), ("ZipCode", "zip_code_as_reported"),
+                      ("FIPSCode", "fips_code_as_reported")):
+        if rec.get(key):
+            fact(fac, name, rec[key], {**ident, key: rec[key]})
+    if rec.get("Latitude83") and rec.get("Longitude83"):
+        fact(fac, "coordinates_nad83_as_reported", {"latitude": rec["Latitude83"], "longitude": rec["Longitude83"]},
+             {**ident, "Latitude83": rec["Latitude83"], "Longitude83": rec["Longitude83"]})
+    for p in rec.get("programs", ()):
+        # An identifier in another EPA system. Saying the two records are the same facility is an
+        # identity judgement (SAME_AS), which only a person may make; this records the listing only.
+        fact(fac, "listed_under_program_id", {"program": p["ProgramSystemAcronym"], "id": p["ProgramSystemId"]},
+             {**ident, **p})
+
+
 # The chemical sector needs no vocabulary of its own yet: facilities, processes, chemicals,
 # permits, inspections and incidents are shared by every industrial sector, so they are core.
-# No dataset is bound: the EPA sources this sector uses have not been approved by the owner.
+# FRS is the one EPA source with a confirmed host. Water and critical manufacturing name the
+# same target; the binding lives here until a second sector needs a different scope.
 MODULE = register(Module(
     module_id="chem", kind="sector", version="1", sector_ids=("chem",),
     summary="Chemical facilities, processes, holdings, permits, enforcement stages, releases and suppliers.",
     schemas={"facility_record": FacilityRecord},
+    datasets=(DatasetBinding(
+        source_id="epa-frs", record_id=lambda rec: rec["RegistryId"], subject=_frs_subject, load=_frs_load,
+        date_field="", date_means="the source gives no date for a facility record",
+        show=("FacilityName", "CityName", "StateAbbr"),
+        caveat="A small pilot sample of the registry (one state, facilities known to the TRI system). "
+               "A facility listed here is identified, nothing more: it says nothing about what the facility "
+               "handles or whether any rule applies to it. Research use only.",
+    ),),
 ))

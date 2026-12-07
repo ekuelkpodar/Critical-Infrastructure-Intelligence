@@ -8,7 +8,7 @@ In priority order. "Accept when" is the test that closes the item.
 | # | Item | Accept when | Blocked by |
 | --- | --- | --- | --- |
 | B1 | ~~Approve or decline EPA sources~~ Done 2026-12-07: all four approved for research use only. Open: confirm endpoints for TRI, ECHO and RMP from EPA's documentation; confirm commercial use before any paid product | endpoints recorded with their source page | reading EPA documentation |
-| B2 | Chemical: adapter and binding for EPA FRS (the one EPA source with a documented host) | live run within the request cap; facilities load as candidates citing artifacts; reload proposes nothing | B1 |
+| B2 | Chemical: first successful live FRS run. The adapter and binding exist and pass on synthetic records; EPA's server closed every connection from the build machine | one live run within the request cap; envelope confirmed or the adapter corrected; facilities load as candidates; reload proposes nothing | a network EPA's server answers (the owner's machine, or EPA's bulk download as an alternative) |
 | B3 | Chemical: changes report lists new or changed facility records per window | test on synthetic records and one live run | B2 |
 | B4 | Energy: first live EIA run | field names confirmed or corrected; module tests updated to real shape | **Owner** (EIA key) |
 | B5 | Healthcare: page beyond the 300-record sample, within caps | `records_held` equals the source total for a chosen window, or the gap is reported | none |

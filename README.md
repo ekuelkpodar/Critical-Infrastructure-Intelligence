@@ -24,10 +24,10 @@ Early prototype. What exists today:
 | Append-only evidence store with three-actor review | done; holds only unreviewed candidates where datasets have been loaded locally (no store is committed) |
 | Three-valued assessment engine | done, ships with no real rules |
 | RegKG bridge: shared IDs, read-only corpus and store reader, 50-industry map | done |
-| Dataset collector: allowlist, caps, hashed raw store, manifest, resume, refresh | done; adapters for CISA KEV and openFDA enforcement (both run live) and EIA (waiting for a key); three sources approved by the owner, the rest blocked |
+| Dataset collector: allowlist, caps, hashed raw store, manifest, resume, refresh | done; adapters for CISA KEV and openFDA enforcement (both run live), EIA (waiting for a key) and EPA FRS (written, but EPA's server dropped every connection from the build machine); four sources verified, the rest blocked |
 | Source review packets with quoted terms | written for 6 sources; 3 unreadable; [docs/source-review](docs/source-review/README.md) |
 | Graph vocabulary, entity registry, bounded neighbourhood query | done |
-| Chemical module loader (facility, process, chemical, permit, enforcement, release, supplier) | done on synthetic records only; no chemical dataset is approved yet |
+| Chemical module loader (facility, process, chemical, permit, enforcement, release, supplier) | done on synthetic records only; EPA FRS is approved and bound but has not been fetched yet |
 | Universal ontology with module-owned extensions; standard sector/engine module interface | done; modules for chem, health, energy and a cyber engine ([docs/architecture](docs/architecture/README.md)) |
 | One-sector deployments (`cii serve --sector`, `cii dashboard --sector`) | done for the read-only API and coverage page; no auth, loopback only |
 | Changes report: observed CFR changes, candidate documents, sectors to look, evidence packet | done; runs on RegKG's committed records, and with `--raw` on fetched datasets (KEV entries and openFDA recall reports dated in the window) |

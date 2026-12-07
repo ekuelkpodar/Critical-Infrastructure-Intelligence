@@ -172,3 +172,15 @@ def test_raw_store_detects_tampering(tmp_path):
     with pytest.raises(RawStoreError):
         raw.get(sha)
     assert raw.verify() and "does not match" in raw.verify()[0]
+
+
+def test_a_dropped_connection_is_a_source_failure_not_a_crash(monkeypatch):
+    import http.client
+    from cii.collect import CollectError, HttpTransport
+    t = HttpTransport()
+
+    def dropped(req, timeout):
+        raise http.client.RemoteDisconnected("Remote end closed connection without response")
+    monkeypatch.setattr(t._opener, "open", dropped)
+    with pytest.raises(CollectError, match="network error"):
+        t.get("https://example.gov/x", ["example.gov"], 1000)
