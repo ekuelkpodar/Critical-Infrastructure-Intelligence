@@ -159,3 +159,8 @@ Adapters (2026-12-07):
   `electricity/facility-fuel` and its field names are unconfirmed until the
   first live run.
 - A key is never written to a record, a report or an error message.
+- Refresh: once a target's responses are all held, the next `cii collect`
+  reads the source again as a new run and reports whether the content
+  changed. Earlier responses are kept. A held copy younger than an hour is
+  not asked for again (`--min-age-minutes`, 0 to always ask); that limit is
+  ours, not the source's. An unfinished run is resumed, not restarted.

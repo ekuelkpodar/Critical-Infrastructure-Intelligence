@@ -106,12 +106,13 @@ def _now() -> str:
 class Collector:
     def __init__(self, catalog: Catalog, raw: RawStore, transport: Transport, adapters: dict[str, Adapter], *,
                  live: bool = False, max_requests_per_source: int = 20, max_bytes: int = 5_000_000,
-                 retries: int = 2, clock=_now, env=None):
+                 retries: int = 2, clock=_now, env=None, min_refresh_seconds: int = 3600):
         self.catalog, self.raw, self.transport, self.adapters = catalog, raw, transport, adapters
         self.live, self.cap, self.max_bytes, self.retries, self.clock = (
             live, max_requests_per_source, max_bytes, retries, clock)
         self.requests_made: dict[str, int] = {}
         self.env = os.environ if env is None else env
+        self.min_refresh_seconds = min_refresh_seconds
 
     def gate(self, target_id: str) -> str | None:
         """Why this target may not be fetched, or None when it may."""
@@ -159,16 +160,36 @@ class Collector:
         source = self.catalog.sources[target.source_id]
         adapter = self.adapters[source.source_id]
         key = self.job_key(target, adapter)
-        done = {r["url"]: r["sha256"] for r in self.raw.records() if r.get("job_key") == key and r.get("ok")}
-        result = {"target_id": target_id, "job_key": key, "state": "complete", "reason": None,
+        urls = adapter.requests(target)
+        # A job is fetched in runs. An unfinished run is resumed; once a run holds every
+        # response, the next call starts a new run, so the source is read again (a refresh).
+        mine = [r for r in self.raw.records() if r.get("job_key") == key and r.get("ok")]
+        run = max((r.get("run", 0) for r in mine), default=0)
+        latest = {r["url"]: r for r in mine if r.get("run", 0) == run}
+        previous = None
+        if mine and all(u in latest for u in urls):
+            previous = self._content_hash([latest[u]["sha256"] for u in urls])
+            age = self._age(max(latest[u]["retrieved_at"] for u in urls))
+            if age is not None and age < self.min_refresh_seconds:
+                # Our own courtesy limit: answer from what is held rather than ask the source again so soon.
+                shas = [latest[u]["sha256"] for u in urls]
+                result = {"target_id": target_id, "job_key": key, "run": run, "state": "complete",
+                          "reason": f"held copy is {int(age)} seconds old; not asked again", "requests_made": 0,
+                          "artifacts": shas, "content_hash": previous, "previous_content_hash": None,
+                          "changed": None}
+                result["records"] = adapter.normalize(target, [self.raw.get(s) for s in shas])
+                return result
+            run, latest = run + 1, {}
+        done = {u: r["sha256"] for u, r in latest.items()}
+        result = {"target_id": target_id, "job_key": key, "run": run, "state": "complete", "reason": None,
                   "requests_made": 0, "artifacts": []}
         api_key = self._key(adapter)
 
-        for url in adapter.requests(target):
-            if url in done:  # resume: this request already succeeded
+        for url in urls:
+            if url in done:  # resume: this request already succeeded in this run
                 result["artifacts"].append(done[url])
                 continue
-            entry = {"job_key": key, "source_id": source.source_id, "target_id": target_id, "url": url,
+            entry = {"job_key": key, "run": run, "source_id": source.source_id, "target_id": target_id, "url": url,
                      "adapter": adapter.name, "adapter_version": adapter.version,
                      "rights_status": source.rights_status, "ok": False, "sha256": None, "bytes": None,
                      "status": None, "error": None}
@@ -199,12 +220,24 @@ class Collector:
             result["artifacts"].append(sha)
 
         if result["state"] == "complete":
-            result["content_hash"] = "sha256:" + hashlib.sha256("".join(result["artifacts"]).encode()).hexdigest()
+            result["content_hash"] = self._content_hash(result["artifacts"])
+            result["previous_content_hash"] = previous
+            result["changed"] = None if previous is None else previous != result["content_hash"]
             result["records"] = adapter.normalize(target, [self.raw.get(s) for s in result["artifacts"]])
         if store is not None:
             store.record_target(target_id, result["state"], 2 if result["state"] == "complete" else 1,
                                 content_hash=result.get("content_hash"), note=result["reason"] or "")
         return result
+
+    @staticmethod
+    def _content_hash(shas) -> str:
+        return "sha256:" + hashlib.sha256("".join(shas).encode()).hexdigest()
+
+    def _age(self, retrieved_at: str) -> float | None:
+        try:
+            return (datetime.fromisoformat(self.clock()) - datetime.fromisoformat(retrieved_at)).total_seconds()
+        except (TypeError, ValueError):
+            return None  # a clock we cannot compare never blocks a refresh
 
     def _fetch(self, source, url: str, result: dict, headers: dict | None = None) -> Response:
         last: CollectError | None = None

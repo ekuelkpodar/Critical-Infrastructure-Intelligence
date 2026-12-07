@@ -165,3 +165,59 @@ def test_malformed_payloads_are_refused_whole(tmp_path, target, env, broken):
             return Response(200, broken, url)
     with pytest.raises(ValueError):
         collector(tmp_path, Bad(), env).collect(target)
+
+
+# --- refresh ---------------------------------------------------------------
+
+class Feed:
+    def __init__(self, bodies):
+        self.bodies, self.calls = list(bodies), 0
+
+    def get(self, url, hosts, max_bytes, headers=None):
+        self.calls += 1
+        return Response(200, self.bodies.pop(0), url)
+
+
+def kev(n):
+    doc = json.loads(BODY)
+    doc["catalogVersion"] = f"1999.01.0{n}"
+    return json.dumps(doc).encode()
+
+
+def test_a_finished_job_is_read_again_and_says_whether_it_changed(tmp_path):
+    now = {"t": "1999-01-01T00:00:00+00:00"}
+    feed, raw = Feed([kev(1), kev(1), kev(2)]), RawStore(tmp_path)
+    c = Collector(load_catalog(), raw, feed, ADAPTERS, live=True, clock=lambda: now["t"])
+    out = []
+    for day in ("01", "02", "03"):
+        now["t"] = f"1999-01-{day}T00:00:00+00:00"
+        out.append(c.collect("ds-cisa-kev"))
+    a, b, d = out
+    assert feed.calls == 3 and [x["run"] for x in (a, b, d)] == [0, 1, 2]
+    assert (a["changed"], b["changed"], d["changed"]) == (None, False, True)
+    assert d["previous_content_hash"] == b["content_hash"] == a["content_hash"] != d["content_hash"]
+    assert d["records"][0]["catalog_version"] == "1999.01.02"
+    assert raw.get(a["artifacts"][0]) == kev(1)        # the earlier response is still held
+
+
+def test_a_fresh_copy_is_not_asked_for_again(tmp_path):
+    feed = Feed([kev(1)])
+    c = Collector(load_catalog(), RawStore(tmp_path), feed, ADAPTERS, live=True,
+                  clock=lambda: "1999-01-01T00:10:00+00:00")
+    a, b = c.collect("ds-cisa-kev"), c.collect("ds-cisa-kev")
+    assert feed.calls == 1 and b["requests_made"] == 0 and "not asked again" in b["reason"]
+    assert b["content_hash"] == a["content_hash"] and b["records"] == a["records"]
+
+
+def test_an_unfinished_run_is_resumed_not_restarted(tmp_path):
+    class Flaky(Api):
+        def get(self, url, hosts, max_bytes, headers=None):
+            if "/food/" in url and not self.calls.count(url):
+                self.calls.append(url)
+                return Response(404, b"", url)
+            return super().get(url, hosts, max_bytes, headers)
+    api = Flaky()
+    c = collector(tmp_path, api, {})
+    first, second = c.collect("ds-openfda-enforcement"), c.collect("ds-openfda-enforcement")
+    assert first["state"] == "partial" and second["state"] == "complete" and second["run"] == 0
+    assert second["requests_made"] == 1 and len(api.calls) == 4   # only the missing page was asked for again

@@ -218,7 +218,7 @@ def cmd_collect(cat, args):
     from .collect import Collector, HttpTransport
     from .raw import RawStore
     c = Collector(cat, RawStore(args.raw), HttpTransport(), ADAPTERS, live=args.live,
-                  max_requests_per_source=args.max_requests)
+                  max_requests_per_source=args.max_requests, min_refresh_seconds=args.min_age_minutes * 60)
     store = EvidenceStore(args.db) if args.db else None
     result = c.collect(args.target, store=store if c.gate(args.target) is None else None)
     result.pop("records", None)
@@ -314,6 +314,8 @@ def main(argv: list[str] | None = None) -> int:
     col.add_argument("--db", help="evidence store to record the target state in")
     col.add_argument("--live", action="store_true", help="required to make any network request")
     col.add_argument("--max-requests", type=int, default=20)
+    col.add_argument("--min-age-minutes", type=int, default=60,
+                     help="do not ask a source again while the held copy is younger than this (0: always ask)")
     dash = add("dashboard", cmd_dashboard, "write a self-contained offline coverage page")
     dash.add_argument("--out", required=True)
     dash.add_argument("--db", help="evidence store with recorded target states")
