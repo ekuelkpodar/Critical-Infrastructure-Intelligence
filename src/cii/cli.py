@@ -36,8 +36,24 @@ def _select(cat, args) -> list[str]:
 
 
 def cmd_validate(cat, args):
+    from . import modules
+    problems = modules.check(cat)
+    if problems:
+        raise SystemExit("modules do not match the catalog:\n  " + "\n  ".join(problems))
     print(f"OK: taxonomy {cat.taxonomy.version}: {len(cat.sectors)} sectors, {len(cat.profiles)} profiles, "
-          f"{len(cat.sources)} sources, {len(cat.targets)} targets")
+          f"{len(cat.sources)} sources, {len(cat.targets)} targets, {len(modules.load_all())} modules")
+
+
+def cmd_modules(cat, args):
+    from . import modules
+    mods = [m.describe() for m in modules.load_all().values()]
+    if args.json:
+        return print(json.dumps({"interface": modules.INTERFACE_VERSION, "modules": mods}, indent=2))
+    print(_table([[m["module_id"], m["kind"], ",".join(m["sector_ids"]) or "all", ",".join(m["adds_kinds"]) or "-",
+                   ",".join(m["adds_predicates"] + m["widens"]) or "-", ",".join(m["datasets"]) or "-"] for m in mods],
+                 ["module", "kind", "sectors", "adds kinds", "adds or widens predicates", "datasets bound"]))
+    served = {s for m in mods for s in m["sector_ids"]}
+    print(f"\n{len(served)} of {len(cat.sectors)} sectors have a module. The rest have a profile only.")
 
 
 def cmd_list_sectors(cat, args):
@@ -60,7 +76,7 @@ def cmd_sources(cat, args):
 
 def cmd_plan(cat, args):
     if not args.dry_run:
-        raise SystemExit("only --dry-run is available: collection adapters are not implemented yet")
+        raise SystemExit("only --dry-run is available here; fetch an approved dataset with: cii collect <target> --live")
     checkout = _checkout(args, required=False)
     plan = build_plan(cat, _select(cat, args), regkg.target_states(cat, checkout) if checkout else None)
     if args.json:
@@ -265,7 +281,8 @@ def cmd_dashboard(cat, args):
     from pathlib import Path
     from . import dashboard
     states = EvidenceStore(args.db).target_states() if args.db else {}
-    html = dashboard.render(cat, args.as_of or date.today().isoformat(), _checkout(args, required=False), states)
+    only = [cat.resolve_sector(s) for s in args.sector] if args.sector else None
+    html = dashboard.render(cat, args.as_of or date.today().isoformat(), _checkout(args, required=False), states, only)
     Path(args.out).write_text(html, encoding="utf-8")
     print(f"wrote {args.out} ({len(html)} bytes)")
 
@@ -278,7 +295,9 @@ def cmd_serve(cat, args):
         if args.raw:
             from .raw import RawStore
             raw = RawStore(args.raw)
-        server = api.make_server(api.Context(cat, store, _checkout(args, required=False), raw), args.host, args.port)
+        only = [cat.resolve_sector(s) for s in args.sector] if args.sector else None
+        server = api.make_server(api.Context(cat, store, _checkout(args, required=False), raw, only),
+                                 args.host, args.port)
     except ValueError as e:
         raise SystemExit(str(e))
     print(f"read-only API on http://{args.host}:{args.port}/v2/sectors (loopback only, Ctrl-C to stop)")
@@ -320,6 +339,7 @@ def main(argv: list[str] | None = None) -> int:
         return p
 
     add("validate", cmd_validate, "validate the catalog")
+    add("modules", cmd_modules, "sector and engine modules and what each adds")
     add("list-sectors", cmd_list_sectors, "show the 16-sector taxonomy")
     add("sources", cmd_sources, "show the source and rights registry")
     add("sector-plan", cmd_plan, "deduplicated collection plan", sectors=True).add_argument(
@@ -363,11 +383,13 @@ def main(argv: list[str] | None = None) -> int:
     ld.add_argument("--actor", default="cii-loader", help="recorded as the proposer")
     dash = add("dashboard", cmd_dashboard, "write a self-contained offline coverage page")
     dash.add_argument("--out", required=True)
+    dash.add_argument("--sector", action="append", help="only this sector (repeatable)")
     dash.add_argument("--db", help="evidence store with recorded target states")
     dash.add_argument("--as-of")
     srv = add("serve", cmd_serve, "local read-only /v2 API")
     srv.add_argument("--db", help="evidence store")
     srv.add_argument("--raw", help="raw artifact store, so /v2/changes includes datasets")
+    srv.add_argument("--sector", action="append", help="serve only this sector (repeatable): one sector application")
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8765)
     nb = add("neighborhood", cmd_neighborhood, "edges around one entity, with citations")

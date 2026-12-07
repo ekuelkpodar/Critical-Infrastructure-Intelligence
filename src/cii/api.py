@@ -28,8 +28,16 @@ class ApiError(Exception):
 
 
 class Context:
-    def __init__(self, catalog, store=None, checkout=None, raw=None):
+    def __init__(self, catalog, store=None, checkout=None, raw=None, only=None):
         self.catalog, self.store, self.checkout, self.raw = catalog, store, checkout, raw
+        # A sector application serves only its own sectors; None serves all 16.
+        self.only = None if only is None else frozenset(only)
+        unknown = (self.only or frozenset()) - set(catalog.sectors)
+        if unknown:
+            raise ValueError(f"unknown sector {sorted(unknown)}")
+
+    def sector_ids(self) -> list[str]:
+        return sorted(s for s in self.catalog.sectors if self.only is None or s in self.only)
 
     def target_states(self) -> dict:
         states = regkg.target_states(self.catalog, self.checkout) if self.checkout else {}
@@ -56,8 +64,8 @@ def _page(items: list[dict], key: str, q) -> dict:
 
 
 def _sector(ctx, sid):
-    if sid not in ctx.catalog.sectors:
-        raise ApiError(404, "not_found", f"no sector {sid!r}")
+    if sid not in ctx.catalog.sectors or (ctx.only is not None and sid not in ctx.only):
+        raise ApiError(404, "not_found", f"no sector {sid!r}")   # out of scope looks the same as unknown
     return sid
 
 
@@ -70,7 +78,8 @@ def route(ctx: Context, path: str, q: dict) -> dict:
 
     if parts == ["sectors"]:
         return {"taxonomy_version": cat.taxonomy.version, **_page(
-            [{**s.model_dump(), "profile_status": cat.profiles[s.sector_id].status} for s in cat.taxonomy.sectors],
+            [{**s.model_dump(), "profile_status": cat.profiles[s.sector_id].status} for s in cat.taxonomy.sectors
+             if s.sector_id in ctx.sector_ids()],
             "sector_id", q)}
     if len(parts) == 2 and parts[0] == "sectors":
         sid = _sector(ctx, parts[1])
@@ -86,9 +95,23 @@ def route(ctx: Context, path: str, q: dict) -> dict:
                 "regkg_consulted": ctx.checkout is not None}
     if parts == ["sources"]:
         # Registry facts only. There are no credentials in the registry to leak.
-        return _page([s.model_dump(mode="json") for s in cat.sources.values()], "source_id", q)
+        used = {l.source_id for sid in ctx.sector_ids() for l in cat.profiles[sid].sources} | {
+            cat.targets[l.target_id].source_id for sid in ctx.sector_ids() for l in cat.profiles[sid].targets}
+        return _page([s.model_dump(mode="json") for s in cat.sources.values()
+                      if ctx.only is None or s.source_id in used],
+                     "source_id", q)
+    if parts == ["modules"]:
+        from . import modules
+        mine = [m.describe() for m in modules.load_all().values()
+                if m.kind == "engine" or set(m.sector_ids) & set(ctx.sector_ids())]
+        return {"interface": modules.INTERFACE_VERSION, **_page(mine, "module_id", q)}
+    if parts == ["ontology"]:
+        from . import modules, ontology
+        modules.load_all()
+        return {**ontology.ACTIVE.describe(),
+                "note": "No term states that a rule applies to an entity. Extension terms name their owning module."}
     if parts == ["plan"]:
-        wanted = [s for v in q.get("sector", []) for s in v.split(",") if s] or sorted(cat.profiles)
+        wanted = [s for v in q.get("sector", []) for s in v.split(",") if s] or ctx.sector_ids()
         for s in wanted:
             _sector(ctx, s)
         return build_plan(cat, wanted, regkg.target_states(cat, ctx.checkout) if ctx.checkout else None)
@@ -96,8 +119,8 @@ def route(ctx: Context, path: str, q: dict) -> dict:
         if not ctx.checkout:
             raise ApiError(503, "regkg_not_configured", "the server was started without a RegKG checkout")
         from . import changes
-        wanted = [s for v in q.get("sector", []) for s in v.split(",") if s] or None
-        for s in wanted or []:
+        wanted = [s for v in q.get("sector", []) for s in v.split(",") if s] or ctx.sector_ids()
+        for s in wanted:
             _sector(ctx, s)
         since = q.get("since", [""])[0]
         try:

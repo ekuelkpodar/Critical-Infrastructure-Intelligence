@@ -21,24 +21,32 @@ Early prototype. What exists today:
 | Catalog validation | done |
 | Deterministic offline planner (`sector-plan --dry-run`) | done |
 | Coverage report with explicit denominators | done |
-| Append-only evidence store with three-actor review | done, not yet populated |
+| Append-only evidence store with three-actor review | done; holds only unreviewed candidates where datasets have been loaded locally (no store is committed) |
 | Three-valued assessment engine | done, ships with no real rules |
 | RegKG bridge: shared IDs, read-only corpus and store reader, 50-industry map | done |
 | Dataset collector: allowlist, caps, hashed raw store, manifest, resume, refresh | done; adapters for CISA KEV and openFDA enforcement (both run live) and EIA (waiting for a key); three sources approved by the owner, the rest blocked |
 | Source review packets with quoted terms | written for 6 sources; 3 unreadable; [docs/source-review](docs/source-review/README.md) |
 | Graph vocabulary, entity registry, bounded neighbourhood query | done |
-| Chemical prototype loader (facility, process, chemical, permit, enforcement, release, supplier) | done on synthetic records only |
+| Chemical module loader (facility, process, chemical, permit, enforcement, release, supplier) | done on synthetic records only; no chemical dataset is approved yet |
+| Universal ontology with module-owned extensions; standard sector/engine module interface | done; modules for chem, health, energy and a cyber engine ([docs/architecture](docs/architecture/README.md)) |
+| One-sector deployments (`cii serve --sector`, `cii dashboard --sector`) | done for the read-only API and coverage page; no auth, loopback only |
 | Changes report: observed CFR changes, candidate documents, sectors to look, evidence packet | done; runs on RegKG's committed records, and with `--raw` on fetched datasets (KEV entries and openFDA recall reports dated in the window) |
 | Dataset loader: fetched records become entities and candidate assertions citing the raw artifact | done for CISA KEV and openFDA; nothing loaded is reviewed |
 | Review queue and decision commands | done |
 | Local read-only `/v2` API (loopback, no auth) and offline coverage page | done |
-| Real dataset adapters, search, product API with auth, analyst UI | **not started** |
+| Search, product API with authentication and tenant isolation, analyst UI, evaluation benchmark | **not started** |
+| Supply-chain, economics, scientific, systemic-risk and agent engines | **not started**; planned in [docs/architecture/BACKLOG.md](docs/architecture/BACKLOG.md) |
 
 Legal text lives in [RegKG](https://github.com/ekuelkpodar/Regulatory-Intelligence-Knowledge-Graph),
-which this platform reads and never writes (ADR 0002). RegKG holds 23 of the
-45 CFR targets selected here; none is reviewed. This repository has fetched
-nothing itself, and no source's terms have been confirmed by a person, so
-every planned job reports `needs_source_review`.
+which this platform reads and never writes (ADR 0002). RegKG's default
+branch holds 23 of the 45 CFR targets selected here, and 44 once its pull
+request 9 is merged; none is reviewed.
+
+This repository fetches datasets only from sources the owner has approved:
+CISA KEV, openFDA and EIA so far (EIA has not been fetched; it needs a key).
+The other 54 sources are unapproved, so their jobs report
+`needs_source_review`. Fetched data stays in a local raw store and is not
+committed.
 
 See [docs/PLAN.md](docs/PLAN.md) for the roadmap and
 [docs/REGKG_BASELINE.md](docs/REGKG_BASELINE.md) for the audit of RegKG.
@@ -62,6 +70,8 @@ cii legacy-map                           # 50 industries -> 16 sectors
 cii sector-coverage --all                # now reflects RegKG's records
 cii changes --since 2025-01-01 --pilot   # what changed, and which sectors might need to look
 cii changes --since 2025-01-01 chem --packet packet.json   # hash-stamped evidence packet
+cii modules                                                # sector and engine modules and what each adds
+cii serve --sector chem                                    # one sector application (read-only, loopback)
 cii collect ds-cisa-kev --live --raw var/raw                # fetch an approved dataset
 cii load ds-cisa-kev --raw var/raw --db var/cii.sqlite     # unreviewed entities and candidate assertions
 cii changes --since 2026-11-20 it health --raw var/raw     # CFR changes plus what is new in the datasets
@@ -91,6 +101,10 @@ src/cii/graph.py               edge vocabulary, entities, neighbourhood, facts
 src/cii/chem.py                chemical-sector record schema and loader
 src/cii/changes.py             observed changes, candidate documents and evidence packets
 src/cii/datasets.py            held dataset copies -> candidate assertions, and what is new in them
+src/cii/ontology.py            universal vocabulary and module-owned extensions
+src/cii/modules.py             the sector/engine module interface and registry
+src/cii/sectors/               sector modules: chem (reference), health, energy
+src/cii/engines/               engine modules: cyber
 src/cii/adapters/              dataset adapters (CISA KEV)
 src/cii/api.py                 local read-only /v2 API
 src/cii/dashboard.py           offline coverage page

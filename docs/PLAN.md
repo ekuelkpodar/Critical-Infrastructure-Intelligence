@@ -11,6 +11,13 @@ The audit of RegKG at a pinned commit is in [REGKG_BASELINE.md](REGKG_BASELINE.m
 Its main finding: the roadmap says 14 CFR parts are held, but RegKG now holds
 all 168 parts its catalog names, with 69,667 unreviewed candidates.
 
+## Architecture
+
+The platform is a modular monorepo: a shared core with sector and engine
+modules ([ADR 0003](adr/0003-modular-monorepo.md), [docs/architecture](architecture/README.md)).
+The backlog and acceptance criteria there take over from the step list below
+for anything architectural.
+
 ## Phase status
 
 | Phase | Roadmap exit gate | Status |
@@ -18,7 +25,7 @@ all 168 parts its catalog names, with 69,667 unreviewed candidates.
 | 0 Audit and pin | Reproducible baseline, limitations, source-rights inventory | Done: commit pinned, tests run, counts reconciled. No source's rights are confirmed in either repository |
 | 1 Sector model | Exactly 16 stable IDs, no alias collisions, deterministic validation, legacy taxonomy compatible | Done. 50 RegKG industries mapped to sectors, unreviewed |
 | 2 Planner and coverage | Shared targets become one job; dry run has no network or writes; explicit denominators | Done. Coverage reads RegKG's committed records |
-| 3 Bounded pilot | Fixtures, hashes, reproducible manifests for six sectors | Legal half exists in RegKG for 23 of 45 CFR targets. Operational datasets: not started |
+| 3 Bounded pilot | Fixtures, hashes, reproducible manifests for six sectors | Partly. Legal half: RegKG's default branch holds 23 of 45 CFR targets (44 on its pull request 9). Datasets: 3 of 25 targets have an adapter (KEV and openFDA fetched live, EIA waiting for a key); 3 of 57 sources approved |
 | 4 Review and usability | Reviewer gate, citation accuracy, benchmark | Review rules exist in both stores; nothing reviewed; no benchmark |
 | 5-8 | Expansion, entities, analytics, production | Not started |
 

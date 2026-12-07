@@ -33,13 +33,14 @@ def _tile(value, label):
     return f"<div class=tile><b>{h(str(value))}</b><span>{h(label)}</span></div>"
 
 
-def render(catalog, as_of: str, checkout=None, target_states: dict | None = None) -> str:
+def render(catalog, as_of: str, checkout=None, target_states: dict | None = None, sector_ids=None) -> str:
     states = dict(target_states or {})
     if checkout:
         states = {**regkg.target_states(catalog, checkout), **states}
     reports = [sector_coverage(catalog, sid, as_of, states)
-               for sid in sorted(catalog.sectors, key=lambda s: catalog.sectors[s].number)]
-    plan = build_plan(catalog, sorted(catalog.profiles), regkg.target_states(catalog, checkout) if checkout else None)
+               for sid in sorted(catalog.sectors, key=lambda s: catalog.sectors[s].number)
+               if sector_ids is None or sid in sector_ids]
+    plan = build_plan(catalog, sorted(sector_ids or catalog.profiles), regkg.target_states(catalog, checkout) if checkout else None)
     a = plan["actions"]
     reviewed = sum(1 for p in catalog.profiles.values() for l in p.targets if l.relevance != "candidate")
     verified = sum(1 for s in catalog.sources.values() if s.status.value != "candidate")

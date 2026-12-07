@@ -17,6 +17,8 @@ Lists take `limit` (1-100) and an opaque `cursor`, and return `next_cursor`.
 | `GET /v2/sectors/{id}/coverage?as_of=YYYY-MM-DD` | Coverage per jurisdiction layer with denominators |
 | `GET /v2/sources` | Source and rights registry |
 | `GET /v2/plan?sector=a,b` | Dry-run plan (all sectors when omitted) |
+| `GET /v2/modules` | Sector and engine modules visible to this deployment |
+| `GET /v2/ontology` | Every entity kind and predicate with its owning module |
 | `GET /v2/changes?since=YYYY-MM-DD&until=&sector=a,b` | Observed CFR changes with candidate documents and sectors (needs `--regkg`). With `--raw`, also the records in fetched datasets dated in the window; without it `datasets` is null, meaning not looked at |
 | `GET /v2/regkg` | Which CFR targets RegKG holds (needs `--regkg`) |
 | `GET /v2/entities/{id}` | An entity and its reviewed facts (needs `--db`) |
@@ -25,3 +27,7 @@ Lists take `limit` (1-100) and an opaque `cursor`, and return `next_cursor`.
 Entity and graph answers contain `reviewed` or `approved` assertions only and
 no parameter widens that. To see candidates, use `cii neighborhood --include-candidates`
 on the machine that holds the store.
+
+## One-sector deployments
+
+`cii serve --sector chem` serves only that sector. Other sectors answer 404, exactly like an unknown id, and `/v2/plan`, `/v2/changes` and `/v2/sources` are limited to it. This is scoping, not security: there is no authentication, and the store is not partitioned by sector.

@@ -1,0 +1,59 @@
+# Implementation backlog
+
+In priority order. "Accept when" is the test that closes the item.
+**Owner** means it needs a decision or credential only the owner can give.
+
+## Now (reference sectors)
+
+| # | Item | Accept when | Blocked by |
+| --- | --- | --- | --- |
+| B1 | Approve or decline EPA sources for the chemical sector (ECHO, TRI, FRS, RMP); settle EPA's non-commercial wording | a decision row per source in `docs/source-review` | **Owner** |
+| B2 | Chemical: adapter and binding for the first approved EPA source | live run within the request cap; facilities load as candidates citing artifacts; reload proposes nothing | B1 |
+| B3 | Chemical: changes report lists new or changed facility records per window | test on synthetic records and one live run | B2 |
+| B4 | Energy: first live EIA run | field names confirmed or corrected; module tests updated to real shape | **Owner** (EIA key) |
+| B5 | Healthcare: page beyond the 300-record sample, within caps | `records_held` equals the source total for a chosen window, or the gap is reported | none |
+| B6 | Merge RegKG pull requests 8 and 9; load the 21 parts in the main RegKG store | `cii regkg-status` on RegKG's default branch shows 44 of 45 | **Owner** |
+
+## Platform (before any deployment beyond one machine)
+
+| # | Item | Accept when |
+| --- | --- | --- |
+| P1 | API authentication (signed tokens verified server-side; no secrets in the repository) | unauthenticated request gets 401; tests cover expiry, wrong audience, tampering |
+| P2 | Authorization by role and sector scope | a token scoped to `chem` gets 404 on other sectors; scope comes from the token, not the query |
+| P3 | Tenant isolation: store and raw directory per tenant | a test with two tenants shows neither can read, list or infer the other's entities, by id or by search |
+| P4 | Review in the product: queue, evidence view, decision with reason | a decision made through the API is recorded with actor and is subject to the three-actor rule |
+| P5 | Audit log of reads of private data | every private read has an append-only record |
+| P6 | Evaluation harness | citation accuracy and abstention rate reported in CI against a reviewed gold set |
+| P7 | Search across held evidence, with citations | a query returns sourced passages or abstains; never generated text without a citation |
+
+## Engines
+
+| # | Item | Accept when |
+| --- | --- | --- |
+| E1 | Cyber: match KEV products to technologies a tenant declares | matches are candidates with the matching rule recorded; no match is ever presented as "affected" without review |
+| E2 | Supply chain: SUPPLIES / DEPENDS_ON from approved public sources; bounded upstream and downstream queries | traversal returns cited edges only; depth and size capped |
+| E3 | Systemic risk: cross-sector dependency views built only from reviewed edges | a report lists which sectors share a dependency, with every edge cited; unreviewed edges excluded and counted |
+| E4 | Economics: public statistical series (e.g. BLS, BEA, Census) as dated facts | each series has an approved source, an adapter and a loader test |
+| E5 | Scientific intelligence: integrate an existing knowledge-graph repository after audit | the repository is pinned and read through one reader module; nothing is copied in |
+| E6 | Temporal analytics: as-of queries over facts (`valid_from`, `valid_to`, `observed_at`) | a query for a past date returns what was known then, and says when it was observed |
+| E7 | Agent assistance | every agent output is either a cited retrieval or a candidate in the review queue; an agent cannot decide, approve or fetch from an unapproved source; evaluated by P6 |
+
+## External repositories
+
+| # | Item | Accept when |
+| --- | --- | --- |
+| X1 | Audit each candidate repository as RegKG was audited | a baseline document per repository: pinned commit, tests run, what it owns, licence and data rights |
+| X2 | Integrate one at a time through a pinned reader or client | the integration has contract tests against a recorded version; this repository holds none of its code |
+
+## Sectors
+
+| # | Item | Accept when |
+| --- | --- | --- |
+| S1 | Modules for the other 13 sectors, in `mvp_rank` order | each passes the module contract tests and adds no core change specific to it |
+| S2 | Per-sector analyst pages beyond coverage | each page shows only cited, status-labelled items |
+
+## Review capacity
+
+About 73,000 legal candidates in RegKG and about 16,000 dataset candidates
+here are unreviewed, and there is one person. No backlog item changes that.
+The honest path is a narrow slice reviewed well; choosing it is the owner's.
