@@ -1,0 +1,34 @@
+{
+ "response": {
+  "total": "3",
+  "dateFormat": "YYYY",
+  "frequency": "annual",
+  "data": [
+   {
+    "period": "1999",
+    "plantCode": "99991",
+    "plantName": "Synthetic Plant A (test data)",
+    "fuel2002": "NG",
+    "state": "ZZ",
+    "generation": "123.4",
+    "generation-units": "megawatthours",
+    "nested": {
+     "x": 1
+    }
+   },
+   {
+    "period": "1999",
+    "plantCode": "99992",
+    "plantName": "Synthetic Plant B (test data)",
+    "fuel2002": "SUN",
+    "state": "ZZ",
+    "generation": null,
+    "generation-units": "megawatthours"
+   }
+  ]
+ },
+ "request": {
+  "command": "/v2/electricity/facility-fuel/data/"
+ },
+ "apiVersion": "2.1.0"
+}

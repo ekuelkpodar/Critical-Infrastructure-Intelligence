@@ -1,0 +1,167 @@
+{
+ "drug": {
+  "meta": {
+   "disclaimer": "synthetic",
+   "last_updated": "1999-02-01",
+   "results": {
+    "skip": 0,
+    "limit": 100,
+    "total": 2
+   }
+  },
+  "results": [
+   {
+    "recall_number": "X-DR-0001-1999",
+    "event_id": "90001",
+    "status": "Terminated",
+    "classification": "Class II",
+    "product_type": "Drug",
+    "recalling_firm": "Synthetic Firm 1 (test data)",
+    "city": "Nowhere",
+    "state": "ZZ",
+    "country": "United States",
+    "reason_for_recall": "Synthetic reason; not a real recall",
+    "product_description": "Synthetic product",
+    "recall_initiation_date": "19990101",
+    "report_date": "19990201",
+    "openfda": {
+     "gmdn_terms": [
+      "must be dropped"
+     ]
+    },
+    "more_code_info": null
+   },
+   {
+    "recall_number": "X-DR-0002-1999",
+    "event_id": "90002",
+    "status": "Terminated",
+    "classification": "Class II",
+    "product_type": "Drug",
+    "recalling_firm": "Synthetic Firm 2 (test data)",
+    "city": "Nowhere",
+    "state": "ZZ",
+    "country": "United States",
+    "reason_for_recall": "Synthetic reason; not a real recall",
+    "product_description": "Synthetic product",
+    "recall_initiation_date": "19990101",
+    "report_date": "19990201",
+    "openfda": {
+     "gmdn_terms": [
+      "must be dropped"
+     ]
+    },
+    "more_code_info": null
+   }
+  ]
+ },
+ "device": {
+  "meta": {
+   "disclaimer": "synthetic",
+   "last_updated": "1999-02-01",
+   "results": {
+    "skip": 0,
+    "limit": 100,
+    "total": 2
+   }
+  },
+  "results": [
+   {
+    "recall_number": "X-DE-0001-1999",
+    "event_id": "90001",
+    "status": "Terminated",
+    "classification": "Class II",
+    "product_type": "Device",
+    "recalling_firm": "Synthetic Firm 1 (test data)",
+    "city": "Nowhere",
+    "state": "ZZ",
+    "country": "United States",
+    "reason_for_recall": "Synthetic reason; not a real recall",
+    "product_description": "Synthetic product",
+    "recall_initiation_date": "19990101",
+    "report_date": "19990201",
+    "openfda": {
+     "gmdn_terms": [
+      "must be dropped"
+     ]
+    },
+    "more_code_info": null
+   },
+   {
+    "recall_number": "X-DE-0002-1999",
+    "event_id": "90002",
+    "status": "Terminated",
+    "classification": "Class II",
+    "product_type": "Device",
+    "recalling_firm": "Synthetic Firm 2 (test data)",
+    "city": "Nowhere",
+    "state": "ZZ",
+    "country": "United States",
+    "reason_for_recall": "Synthetic reason; not a real recall",
+    "product_description": "Synthetic product",
+    "recall_initiation_date": "19990101",
+    "report_date": "19990201",
+    "openfda": {
+     "gmdn_terms": [
+      "must be dropped"
+     ]
+    },
+    "more_code_info": null
+   }
+  ]
+ },
+ "food": {
+  "meta": {
+   "disclaimer": "synthetic",
+   "last_updated": "1999-02-01",
+   "results": {
+    "skip": 0,
+    "limit": 100,
+    "total": 2
+   }
+  },
+  "results": [
+   {
+    "recall_number": "X-FO-0001-1999",
+    "event_id": "90001",
+    "status": "Terminated",
+    "classification": "Class II",
+    "product_type": "Food",
+    "recalling_firm": "Synthetic Firm 1 (test data)",
+    "city": "Nowhere",
+    "state": "ZZ",
+    "country": "United States",
+    "reason_for_recall": "Synthetic reason; not a real recall",
+    "product_description": "Synthetic product",
+    "recall_initiation_date": "19990101",
+    "report_date": "19990201",
+    "openfda": {
+     "gmdn_terms": [
+      "must be dropped"
+     ]
+    },
+    "more_code_info": null
+   },
+   {
+    "recall_number": "",
+    "event_id": "90002",
+    "status": "Terminated",
+    "classification": "Class II",
+    "product_type": "Food",
+    "recalling_firm": "Synthetic Firm 2 (test data)",
+    "city": "Nowhere",
+    "state": "ZZ",
+    "country": "United States",
+    "reason_for_recall": "Synthetic reason; not a real recall",
+    "product_description": "Synthetic product",
+    "recall_initiation_date": "19990101",
+    "report_date": "19990201",
+    "openfda": {
+     "gmdn_terms": [
+      "must be dropped"
+     ]
+    },
+    "more_code_info": null
+   }
+  ]
+ }
+}

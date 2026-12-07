@@ -49,8 +49,9 @@ breadth". That needs no network and no RegKG, so it came first:
    [source-review/](source-review/README.md). CISA KEV, openFDA and EIA were
    approved by the owner on 2026-12-07. KEV was fetched live once the same
    day (catalog 2026.12.04, 1,814 entries, one request; the raw file is kept
-   locally and not committed). openFDA and EIA need an API key and an
-   adapter before anything is fetched. The EPA sources have
+   locally and not committed). openFDA enforcement was fetched live
+   once without a key (300 records, a sample). The EIA adapter is written
+   and waits for a key. The EPA sources have
    no data licence on the pages read, and EPA's general page speaks of
    non-commercial use: settle that before a paid product. NVD, CMS and BTS
    documentation could not be read automatically.

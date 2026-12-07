@@ -9,6 +9,7 @@ the adapter, never executed or followed.
 from __future__ import annotations
 
 import hashlib
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -52,7 +53,7 @@ def check_url(url: str, hosts) -> None:
 
 
 class Transport(Protocol):
-    def get(self, url: str, hosts, max_bytes: int) -> Response: ...
+    def get(self, url: str, hosts, max_bytes: int, headers: dict | None = None) -> Response: ...
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -67,10 +68,11 @@ class HttpTransport:
         self.timeout, self.max_redirects, self.user_agent = timeout, max_redirects, user_agent
         self._opener = urllib.request.build_opener(_NoRedirect)
 
-    def get(self, url: str, hosts, max_bytes: int) -> Response:
+    def get(self, url: str, hosts, max_bytes: int, headers: dict | None = None) -> Response:
         for _ in range(self.max_redirects + 1):
-            check_url(url, hosts)
-            req = urllib.request.Request(url, headers={"User-Agent": self.user_agent, "Accept": "application/json"})
+            check_url(url, hosts)  # every hop is on the source's own allowlist, so a key header goes nowhere else
+            req = urllib.request.Request(url, headers={"User-Agent": self.user_agent, "Accept": "application/json",
+                                                       **(headers or {})})
             try:
                 with self._opener.open(req, timeout=self.timeout) as r:
                     body = r.read(max_bytes + 1)
@@ -104,11 +106,12 @@ def _now() -> str:
 class Collector:
     def __init__(self, catalog: Catalog, raw: RawStore, transport: Transport, adapters: dict[str, Adapter], *,
                  live: bool = False, max_requests_per_source: int = 20, max_bytes: int = 5_000_000,
-                 retries: int = 2, clock=_now):
+                 retries: int = 2, clock=_now, env=None):
         self.catalog, self.raw, self.transport, self.adapters = catalog, raw, transport, adapters
         self.live, self.cap, self.max_bytes, self.retries, self.clock = (
             live, max_requests_per_source, max_bytes, retries, clock)
         self.requests_made: dict[str, int] = {}
+        self.env = os.environ if env is None else env
 
     def gate(self, target_id: str) -> str | None:
         """Why this target may not be fetched, or None when it may."""
@@ -127,9 +130,21 @@ class Collector:
         adapter = self.adapters.get(source.source_id)
         if adapter is None or adapter.source_id != source.source_id:
             return f"no adapter for source {source.source_id}"
+        if getattr(adapter, "key_required", False) and not self._key(adapter):
+            return f"source {source.source_id} needs an API key in the environment variable {adapter.key_env}"
         if not self.live:
             return "live collection was not requested"
         return None
+
+    def _key(self, adapter) -> str | None:
+        name = getattr(adapter, "key_env", None)
+        return (self.env.get(name) or None) if name else None
+
+    def _clean(self, text: str, key: str | None) -> str:
+        """A key goes into the request only: never into a record, a report or an error."""
+        if not key:
+            return text
+        return text.replace(key, "[key]").replace(urllib.parse.quote(key, safe=""), "[key]")
 
     def job_key(self, target, adapter) -> str:
         payload = canonical_json({"source": target.source_id, "locator": target.locator,
@@ -147,6 +162,7 @@ class Collector:
         done = {r["url"]: r["sha256"] for r in self.raw.records() if r.get("job_key") == key and r.get("ok")}
         result = {"target_id": target_id, "job_key": key, "state": "complete", "reason": None,
                   "requests_made": 0, "artifacts": []}
+        api_key = self._key(adapter)
 
         for url in adapter.requests(target):
             if url in done:  # resume: this request already succeeded
@@ -158,15 +174,18 @@ class Collector:
                      "status": None, "error": None}
             try:
                 check_url(url, source.hosts)
-                resp = self._fetch(source, url, result)
+                # The recorded URL never carries the key; only the request does.
+                signed = getattr(adapter, "signed", None)
+                headers = adapter.headers(api_key) if api_key and hasattr(adapter, "headers") else None
+                resp = self._fetch(source, signed(url, api_key) if api_key and signed else url, result, headers)
             except Refused as e:
                 # Our limit or policy: stop without blaming the source.
-                result.update(state="partial", reason=f"refused by policy: {e}")
+                result.update(state="partial", reason=self._clean(f"refused by policy: {e}", api_key))
                 break
             except CollectError as e:
-                entry.update(error=str(e), retrieved_at=self.clock())
+                entry.update(error=self._clean(str(e), api_key), retrieved_at=self.clock())
                 self.raw.record(entry)
-                result.update(state="partial", reason=str(e))
+                result.update(state="partial", reason=entry["error"])
                 break
             entry.update(status=resp.status, retrieved_at=self.clock())
             if resp.status != 200:
@@ -187,7 +206,7 @@ class Collector:
                                 content_hash=result.get("content_hash"), note=result["reason"] or "")
         return result
 
-    def _fetch(self, source, url: str, result: dict) -> Response:
+    def _fetch(self, source, url: str, result: dict, headers: dict | None = None) -> Response:
         last: CollectError | None = None
         for _ in range(self.retries + 1):
             used = self.requests_made.get(source.source_id, 0)
@@ -196,7 +215,8 @@ class Collector:
             self.requests_made[source.source_id] = used + 1
             result["requests_made"] += 1
             try:
-                resp = self.transport.get(url, source.hosts, self.max_bytes)
+                resp = (self.transport.get(url, source.hosts, self.max_bytes, headers) if headers
+                        else self.transport.get(url, source.hosts, self.max_bytes))
             except Refused:
                 raise
             except CollectError as e:

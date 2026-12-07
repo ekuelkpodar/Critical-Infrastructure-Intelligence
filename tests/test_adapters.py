@@ -68,3 +68,100 @@ def test_kev_refuses_malformed_feeds_whole(mutate, message):
     target = load_catalog().targets["ds-cisa-kev"]
     with pytest.raises(ValueError, match=message):
         ADAPTERS["cisa-kev"].normalize(target, [json.dumps(doc).encode()])
+
+
+# --- openFDA and EIA -------------------------------------------------------
+
+FDA = json.loads((Path(__file__).parent / "fixtures" / "synthetic_openfda.json").read_text())
+EIA = (Path(__file__).parent / "fixtures" / "synthetic_eia.json").read_bytes()
+SECRET = "k3y/with+odd=chars"
+
+
+class Api:
+    """Answers by URL; remembers exactly what was asked."""
+
+    def __init__(self, status=200):
+        self.calls, self.headers, self.status = [], [], status
+
+    def get(self, url, hosts, max_bytes, headers=None):
+        check_url(url, hosts)
+        self.calls.append(url)
+        self.headers.append(headers)
+        if self.status != 200:
+            return Response(self.status, b"", url)
+        if "api.eia.gov" in url:
+            return Response(200, EIA, url)
+        category = url.split("api.fda.gov/")[1].split("/")[0]
+        return Response(200, json.dumps(FDA[category]).encode(), url)
+
+
+def collector(tmp_path, api, env):
+    return Collector(load_catalog(), RawStore(tmp_path), api, ADAPTERS, live=True, env=env)
+
+
+def test_openfda_runs_without_a_key_and_keeps_only_listed_fields(tmp_path):
+    api = Api()
+    r = collector(tmp_path, api, {}).collect("ds-openfda-enforcement")
+    assert r["state"] == "complete" and r["requests_made"] == 3 and all("api_key" not in u for u in api.calls)
+    assert [x["category"] for x in r["records"]] == ["drug", "drug", "device", "device", "food", "food"]
+    assert all("openfda" not in x and "more_code_info" not in x for x in r["records"])
+    assert r["records"][0]["recall_number"] == "X-DR-0001-1999" and r["records"][0]["source_total"] == 2
+    assert "recall_number" not in r["records"][5]      # the source leaves some empty; it stays absent
+
+
+def test_a_key_is_sent_but_never_recorded(tmp_path):
+    api, raw = Api(), RawStore(tmp_path)
+    c = Collector(load_catalog(), raw, api, ADAPTERS, live=True, env={"CII_OPENFDA_KEY": SECRET, "CII_EIA_KEY": SECRET})
+    results = [c.collect("ds-openfda-enforcement"), c.collect("ds-eia-open-data")]
+    assert all("api_key=k3y%2Fwith%2Bodd%3Dchars" in u for u in api.calls[:3]) and len(api.calls) == 4
+    assert "api_key" not in api.calls[3] and api.headers[3] == {"X-Api-Key": SECRET} and api.headers[:3] == [None] * 3
+    written = json.dumps(results) + json.dumps(raw.records())
+    assert SECRET not in written and "k3y%2F" not in written and "api_key" not in written
+
+
+def test_a_key_does_not_leak_through_an_error(tmp_path):
+    class Fails:
+        def get(self, url, hosts, max_bytes, headers=None):
+            from cii.collect import CollectError
+            raise CollectError(f"network error contacting {url} with {headers}")
+    raw = RawStore(tmp_path)
+    r = Collector(load_catalog(), raw, Fails(), ADAPTERS, live=True, retries=0,
+                  env={"CII_EIA_KEY": SECRET}).collect("ds-eia-open-data")
+    assert r["state"] == "partial" and "[key]" in r["reason"]
+    assert SECRET not in json.dumps(r) + json.dumps(raw.records()) and "k3y%2F" not in json.dumps(raw.records())
+
+
+def test_eia_is_blocked_without_a_key_and_makes_no_request(tmp_path):
+    api = Api()
+    r = collector(tmp_path, api, {}).collect("ds-eia-open-data")
+    assert r["state"] == "blocked" and "CII_EIA_KEY" in r["reason"] and api.calls == []
+
+
+def test_eia_end_to_end_on_a_synthetic_file(tmp_path):
+    api = Api()
+    r = collector(tmp_path, api, {"CII_EIA_KEY": SECRET}).collect("ds-eia-open-data")
+    assert r["state"] == "complete" and r["requests_made"] == 1
+    a, b = r["records"]
+    assert a["plantCode"] == "99991" and a["generation"] == "123.4" and "nested" not in a
+    assert "generation" not in b                       # a missing value stays missing
+    assert a["source_total"] == 3 and a["truncated"]   # the source reports more rows than were returned
+
+
+def test_a_forbidden_answer_is_not_retried(tmp_path):
+    api = Api(status=403)
+    r = collector(tmp_path, api, {"CII_EIA_KEY": SECRET}).collect("ds-eia-open-data")
+    assert r["state"] == "partial" and r["reason"] == "HTTP 403" and len(api.calls) == 1
+
+
+@pytest.mark.parametrize("target,env,broken", [
+    ("ds-openfda-enforcement", {}, b'{"results": []}'),
+    ("ds-openfda-enforcement", {}, b'{"meta": {}, "results": [{"recall_number": "X"}]}'),
+    ("ds-eia-open-data", {"CII_EIA_KEY": "k"}, b'{"response": {"data": [{"period": "1999"}]}}'),
+    ("ds-eia-open-data", {"CII_EIA_KEY": "k"}, b'{"error": "synthetic"}'),
+])
+def test_malformed_payloads_are_refused_whole(tmp_path, target, env, broken):
+    class Bad:
+        def get(self, url, hosts, max_bytes, headers=None):
+            return Response(200, broken, url)
+    with pytest.raises(ValueError):
+        collector(tmp_path, Bad(), env).collect(target)

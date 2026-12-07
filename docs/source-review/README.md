@@ -145,5 +145,17 @@ The owner approved these three on the packets above ("approve CISA KEV,
 openFDA and EIA"). The cautions in each packet still hold: no CISA logo or
 implied endorsement; openFDA recall data is not to drive public alerts and
 some fields (GMDN) are not public domain; EIA asks for attribution with a
-date. openFDA and EIA need a free API key and have no adapter yet, so nothing
-is fetched from them.
+date.
+
+Adapters (2026-12-07):
+
+- openFDA enforcement: run live once without a key, three requests, the 100
+  most recently reported recalls each for drug, device and food (source
+  totals 18,202, 40,665 and 29,652; last updated 2026-11-25). It is a sample.
+  The nested `openfda` object is dropped, which keeps GMDN terms out. A key
+  in `CII_OPENFDA_KEY` is used if present.
+- EIA: written but not run, because every call needs a key
+  (`CII_EIA_KEY`, sent in the `X-Api-Key` header). The route
+  `electricity/facility-fuel` and its field names are unconfirmed until the
+  first live run.
+- A key is never written to a record, a report or an error message.

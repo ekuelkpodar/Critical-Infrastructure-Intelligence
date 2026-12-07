@@ -26,7 +26,7 @@ sources:
   - {source_id: osha, regkg_source_id: osha, name: OSHA enforcement data, owner: DOL OSHA, authority_role: enforcement_authority, access: public_bulk}
   - {source_id: phmsa, name: PHMSA hazmat and pipeline datasets, owner: DOT PHMSA, authority_role: regulator, access: public_bulk}
   # --- energy, dams, nuclear ---
-  - {source_id: eia, status: verified, rights_status: approved, regkg_source_id: eia_opendata, name: EIA Open Data, owner: DOE EIA, authority_role: statistical_agency, hosts: [api.eia.gov], access: public_api_key, rate_policy: "documented: 5,000 rows per call; throttle number not found; unreviewed", notes: "Public domain per EIA reuse page; attribution with date asked. See docs/source-review."}
+  - {source_id: eia, status: verified, rights_status: approved, adapter_status: implemented, regkg_source_id: eia_opendata, name: EIA Open Data, owner: DOE EIA, authority_role: statistical_agency, hosts: [api.eia.gov], access: public_api_key, rate_policy: "documented: 5,000 rows per call; throttle number not found; unreviewed", notes: "Public domain per EIA reuse page; attribution with date asked. See docs/source-review."}
   - {source_id: ferc-elibrary, regkg_source_id: ferc, name: FERC eLibrary, owner: FERC, authority_role: regulator, access: public_web}
   - {source_id: nerc, regkg_source_id: nerc, name: NERC standards and filings, owner: NERC, authority_role: standards_body, access: public_web, notes: "Reliability standards are scope-specific; confirm redistribution terms."}
   - {source_id: doe, name: DOE resources, owner: DOE, authority_role: sector_coordinator, access: unknown}
@@ -34,7 +34,7 @@ sources:
   - {source_id: nrc-adams, name: NRC ADAMS and public records, owner: NRC, authority_role: regulator, access: public_web, notes: "Safeguards-sensitive data is excluded."}
   # --- health, food ---
   - {source_id: cms-provider-data, regkg_source_id: cms_provider_data, name: CMS Provider Data / Care Compare, owner: HHS CMS, authority_role: regulator, hosts: [data.cms.gov], access: public_api}
-  - {source_id: openfda, status: verified, rights_status: approved, regkg_source_id: openfda, name: openFDA, owner: HHS FDA, authority_role: regulator, hosts: [api.fda.gov], access: public_api_key, rate_policy: "documented: 240/min and 120,000/day with a key; unreviewed", notes: "CC0 with exceptions (GMDN). Source says recall data should not drive public alerts. See docs/source-review."}
+  - {source_id: openfda, status: verified, rights_status: approved, adapter_status: implemented, regkg_source_id: openfda, name: openFDA, owner: HHS FDA, authority_role: regulator, hosts: [api.fda.gov], access: public_api_key, rate_policy: "documented: 240/min and 120,000/day with a key; unreviewed", notes: "CC0 with exceptions (GMDN). Source says recall data should not drive public alerts. See docs/source-review."}
   - {source_id: hhs-ocr, name: HHS OCR breach portal, owner: HHS OCR, authority_role: enforcement_authority, access: public_web}
   - {source_id: cdc, name: CDC data, owner: HHS CDC, authority_role: publisher, access: unknown}
   - {source_id: clinicaltrials, regkg_source_id: clinicaltrials_gov, name: ClinicalTrials.gov, owner: NIH NLM, authority_role: registry_operator, hosts: [clinicaltrials.gov], access: public_api}
