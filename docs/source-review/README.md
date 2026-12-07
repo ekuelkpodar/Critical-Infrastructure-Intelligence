@@ -132,3 +132,18 @@ necessarily apply to any particular work". Geospatial data "is by default in the
 use, and no EPA API page read gives a data licence. Federal works are generally not copyrightable, but
 I did not find EPA saying so for these datasets. For commercial reuse, ask EPA or a lawyer rather than
 rely on my reading.
+
+## Decisions
+
+| Date | Source | Decision | By |
+| --- | --- | --- | --- |
+| 2026-12-07 | CISA KEV (`cisa-kev`) | approved: verified, rights approved | project owner |
+| 2026-12-07 | openFDA (`openfda`) | approved: verified, rights approved | project owner |
+| 2026-12-07 | EIA Open Data (`eia`) | approved: verified, rights approved | project owner |
+
+The owner approved these three on the packets above ("approve CISA KEV,
+openFDA and EIA"). The cautions in each packet still hold: no CISA logo or
+implied endorsement; openFDA recall data is not to drive public alerts and
+some fields (GMDN) are not public domain; EIA asks for attribution with a
+date. openFDA and EIA need a free API key and have no adapter yet, so nothing
+is fetched from them.

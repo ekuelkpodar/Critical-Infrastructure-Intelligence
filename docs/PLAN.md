@@ -45,9 +45,12 @@ breadth". That needs no network and no RegKG, so it came first:
    will not fetch law.
 3. ~~Make the planner RegKG-aware~~ Done: law jobs are `held`, `regkg_resume`
    or `regkg_ingest`; only dataset jobs count as fetches here.
-4. **Owner: decide on the source review packets** in
-   [source-review/](source-review/README.md). CISA KEV, openFDA and EIA have
-   clear documented terms and are ready for a decision. The EPA sources have
+4. **Owner: decide on the remaining source review packets** in
+   [source-review/](source-review/README.md). CISA KEV, openFDA and EIA were
+   approved by the owner on 2026-12-07. KEV was fetched live once the same
+   day (catalog 2026.12.04, 1,814 entries, one request; the raw file is kept
+   locally and not committed). openFDA and EIA need an API key and an
+   adapter before anything is fetched. The EPA sources have
    no data licence on the pages read, and EPA's general page speaks of
    non-commercial use: settle that before a paid product. NVD, CMS and BTS
    documentation could not be read automatically.

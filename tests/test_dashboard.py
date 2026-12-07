@@ -10,7 +10,7 @@ def test_page_is_self_contained_and_states_its_limits():
     html = dashboard.render(load_catalog(), "2026-12-06")
     assert "<script" not in html.lower() and not re.search(r"(src|href)\s*=", html, re.I)
     assert "http://" not in html and "https://" not in html
-    for phrase in ("not legal advice", "discovery scope", "RegKG not consulted", "0 of 57"):
+    for phrase in ("not legal advice", "discovery scope", "RegKG not consulted", "3 of 57"):
         assert phrase in html
     assert html.count("<tr><td>") >= 16 + 57
 

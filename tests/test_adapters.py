@@ -33,8 +33,12 @@ def test_every_adapter_names_a_registered_source_and_allowlisted_urls():
 
 
 def test_kev_is_blocked_until_a_person_verifies_the_source(tmp_path):
+    cat = load_catalog()
+    src = {**cat.sources["cisa-kev"].model_dump(mode="json"), "status": "candidate", "rights_status": "unreviewed",
+           "adapter_status": "none"}
+    cat = dataclasses.replace(cat, sources={**cat.sources, "cisa-kev": Source.model_validate(src)})
     t = OneFile()
-    r = Collector(load_catalog(), RawStore(tmp_path), t, ADAPTERS, live=True).collect("ds-cisa-kev")
+    r = Collector(cat, RawStore(tmp_path), t, ADAPTERS, live=True).collect("ds-cisa-kev")
     assert r["state"] == "blocked" and "must verify" in r["reason"] and t.calls == []
 
 

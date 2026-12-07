@@ -37,9 +37,13 @@ def test_sector_catalog_milestone(cat):
         assert p.required_facts and p.known_gaps and p.sources and p.targets
 
 
-def test_everything_is_still_a_candidate(cat):
-    # Nothing has been reviewed by a person yet; the data must not claim otherwise.
-    assert all(s.status.value == "candidate" for s in cat.sources.values())
+APPROVED_SOURCES = {"cisa-kev", "eia", "openfda"}  # docs/source-review, Decisions
+
+
+def test_only_the_sources_the_owner_approved_have_left_candidate(cat):
+    # Each promotion is a recorded decision by a person; the data must not claim more.
+    assert {s.source_id for s in cat.sources.values() if s.status.value != "candidate"} == APPROVED_SOURCES
+    assert {s.source_id for s in cat.sources.values() if s.rights_status != "unreviewed"} == APPROVED_SOURCES
     assert all(t.status == "candidate" for t in cat.targets.values())
     assert all(l.relevance == "candidate" for p in cat.profiles.values() for l in p.targets)
 
