@@ -19,6 +19,7 @@ corpus:
   - {target_id: ds-epa-echo-facilities, file: ../tests/fixtures/synthetic_echo.zip}
   - {target_id: ds-epa-echo-cases, file: ../tests/fixtures/synthetic_echo_cases.zip}
   - {target_id: ds-epa-sdwis-systems, file: ../tests/fixtures/synthetic_sdwis.zip}
+  - {target_id: ds-fdic-institutions, file: ../tests/fixtures/synthetic_fdic.json}
 questions:
   # --- cyber engine (CISA KEV) ---
   - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
@@ -118,3 +119,16 @@ questions:
      why: "Outside the pilot. Not held is not the same as not existing."}
   - {id: sdwis-older-quarter-only, ask: fact, entity: [water_system, epa-pwsid, DE9990009], key: pws_type_code_as_reported, expect: unknown,
      why: "Listed only in an older quarter; the newest snapshot does not list it, and nothing is inferred about why."}
+  # --- financial services sector (FDIC BankFind) ---
+  - {id: fdic-class-1, ask: fact, entity: [organization, fdic-cert, "990001"], key: institution_class_code_as_reported, expect: "N"}
+  - {id: fdic-regulator-2, ask: fact, entity: [organization, fdic-cert, "990002"], key: primary_federal_regulator_code_as_reported, expect: FDIC}
+  - {id: fdic-assets-1, ask: fact, entity: [organization, fdic-cert, "990001"], key: total_assets_thousand_usd_as_reported,
+     expect: {value: 25000000, report_date: "09/30/1999"}, why: "An amount is kept with its report date and unit, never alone."}
+  - {id: fdic-assets-3-not-reported, ask: fact, entity: [organization, fdic-cert, "990003"], key: total_assets_thousand_usd_as_reported, expect: unknown,
+     why: "The source gave no figure. No figure is not zero."}
+  - {id: fdic-holder-1, ask: edge, entity: [organization, fdic-cert, "990001"], predicate: HELD_BY, expect: [[organization, fed-rssd, "9900100"]]}
+  - {id: fdic-holder-2-none, ask: edge, entity: [organization, fdic-cert, "990002"], predicate: HELD_BY, expect: unknown,
+     why: "The FDIC writes 0 where it records no top holder. No holder on record is not proof of independence."}
+  - {id: fdic-address-never-loaded, ask: fact, entity: [organization, fdic-cert, "990003"], key: street_address, expect: unknown,
+     why: "Street and web addresses are not requested or kept."}
+  - {id: fdic-closed-4, ask: fact, entity: [organization, fdic-cert, "990004"], key: fdic_active_flag_as_reported, expect: 0}

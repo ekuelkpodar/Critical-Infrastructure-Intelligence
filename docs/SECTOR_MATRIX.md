@@ -36,7 +36,7 @@ here and the sector stays at M3.
 | Defense Industrial Base (`dib`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Emergency Services (`emerg`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
-| Financial Services (`fin`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Financial Services (`fin`) | 2 | fin | M3 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |
 | Food and Agriculture (`food-ag`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Government Facilities (`gov-fac`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Healthcare and Public Health (`health`) | 1 | health | M3 | openfda | - | 3 | knowledge_graph, regulatory |
@@ -60,7 +60,7 @@ machine; a new container has neither and would report the table above.
 | Defense Industrial Base (`dib`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Emergency Services (`emerg`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
-| Financial Services (`fin`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Financial Services (`fin`) | 2 | fin | M5 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |
 | Food and Agriculture (`food-ag`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Government Facilities (`gov-fac`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Healthcare and Public Health (`health`) | 1 | health | M5 | openfda | - | 3 | knowledge_graph, regulatory |
@@ -69,11 +69,11 @@ machine; a new container has neither and would report the table above.
 | Transportation Systems (`trans`) | 1 | - | M0 | - | - | 0 | regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 What the M5 rows rest on: every assertion is an unreviewed candidate, the
-Chemical and Water data are one-state pilot samples, Healthcare is a
+Chemical, Water and Financial Services data are one-state pilot samples, Healthcare is a
 300-record sample, and the default API serves none of it until someone reviews it.
 Energy stops at M3 because no EIA key has been provided.
 
-## The eleven sectors at M0
+## The ten sectors at M0
 
 They have a taxonomy entry and a discovery profile, nothing more. None has
 a module because none has a source that is both approved and confirmed:
@@ -81,7 +81,6 @@ a module because none has a source that is both approved and confirmed:
 | Sector | Nearest source | What blocks it |
 |---|---|---|
 | `trans` | BTS NTAD | rights decision waiting on the owner; `www.bts.gov` refuses automated reading |
-| `fin` | FDIC BankFind, SEC EDGAR | FDIC: endpoint and limits read, no reuse statement found; owner's call. SEC: refuses automated reading |
 | `comms` | FCC ULS | not reviewed |
 | `food-ag` | USDA NASS, FSIS | not reviewed; NASS needs a key |
 | `crit-mfg`, `comm-fac`, `dams`, `dib`, `emerg`, `gov-fac`, `nuclear` | see each profile | no source reviewed |

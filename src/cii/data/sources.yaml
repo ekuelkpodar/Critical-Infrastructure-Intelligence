@@ -33,7 +33,7 @@ sources:
   - {source_id: usace-nid, name: USACE National Inventory of Dams, owner: USACE, authority_role: registry_operator, access: unknown, notes: "Access to some fields may be restricted."}
   - {source_id: nrc-adams, name: NRC ADAMS and public records, owner: NRC, authority_role: regulator, access: public_web, notes: "Safeguards-sensitive data is excluded."}
   # --- health, food ---
-  - {source_id: cms-provider-data, regkg_source_id: cms_provider_data, name: CMS Provider Data / Care Compare, owner: HHS CMS, authority_role: regulator, hosts: [data.cms.gov], access: public_api}
+  - {source_id: cms-provider-data, status: verified, rights_status: approved, use_limit: "non-commercial research and internal use only; no reuse statement was found, so commercial use needs confirmation from the agency or counsel", regkg_source_id: cms_provider_data, name: CMS Provider Data / Care Compare, owner: HHS CMS, authority_role: regulator, hosts: [data.cms.gov], access: public_api, rate_policy: "documented: no rate limits; 1,500 rows per call", notes: "Approved by the owner 2026-12-08 for research use. No adapter yet, so nothing is fetched. See docs/source-review."}
   - {source_id: openfda, status: verified, rights_status: approved, adapter_status: implemented, regkg_source_id: openfda, name: openFDA, owner: HHS FDA, authority_role: regulator, hosts: [api.fda.gov], access: public_api_key, rate_policy: "documented: 240/min and 120,000/day with a key; unreviewed", notes: "CC0 with exceptions (GMDN). Source says recall data should not drive public alerts. See docs/source-review."}
   - {source_id: hhs-ocr, name: HHS OCR breach portal, owner: HHS OCR, authority_role: enforcement_authority, access: public_web}
   - {source_id: cdc, name: CDC data, owner: HHS CDC, authority_role: publisher, access: unknown}
@@ -56,7 +56,7 @@ sources:
   - {source_id: fcc-uls, name: FCC Universal Licensing System, owner: FCC, authority_role: regulator, access: public_bulk}
   - {source_id: fcc-ecfs, name: FCC ECFS, owner: FCC, authority_role: regulator, access: public_api_key}
   # --- financial ---
-  - {source_id: fdic-bankfind, regkg_source_id: fdic_bankfind, name: FDIC BankFind, owner: FDIC, authority_role: regulator, hosts: [banks.data.fdic.gov], access: public_api}
+  - {source_id: fdic-bankfind, status: verified, rights_status: approved, use_limit: "non-commercial research and internal use only; no reuse statement was found, so commercial use needs confirmation from the agency or counsel", adapter_status: implemented, regkg_source_id: fdic_bankfind, name: FDIC BankFind, owner: FDIC, authority_role: regulator, hosts: [api.fdic.gov], access: public_api, rate_policy: "documented: 10,000 records per call; no rate number found; ours: at most one fetch a day", notes: "Approved by the owner 2026-12-08 for research use. The API calls itself beta (version 0.1.0). No key is required today. Figures are what institutions report; nothing here is investment advice. See docs/source-review."}
   - {source_id: ffiec-nic, name: Federal Reserve NIC, owner: FFIEC / Federal Reserve, authority_role: registry_operator, access: public_bulk}
   - {source_id: cfpb, regkg_source_id: cfpb_data, name: CFPB datasets, owner: CFPB, authority_role: regulator, access: public_api}
   - {source_id: finra-brokercheck, name: FINRA BrokerCheck, owner: FINRA, authority_role: registry_operator, access: unknown, notes: "Terms likely restrict bulk use; confirm."}

@@ -416,6 +416,21 @@ update_cadence: "documented: quarterly"
   licence stated, federal agency" enough for research use. If yes, the host
   becomes `api.fdic.gov` and a pilot would read `/institutions` only.
 
+**Approved by the owner 2026-12-08 and run live once:**
+
+- One request to `api.fdic.gov/banks/institutions` for institutions whose
+  main office is in Delaware, 22 named fields, no key. The response said 99
+  institutions and carried 99: 15 open, 84 closed. I have not checked 99
+  against another FDIC count.
+- Field definitions matched FDIC's `institution_properties.yaml`. Dates
+  come as MM/DD/YYYY and are stored as given. Assets and deposits are in
+  thousands of dollars with a report date (09/30/2026 for open
+  institutions; a closed institution's last report otherwise).
+- Loaded as 1,750 candidates. The regulatory top holder is an edge
+  (`HELD_BY`) to an organization identified by its Federal Reserve id; the
+  FDIC writes 0 or nothing where there is none, and no holder is invented.
+- Not requested: street address, web address, ZIP code.
+
 ### FedRAMP Marketplace (`fedramp`): no data file or API found
 
 - **Host changed:** `marketplace.fedramp.gov` redirects to
@@ -460,6 +475,8 @@ update_cadence: "documented: quarterly"
 | 2026-12-08 | EPA ECHO (`epa-echo`) | endpoint confirmed (the weekly bulk files on `echo.epa.gov`): verified; the research-use limit stays | project owner |
 | 2026-12-08 | NVD (`nvd`) | approved: verified, rights approved; NVD's notice is displayed | project owner |
 | 2026-12-08 | EPA SDWIS (`epa-sdwis`) | approved for research use only: verified on host `echo.epa.gov` (the SDWIS bulk file), its own source bound by the Water module ("approve SDWIS and build the Water module") | project owner |
+| 2026-12-08 | FDIC BankFind (`fdic-bankfind`) | approved for research use only (no reuse statement was found): verified on host `api.fdic.gov` ("approve FDIC and CMS for research use") | project owner |
+| 2026-12-08 | CMS Provider Data (`cms-provider-data`) | approved for research use only (no reuse statement was found): verified on host `data.cms.gov`; no adapter yet, so nothing is fetched | project owner |
 | 2026-12-07 | EPA RMP (`epa-rmp`) | rights approved for research use only; **not verified** (public access to some fields is limited, no endpoint) | project owner |
 
 The owner approved these three on the packets above ("approve CISA KEV,

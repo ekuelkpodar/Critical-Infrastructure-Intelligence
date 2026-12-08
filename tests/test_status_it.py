@@ -15,7 +15,7 @@ from cii.sectors.it import CpeName, parse_cpe
 ROOT = Path(__file__).parent.parent
 GOLD = ROOT / "eval" / "gold.yaml"
 ALL = graph.STATUSES
-MODULES = ("chem", "energy", "health", "it", "water")
+MODULES = ("chem", "energy", "fin", "health", "it", "water")
 NOTHING_IN_FIXTURES = {"exploited-ransomware-by-vendor", "chemical-manufacturing-with-violation-status"}
 
 
@@ -94,7 +94,7 @@ def test_every_declared_analytic_runs_and_answers_only_from_its_own_sources(corp
             assert query.find(store, a.kind, a.where, a.follow, query.REVIEWED, 10, a.count_by,
                               sources=a.sources)["matched"] == 0          # nothing is reviewed: no answer
             seen += 1
-    assert seen >= 19
+    assert seen >= 24
 
 
 def test_a_source_scope_hides_evidence_from_other_sources(corpus):
