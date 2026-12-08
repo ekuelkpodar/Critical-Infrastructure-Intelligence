@@ -82,9 +82,9 @@ a module because none has a source that is both approved and confirmed:
 
 | Sector | Nearest source | What blocks it |
 |---|---|---|
-| `water` | EPA SDWIS; EPA ECHO and FRS | SDWIS is unreviewed (table names and terms not found). ECHO and FRS are approved but bound by the Chemical module; see BACKLOG A1 |
+| `water` | EPA SDWIS | a packet is ready (source-review, third round): EPA publishes SDWIS as a bulk file on the ECHO host already confirmed. Waits for the owner's approval |
 | `trans` | BTS NTAD | rights decision waiting on the owner; `www.bts.gov` refuses automated reading |
-| `fin` | FDIC BankFind, SEC EDGAR | neither reviewed |
+| `fin` | FDIC BankFind, SEC EDGAR | FDIC: endpoint and limits read, no reuse statement found; owner's call. SEC: refuses automated reading |
 | `comms` | FCC ULS | not reviewed |
 | `food-ag` | USDA NASS, FSIS | not reviewed; NASS needs a key |
 | `crit-mfg`, `comm-fac`, `dams`, `dib`, `emerg`, `gov-fac`, `nuclear` | see each profile | no source reviewed |

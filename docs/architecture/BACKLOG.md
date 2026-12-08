@@ -62,7 +62,9 @@ In priority order. "Accept when" is the test that closes the item.
 | # | Item | Accept when |
 | --- | --- | --- |
 | S1 | Modules for the other 12 sectors, in `mvp_rank` order. ~~IT~~ done 2026-12-08 on the cyber engine's data. Next: Water (needs A1 or an SDWIS review), Transportation (needs the BTS decision) | each passes the module contract tests, reaches M3 from the code alone, and adds no core change specific to it |
-| S3 | IT beyond vulnerabilities: FedRAMP, SEC EDGAR and NIST source reviews | a packet per source in `docs/source-review`; the owner decides |
+| S3 | IT beyond vulnerabilities. FedRAMP and SEC EDGAR reviewed 2026-12-08: FedRAMP publishes no data file or API that was found; SEC refuses automated reading. NIST still to review | a source with a documented data file; the owner decides |
+| S4 | Water module on EPA SDWIS (packet ready 2026-12-08) | **Owner** approves `epa-sdwis` on host `echo.epa.gov`; then adapter reading named columns only (no contact names, emails or phones), fixture, gold questions, analytics |
+| S5 | Financial Services on FDIC BankFind (packet ready 2026-12-08) | **Owner** decides whether "public, no licence stated" is enough, as for CMS |
 | S2 | Per-sector analyst pages beyond coverage | each page shows only cited, status-labelled items |
 
 ## Review capacity

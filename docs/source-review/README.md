@@ -317,6 +317,118 @@ ECHO enforcement cases, **run live once** on 2026-12-08 (same confirmed host):
   field above 12). They are stored as given and read as dates only for
   the changes report.
 
+## Third round (2026-12-08): Water, Financial Services, Information Technology
+
+Read with a browser session on 2026-12-08. Nothing in `sources.yaml` is
+changed by this round; each item waits for the owner.
+
+| Source | Docs readable | Key needed | Stated limit | Reuse terms found | Ready for your decision |
+| --- | --- | --- | --- | --- | --- |
+| EPA SDWIS, as published on ECHO | yes | no | none stated; file is 457 MB, refreshed quarterly | none on the pages read (same as the other EPA files) | **Yes** |
+| FDIC BankFind | yes | "currently not required" | 10,000 records per call; no rate number found | none found | Partly: no reuse statement found |
+| FedRAMP Marketplace | yes | n/a | n/a | disclaimers and a trademark rule; no data licence | **No**: no data file or API found |
+| SEC EDGAR | **no**: every page refused | n/a | not read | not read | **No**: cannot be read from here |
+
+### EPA SDWIS (`epa-sdwis`): the drinking-water file on ECHO
+
+- **What changed since the first round:** the Envirofacts route
+  (`data.epa.gov`) never gave table names. EPA also publishes SDWIS as a
+  bulk file on ECHO, the host you already confirmed for FRS and ECHO.
+- **File:** `https://echo.epa.gov/files/echodownloads/SDWA_latest_downloads.zip`,
+  listed on https://echo.epa.gov/tools/data-downloads as "SDWIS Dataset
+  (ZIP) (457 MB) ... National download of Safe Drinking Water Act data
+  compiled from the latest refresh of Safe Drinking Water Information System
+  (SDWIS) in ECHO. This dataset is updated quarterly."
+- **Tables** (https://echo.epa.gov/tools/data-downloads/sdwis-download-summary):
+  `SDWA_PUB_WATER_SYSTEMS`, `SDWA_FACILITIES`, `SDWA_GEOGRAPHIC_AREAS`,
+  `SDWA_SERVICE_AREAS`, `SDWA_SITE_VISITS`, `SDWA_VIOLATIONS_ENFORCEMENT`,
+  `SDWA_EVENTS_MILESTONES`, `SDWA_LCR_Samples`, `SDWA_PN_VIOLATION_ASSOC`,
+  and two reference tables. "Each row describes a public water system in a
+  particular quarter, and is uniquely identified by the values of the key
+  fields SUBMISSIONYEARQUARTER and PWSID."
+- **Columns a pilot would read** from `SDWA_PUB_WATER_SYSTEMS`: `PWSID`,
+  `PWS_NAME`, `PRIMACY_AGENCY_CODE`, `EPA_REGION`, `PWS_ACTIVITY_CODE`,
+  `PWS_TYPE_CODE` (CWS, TNCWS, NTNCWS), `OWNER_TYPE_CODE`,
+  `POPULATION_SERVED_COUNT` ("estimated average daily population served"),
+  `PRIMARY_SOURCE_CODE` (GW, GWP, SW, SWP, GU, GUP), `GW_SW_CODE`,
+  `SERVICE_CONNECTIONS_COUNT`, `IS_WHOLESALER_IND`. These are four of the six
+  facts the Water profile asks for.
+- **Columns that must never be read:** `ADMIN_NAME` ("usually a person's
+  name"), `EMAIL_ADDR`, `PHONE_NUMBER`, `PHONE_EXT_NUMBER`,
+  `ALT_PHONE_NUMBER`, and the address fields of the administrative contact.
+  The adapter would name the columns it reads and ignore the rest, as the
+  case adapter does.
+- **Caution for the violations table:** a row is what a primacy agency
+  reported to EPA. It would be loaded, if at all, in a later step and only
+  as "as reported", never as a finding. `SELLER_PWS_NAME` in the facilities
+  table describes which system sells water to which: a dependency between
+  named systems. I would leave it out of a public pilot.
+- **Reuse:** none found on the pages read, as with FRS and ECHO.
+- **Decision needed from you, two parts:**
+  1. Approve `epa-sdwis` on the same terms as the other EPA files (research
+     use only) with host `echo.epa.gov`, replacing `data.epa.gov`.
+  2. Keep `epa-sdwis` as its own source, bound by a new Water module. This
+     avoids the ownership question (BACKLOG A1) entirely: Water would own
+     its source and Chemical keeps FRS and ECHO.
+
+If you approve, in `sources.yaml` for `epa-sdwis`:
+```yaml
+status: verified, rights_status: approved, hosts: [echo.epa.gov], access: public_bulk,
+use_limit: "non-commercial research and internal use only; commercial use needs confirmation from EPA or counsel",
+update_cadence: "documented: quarterly"
+```
+
+### FDIC BankFind (`fdic-bankfind`): no reuse statement found
+
+- **Endpoint:** the registered host `banks.data.fdic.gov` now redirects to
+  `https://api.fdic.gov/banks/docs/`; the API is served under `/banks`
+  (`/institutions`, `/locations`, `/history`, `/failures`, `/summary`,
+  `/sod`, `/financials`, `/demographics`). The OpenAPI file calls itself
+  "FDIC Bank Data API (Beta)", version 0.1.0.
+- **Key:** "Users are currently not required to register and obtain a
+  unique 'key' to use with every query submitted to our API."
+- **Limits:** per call, "Default is 10 and maximum is 10,000." No rate
+  number found.
+- **Reuse:** not found. The site policy page speaks only of linked sites:
+  "External sites may contain information that is copyrighted with
+  restrictions on reuse." The data is described as "FDIC's publicly
+  available bank data". The FDIC is a federal agency, but I did not find it
+  saying the data may be reused.
+- **Decision needed from you:** the same question as CMS: is "public, no
+  licence stated, federal agency" enough for research use. If yes, the host
+  becomes `api.fdic.gov` and a pilot would read `/institutions` only.
+
+### FedRAMP Marketplace (`fedramp`): no data file or API found
+
+- **Host changed:** `marketplace.fedramp.gov` redirects to
+  `https://www.fedramp.gov/marketplace/products/`.
+- **How the page gets its data:** I watched every request the page made. It
+  loaded only its own script bundles; no JSON, CSV or API call. The listings
+  are built into the site's scripts, so there is nothing documented to
+  fetch, and reading listings out of script bundles would be scraping an
+  interface nobody has promised to keep.
+- **Terms** (https://www.fedramp.gov/disclaimers): "The FedRAMP name and the
+  FedRAMP logo are the property of the General Services Administration (GSA)
+  and may not be used without GSA's express, written permission." Content
+  naming a product "does not constitute endorsement, recommendation, or
+  favoring by the General Services Administration."
+- **Not found:** a data licence, a download, an API, a rate limit.
+- **My advice:** do not approve. If a published data file exists (FedRAMP
+  keeps repositories on GitHub), point me at it and I will read its terms.
+
+### SEC EDGAR (`sec-edgar`): could not be read
+
+- Every page (`/os/accessing-edgar-data`, the API page, developer resources,
+  privacy) answered 403 with: "Automated access to our sites must comply
+  with SEC.gov's Privacy and Security Policy. Please visit
+  www.sec.gov/developer for more developer resources and Fair Access
+  guidelines."
+- The SEC is known to ask automated clients to identify themselves with a
+  contact address. That would mean sending your name or email with every
+  request, which I will not do unless you ask.
+- **Decision needed from you:** read the fair-access page yourself, and if
+  you want EDGAR, say which contact address a client may send.
+
 ## Decisions
 
 | Date | Source | Decision | By |
