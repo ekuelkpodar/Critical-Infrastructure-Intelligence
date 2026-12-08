@@ -51,6 +51,7 @@ targets:
   - {target_id: cfr-49-1580,      kind: cfr_part,    source_id: ecfr, locator: "title:49/part:1580", label: "Freight rail security"}
   # --- public operational datasets (bounded samples only until terms are approved) ---
   - {target_id: ds-epa-echo-facilities,   kind: dataset, source_id: epa-echo,          locator: "facility-search",         label: "ECHO facility and enforcement records"}
+  - {target_id: ds-epa-echo-cases,        kind: dataset, source_id: epa-echo,          locator: "enforcement-cases",       label: "ECHO federal enforcement cases"}
   - {target_id: ds-epa-frs-facilities,    kind: dataset, source_id: epa-frs,           locator: "facility-registry",       label: "FRS facility identities"}
   - {target_id: ds-epa-tri-releases,      kind: dataset, source_id: epa-tri,           locator: "basic-data-files",        label: "TRI release reports"}
   - {target_id: ds-epa-sdwis-systems,     kind: dataset, source_id: epa-sdwis,         locator: "water-systems",           label: "Public water system inventory and violations"}

@@ -17,6 +17,7 @@ corpus:
   - {target_id: ds-epa-frs-facilities, file: ../tests/fixtures/synthetic_frs.zip}
   - {target_id: ds-nvd-cve, file: ../tests/fixtures/synthetic_nvd.json, split_by_query: startIndex}
   - {target_id: ds-epa-echo-facilities, file: ../tests/fixtures/synthetic_echo.zip}
+  - {target_id: ds-epa-echo-cases, file: ../tests/fixtures/synthetic_echo_cases.zip}
 questions:
   # --- cyber engine (CISA KEV) ---
   - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
@@ -85,8 +86,20 @@ questions:
      why: "The source gives zero. A zero the source states is a value."}
   - {id: echo-inspections-b-blank, ask: fact, entity: [facility, epa-frs, "990000000002"], key: echo_inspections_last_5_years_as_reported, expect: unknown,
      why: "The source left it blank. Blank is not zero."}
-  - {id: echo-no-violation-edge, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: SUBJECT_OF, expect: unknown,
-     why: "A summary count identifies no enforcement event, so none is asserted."}
+  - {id: case-names-facility, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: NAMED_IN,
+     expect: [[enforcement_action, epa-icis-case, 99-1999-0001]],
+     why: "Neutral: the case names the facility. It says nothing of fault or outcome."}
+  - {id: case-outcome-on-the-case, ask: edge, entity: [enforcement_action, epa-icis-case, 99-1999-0001], predicate: DISPOSED_AS,
+     expect: ["literal:Final Order With Penalty"]}
+  - {id: case-open-has-no-outcome, ask: edge, entity: [enforcement_action, epa-icis-case, 99-1999-0002], predicate: DISPOSED_AS, expect: unknown,
+     why: "EPA records no outcome yet. An open case is not a lost one."}
+  - {id: case-nothing-alleged-against-facility, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: ALLEGED_IN, expect: unknown,
+     why: "The file does not say what was alleged against which facility, so no allegation is asserted."}
+  - {id: case-nothing-found-against-facility, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: FOUND_IN, expect: unknown}
+  - {id: case-status, ask: fact, entity: [enforcement_action, epa-icis-case, 99-1999-0002], key: case_status_as_reported, expect: Complaint Filed/AO Issued}
+  - {id: case-name-never-loaded, ask: fact, entity: [enforcement_action, epa-icis-case, 99-1999-0001], key: case_name, expect: unknown,
+     why: "A case name can be a person's name; it is not read."}
+  - {id: case-outside-pilot, ask: fact, entity: [enforcement_action, epa-icis-case, 99-1999-0003], key: case_status_as_reported, expect: unknown}
   # --- across sectors ---
   - {id: cross-eia-plant-is-not-an-frs-facility, ask: fact, entity: [facility, epa-frs, "99991"], key: city_as_reported, expect: unknown,
      why: "An EIA plant code is not an FRS registry id; namespaces are never mixed."}

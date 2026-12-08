@@ -42,7 +42,7 @@ def test_sectors_and_cursor_pagination(ctx):
 
 def test_coverage_plan_and_sources(ctx):
     _, cov, _ = get(ctx, "/v2/sectors/chem/coverage?as_of=2026-12-06")
-    assert cov["layers"]["federal"]["selected_targets"] == 11 and cov["regkg_consulted"] is False
+    assert cov["layers"]["federal"]["selected_targets"] == 12 and cov["regkg_consulted"] is False
     _, plan, _ = get(ctx, "/v2/plan?sector=chem,water")
     assert plan["sectors"] == ["chem", "water"] and plan["dry_run"] is True
     _, src, _ = get(ctx, "/v2/sources?limit=100")

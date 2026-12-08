@@ -180,3 +180,113 @@ def test_echo_figures_load_as_reported_facts_on_the_frs_facility_and_assert_no_e
     kinds = {row[0] for row in store.db.execute("SELECT DISTINCT kind FROM entity")}
     assert kinds == {"facility"}                                                  # no violation, action or permit entity
     assert "not a determination that a violation" in datasets.modules.binding("epa-echo").caveat
+
+
+# --- EPA ECHO enforcement cases -------------------------------------------------------------
+CASE_TABLES = {
+    "CASE_FACILITIES.csv": (["ACTIVITY_ID", "CASE_NUMBER", "REGISTRY_ID", "FACILITY_NAME", "STATE_CODE"], [
+        ["7001", "99-1999-0001", "990000000001", "SYNTHETIC WORKS A", "DE"],
+        ["7001", "99-1999-0001", "990000000006", "SYNTHETIC DEPOT", "DE"],
+        ["7002", "99-1999-0002", "990000000002", "SYNTHETIC WORKS B", "DE"],
+        ["7003", "99-1999-0003", "990000000004", "OTHER STATE", "ZZ"],           # outside the pilot
+        ["7004", "99-1999-0004", "", "NO REGISTRY ID", "DE"],                    # not identifiable: left out
+    ]),
+    "CASE_ENFORCEMENTS.csv": (["ACTIVITY_ID", "CASE_NUMBER", "CASE_NAME", "ACTIVITY_TYPE_DESC", "ACTIVITY_STATUS_DESC",
+                               "ACTIVITY_STATUS_DATE", "LEAD", "FISCAL_YEAR", "ENF_OUTCOME_DESC",
+                               "TOTAL_PENALTY_ASSESSED_AMT", "VOLUNTARY_SELF_DISCLOSURE_FLAG", "ENF_SUMMARY_TEXT"], [
+        ["7001", "99-1999-0001", "A PRIVATE PERSON (must not be read)", "Administrative - Formal", "Final Order Issued",
+         "03/05/1999", "EPA", "1999", "Final Order With Penalty", "1000", "N", "free text that must not be read"],
+        ["7002", "99-1999-0002", "ANOTHER NAME", "Judicial", "Complaint Filed/AO Issued", "11/20/1999", "EPA", "2000",
+         "", "", "N", ""],
+        ["7003", "99-1999-0003", "ELSEWHERE", "Judicial", "Closed", "01/01/1999", "EPA", "1999", "", "", "N", ""],
+    ]),
+    "CASE_MILESTONES.csv": (["ACTIVITY_ID", "CASE_NUMBER", "SUB_ACTIVITY_TYPE_CODE", "SUB_ACTIVITY_TYPE_DESC", "ACTUAL_DATE"], [
+        ["7001", "99-1999-0001", "CF", "Complaint Filed/Proposed Order", "01/10/1999"],
+        ["7001", "99-1999-0001", "FO", "Final Order Issued", "03/05/1999"],
+        ["7002", "99-1999-0002", "CF", "Complaint Filed With Court", "11/20/1999"],
+    ]),
+    "CASE_LAW_SECTIONS.csv": (["ACTIVITY_ID", "CASE_NUMBER", "RANK_ORDER", "STATUTE_CODE", "LAW_SECTION_CODE", "LAW_SECTION_DESC"], [
+        ["7001", "99-1999-0001", "1", "SYN", "000", "Synthetic section"],
+    ]),
+    "CASE_ENFORCEMENT_CONCLUSIONS.csv": (["ACTIVITY_ID", "CASE_NUMBER", "ENF_CONCLUSION_ID", "ENF_CONCLUSION_NMBR",
+                                          "SETTLEMENT_LODGED_DATE", "SETTLEMENT_ENTERED_DATE", "PRIMARY_LAW",
+                                          "FED_PENALTY_ASSESSED_AMT"], [
+        ["7001", "99-1999-0001", "1", "1", "", "03/05/1999", "SYN", "1000"],
+    ]),
+}
+
+
+def case_zip(tables=CASE_TABLES, drop=None) -> bytes:
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for name, (head, rows) in tables.items():
+            if name == drop:
+                continue
+            text = io.StringIO()
+            w = csv.writer(text, quoting=csv.QUOTE_ALL)
+            w.writerow(head)
+            w.writerows(rows)
+            z.writestr(name, text.getvalue())
+    return out.getvalue()
+
+
+def cases(tmp_path, body=None):
+    cat, raw = load_catalog(), RawStore(tmp_path)
+    site = Echo(case_zip() if body is None else body)
+    return cat, raw, site, Collector(cat, raw, site, ADAPTERS, live=True).collect("ds-epa-echo-cases")
+
+
+def test_cases_are_one_record_each_for_the_pilot_state_without_names_or_free_text(tmp_path):
+    from cii.adapters.epa_echo import CASES_URL
+    _, _, site, r = cases(tmp_path)
+    assert r["state"] == "complete" and site.calls == [CASES_URL]
+    a, b = r["records"]
+    assert (a["CASE_NUMBER"], b["CASE_NUMBER"]) == ("99-1999-0001", "99-1999-0002")
+    assert [f["REGISTRY_ID"] for f in a["facilities"]] == ["990000000001", "990000000006"]
+    assert a["milestones"][1] == {"SUB_ACTIVITY_TYPE_DESC": "Final Order Issued", "ACTUAL_DATE": "03/05/1999"}
+    assert b["conclusions"] == [] and "ENF_OUTCOME_DESC" not in b and "TOTAL_PENALTY_ASSESSED_AMT" not in b
+    assert "must not be read" not in json.dumps(r["records"]) and "CASE_NAME" not in a
+
+
+@pytest.mark.parametrize("body", [
+    b"not a zip",
+    case_zip(drop="CASE_MILESTONES.csv"),
+    case_zip({**CASE_TABLES, "CASE_FACILITIES.csv": (["ACTIVITY_ID", "REGISTRY", "FACILITY_NAME", "STATE_CODE"], [])}),
+    case_zip({**CASE_TABLES, "CASE_ENFORCEMENTS.csv": (CASE_TABLES["CASE_ENFORCEMENTS.csv"][0],
+                                                        [CASE_TABLES["CASE_ENFORCEMENTS.csv"][1][0]] * 2)}),
+])
+def test_an_unexpected_case_file_is_refused_whole(tmp_path, body):
+    with pytest.raises(ValueError):
+        cases(tmp_path, body)
+
+
+def test_a_case_names_facilities_neutrally_and_its_outcome_attaches_to_the_case(tmp_path):
+    cat, raw, _, _ = cases(tmp_path)
+    store = EvidenceStore()
+    r = datasets.load(store, cat, raw, ADAPTERS, "ds-epa-echo-cases", created_by="test-loader")
+    assert r["records"] == 2 and r["status"] == "candidate"
+    case = store.mint_entity("enforcement_action", "epa-icis-case", "99-1999-0001")
+    fac = store.mint_entity("facility", "epa-frs", "990000000001")
+    assert store.entity(case)["label"] == ""                                       # never the case name
+    edges = {(e["subject"], e["predicate"], e["object"]) for e in graph.neighborhood(store, case, statuses=graph.STATUSES)["edges"]}
+    assert (fac, "NAMED_IN", case) in edges and (case, "DISPOSED_AS", "literal:Final Order With Penalty") in edges
+    preds = {row[0] for row in store.db.execute("SELECT DISTINCT predicate FROM assertion WHERE kind = 'edge'")}
+    assert preds == {"NAMED_IN", "DISPOSED_AS"}                                    # nothing alleged or found against anyone
+    assert not store.db.execute("SELECT 1 FROM assertion WHERE predicate = 'DISPOSED_AS' AND subject = ?", (fac,)).fetchone()
+    facts = [(f.key, f.value, f.valid_from) for f in graph.facts_for(store, case, statuses=graph.STATUSES)]
+    assert ("case_milestone_as_reported", {"SUB_ACTIVITY_TYPE_DESC": "Final Order Issued", "ACTUAL_DATE": "03/05/1999"},
+            "1999-03-05") in facts
+    open_case = store.mint_entity("enforcement_action", "epa-icis-case", "99-1999-0002")
+    assert not store.db.execute("SELECT 1 FROM assertion WHERE predicate = 'DISPOSED_AS' AND subject = ?", (open_case,)).fetchone()
+    assert graph.neighborhood(store, fac)["edges"] == []                           # hidden until reviewed
+    window = datasets.changes(cat, raw, ADAPTERS, "1999-06-01", None, ["chem"])["targets"]
+    assert [i["id"] for t in window if t["target_id"] == "ds-epa-echo-cases" for i in t["items"]] == ["99-1999-0002"]
+
+
+def test_a_source_can_bind_each_of_its_targets_and_one_module_owns_the_source():
+    from cii import modules
+    assert modules.binding("epa-echo", "enforcement-cases").locator == "enforcement-cases"
+    assert modules.binding("epa-echo", "facility-search").locator == "" == modules.binding("epa-echo").locator
+    assert modules.binding("cisa-kev", "anything").source_id == "cisa-kev"
+    from cii.sectors.chem import us_date
+    assert us_date("03/05/1999") == "1999-03-05" and us_date("13/05/1999") is None and us_date("1999-03-05") is None

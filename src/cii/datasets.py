@@ -75,7 +75,7 @@ def load(store, catalog, raw, adapters, target_id: str, *, created_by: str) -> d
     copy = held_copy(catalog, raw, adapters, target_id)
     if copy is None:
         raise LookupError(f"no complete copy of {target_id} is held; run collect first")
-    bind = modules.binding(copy["source_id"])
+    bind = modules.binding(copy["source_id"], catalog.targets[target_id].locator)
     if bind is None:
         raise LookupError(f"no module binds source {copy['source_id']}")
     made, entities, skipped = set(), set(), 0
@@ -127,14 +127,14 @@ def changes(catalog, raw, adapters, since: str, until: str | None, sector_ids: l
                 scope.setdefault(link.target_id, set()).add(sid)
     out, not_held = [], []
     for tid in sorted(scope):
-        bind = modules.binding(catalog.targets[tid].source_id)
+        bind = modules.binding(catalog.targets[tid].source_id, catalog.targets[tid].locator)
         copy = held_copy(catalog, raw, adapters, tid) if bind else None
         if copy is None:
             not_held.append(tid)
             continue
         items, undated = [], 0
         for rec in copy["records"]:
-            d = iso(rec.get(bind.date_field))
+            d = bind.date_of(rec) if bind.date_of else iso(rec.get(bind.date_field))
             if d is None:
                 undated += 1
             elif d >= since and not (until and d > until):

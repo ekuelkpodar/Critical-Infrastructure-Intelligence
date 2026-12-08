@@ -66,8 +66,8 @@ def test_states_come_from_committed_records(cat, checkout):
     assert max(s["maturity"] for s in states.values()) <= 3
 
     fed = sector_coverage(cat, "chem", "2026-12-06", states)["layers"]["federal"]
-    assert fed["by_state"] == {"planned": 8, "attempted": 0, "complete": 2, "partial": 1, "blocked": 0, "stale": 0}
-    assert fed["relevance_review"]["candidate"] == 11  # held is not reviewed
+    assert fed["by_state"] == {"planned": 9, "attempted": 0, "complete": 2, "partial": 1, "blocked": 0, "stale": 0}
+    assert fed["relevance_review"]["candidate"] == 12  # held is not reviewed
 
 
 def test_planner_separates_held_law_from_dataset_fetches(cat, checkout):
@@ -79,8 +79,8 @@ def test_planner_separates_held_law_from_dataset_fetches(cat, checkout):
     assert by["title:40/part:355"]["action"] == "regkg_resume"
     assert by["title:40/part:372"]["action"] == "regkg_ingest"
     assert by["facility-search"]["action"] == "fetch" and by["facility-search"]["executor"] == "cii"
-    assert plan["actions"] == {"held": 2, "regkg_resume": 1, "regkg_ingest": 3, "regkg_unknown": 0, "fetch": 5}
-    assert plan["est_requests"] == 5  # datasets only; this platform never fetches law
+    assert plan["actions"] == {"held": 2, "regkg_resume": 1, "regkg_ingest": 3, "regkg_unknown": 0, "fetch": 6}
+    assert plan["est_requests"] == 6  # datasets only; this platform never fetches law
     assert plan["plan_hash"] == build_plan(cat, ["chem"], regkg.target_states(cat, checkout))["plan_hash"]
     blind = build_plan(cat, ["chem"])
     assert blind["actions"]["regkg_unknown"] == 6 and blind["plan_hash"] != plan["plan_hash"]

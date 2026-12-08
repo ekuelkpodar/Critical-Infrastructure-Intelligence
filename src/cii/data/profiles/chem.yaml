@@ -55,6 +55,8 @@ targets:
   priority: 3
 - target_id: ds-epa-echo-facilities
   priority: 1
+- target_id: ds-epa-echo-cases
+  priority: 1
 - target_id: ds-epa-tri-releases
   priority: 1
 - target_id: ds-epa-frs-facilities

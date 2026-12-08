@@ -39,6 +39,8 @@ class DatasetBinding:
     show: tuple = ()                                 # fields listed in a changes report
     not_compared: tuple = ()                         # fields left out on purpose (never loaded, never diffed)
     artifact_index: Callable[[dict], int] = lambda rec: 0   # which response a record came from, when several
+    date_of: Callable | None = None                  # reads a record's date when the source's format needs it
+    locator: str = ""                                # one target of the source only; "" binds the source's other targets
 
 
 @dataclass(frozen=True)
@@ -57,7 +59,7 @@ class Module:
         return {"module_id": self.module_id, "kind": self.kind, "version": self.version,
                 "interface": self.interface, "summary": self.summary, "sector_ids": list(self.sector_ids),
                 "adds_kinds": sorted(self.ontology.kinds), "adds_predicates": sorted(self.ontology.predicates),
-                "widens": sorted(self.ontology.widen), "datasets": sorted(b.source_id for b in self.datasets),
+                "widens": sorted(self.ontology.widen), "datasets": sorted({b.source_id for b in self.datasets}),
                 "schemas": sorted(self.schemas)}
 
 
@@ -66,7 +68,7 @@ class ModuleError(ValueError):
 
 
 _modules: dict[str, Module] = {}
-_bindings: dict[str, tuple[str, DatasetBinding]] = {}
+_bindings: dict[tuple[str, str], tuple[str, DatasetBinding]] = {}
 _loaded = False
 
 
@@ -88,13 +90,17 @@ def register(module: Module) -> Module:
         if clash:
             raise ModuleError(f"sector {sorted(clash)} is already served by {other.module_id}")
     for b in module.datasets:
-        if b.source_id in _bindings:
+        owner = next((m for (src, loc), (m, _) in _bindings.items() if src == b.source_id), None)
+        if owner is not None and owner != module.module_id:
             # One canonical owner per data domain.
-            raise ModuleError(f"source {b.source_id!r} is already bound by {_bindings[b.source_id][0]}")
+            raise ModuleError(f"source {b.source_id!r} is already bound by {owner}")
+    keys = [(b.source_id, b.locator) for b in module.datasets]
+    if len(set(keys)) != len(keys):
+        raise ModuleError(f"{module.module_id} binds the same source and target twice")
     ACTIVE.register(module.module_id, module.ontology)
     _modules[module.module_id] = module
     for b in module.datasets:
-        _bindings[b.source_id] = (module.module_id, b)
+        _bindings[(b.source_id, b.locator)] = (module.module_id, b)
     return module
 
 
@@ -108,9 +114,10 @@ def load_all() -> dict[str, Module]:
     return dict(_modules)
 
 
-def binding(source_id: str) -> DatasetBinding | None:
+def binding(source_id: str, locator: str = "") -> DatasetBinding | None:
+    """The binding for one target of a source: its own if it has one, else the source's general one."""
     load_all()
-    found = _bindings.get(source_id)
+    found = _bindings.get((source_id, locator)) or _bindings.get((source_id, ""))
     return found[1] if found else None
 
 

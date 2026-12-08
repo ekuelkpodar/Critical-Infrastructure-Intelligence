@@ -199,7 +199,7 @@ class _Citations:
             self._records[shas] = normalized(self.adapters[target.source_id], target, self.raw, list(shas))
         # A record's index counts within its own artifact, so find the record through the binding
         # that says which artifact a record came from.
-        bind = modules.binding(self.catalog.targets[target_id].source_id)
+        bind = modules.binding(self.catalog.targets[target_id].source_id, self.catalog.targets[target_id].locator)
         mine = [r for r in self._records[shas] if r.get("record_index") == index
                 and shas[bind.artifact_index(r) if bind and len(shas) > 1 else 0] == cite["artifact_id"]]
         if len(mine) != 1:

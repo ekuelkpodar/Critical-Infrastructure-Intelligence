@@ -9,6 +9,8 @@ provision is created: relevance to a rule is a person's judgement.
 """
 from __future__ import annotations
 
+import re
+
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -186,6 +188,58 @@ def _echo_load(rec, mint, edge, fact) -> None:
             fact(fac, name, rec[column], {"REGISTRY_ID": rec["REGISTRY_ID"], column: rec[column]})
 
 
+_US_DATE = re.compile(r"^(\d{2})/(\d{2})/(\d{4})$")
+
+
+def us_date(value) -> str | None:
+    """MM/DD/YYYY, the form EPA's ECHO files use (checked on the file fetched 2026-12-08), as YYYY-MM-DD."""
+    m = _US_DATE.match(value or "")
+    return f"{m.group(3)}-{m.group(1)}-{m.group(2)}" if m and 1 <= int(m.group(1)) <= 12 else None
+
+
+CASE_FACTS = (
+    ("ACTIVITY_TYPE_DESC", "case_type_as_reported"),
+    ("ACTIVITY_STATUS_DESC", "case_status_as_reported"),
+    ("ACTIVITY_STATUS_DATE", "case_status_date_as_reported"),
+    ("LEAD", "case_lead_agency_as_reported"),
+    ("FISCAL_YEAR", "case_fiscal_year_as_reported"),
+    ("TOTAL_PENALTY_ASSESSED_AMT", "case_total_penalty_assessed_usd_as_reported"),
+    ("VOLUNTARY_SELF_DISCLOSURE_FLAG", "case_voluntary_self_disclosure_as_reported"),
+)
+CASE_LISTS = (("milestones", "case_milestone_as_reported", "ACTUAL_DATE"),
+              ("law_sections", "case_law_section_cited_as_reported", None),
+              ("conclusions", "case_conclusion_as_reported", "SETTLEMENT_ENTERED_DATE"))
+
+
+def _case_subject(rec) -> tuple:
+    # Labelled by its number only: a case name can be a person's name, and is not read.
+    return ("enforcement_action", "epa-icis-case", rec["CASE_NUMBER"], "")
+
+
+def _case_load(rec, mint, edge, fact) -> None:
+    """One federal enforcement case, in EPA's words and at EPA's stages.
+
+    A facility is NAMED_IN the case, which says nothing about fault or outcome. Whether anything
+    was alleged or found against it is not asserted: the file does not say it per facility. The
+    outcome EPA records attaches to the case, never to a facility.
+    """
+    case = mint(*_case_subject(rec))
+    ident = {"CASE_NUMBER": rec["CASE_NUMBER"]}
+    for f in rec["facilities"]:
+        fac = mint("facility", "epa-frs", f["REGISTRY_ID"], f.get("FACILITY_NAME", ""))
+        edge(fac, "NAMED_IN", case, {**ident, "facilities": dict(f)})
+    for column, name in CASE_FACTS:
+        if rec.get(column):
+            fact(case, name, rec[column], {**ident, column: rec[column]})
+    for field, name, date_column in CASE_LISTS:
+        for item in rec.get(field, ()):
+            fact(case, name, dict(item), {**ident, field: dict(item)},
+                 us_date(item.get(date_column)) if date_column else None)
+    if rec.get("ENF_OUTCOME_DESC"):
+        edge(case, "DISPOSED_AS", graph.ref("literal", rec["ENF_OUTCOME_DESC"]),
+             {**ident, "ENF_OUTCOME_DESC": rec["ENF_OUTCOME_DESC"]})
+
+
 # The chemical sector needs no vocabulary of its own yet: facilities, processes, chemicals,
 # permits, inspections and incidents are shared by every industrial sector, so they are core.
 # FRS is the one EPA source with a confirmed download. Water and critical manufacturing name the
@@ -212,5 +266,16 @@ MODULE = register(Module(
                "systems record; it is not a finding by this platform and not a determination that a violation "
                "occurred. EPA says data quality before November 2000 is unknown and that larger facilities are "
                "recorded more completely. Research use only.",
+    ), DatasetBinding(
+        source_id="epa-echo", locator="enforcement-cases", record_id=lambda rec: rec["CASE_NUMBER"],
+        subject=_case_subject, load=_case_load,
+        date_field="ACTIVITY_STATUS_DATE", date_of=lambda rec: us_date(rec.get("ACTIVITY_STATUS_DATE")),
+        date_means="the date of the case's current status, as EPA records it",
+        show=("ACTIVITY_TYPE_DESC", "ACTIVITY_STATUS_DESC", "ENF_OUTCOME_DESC"),
+        caveat="A pilot sample: federal (EPA-led) cases that name a facility in one state. State-led cases are "
+               "not in this file. A case naming a facility is not a finding that the facility violated "
+               "anything; cases are withdrawn, combined and closed without action, and the outcome is EPA's own "
+               "wording for the case as a whole. Case names, defendants and summaries are not read. EPA says "
+               "cases entered before 1996 may lack settlement detail. Research use only.",
     )),
 ))
