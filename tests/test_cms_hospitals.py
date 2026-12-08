@@ -24,6 +24,7 @@ class Site:
 
     def get(self, url, hosts, max_bytes, headers=None):
         self.calls.append((url, list(hosts)))
+        self.headers = headers
         return Response(200, self.body, url)
 
 
@@ -53,6 +54,16 @@ def test_one_request_for_one_state_and_only_the_named_columns(tmp_path):
     assert [x["facility_id"] for x in recs] == ["990001", "990002", "990003", "99000F"]
     assert all(set(x) <= {*PROPERTIES, "record_index"} for x in recs)             # columns not asked for are dropped
     assert "hospital_overall_rating" not in recs[3]                               # a blank stays absent
+
+
+def test_the_request_names_the_library_and_the_collector_and_no_browser(tmp_path, monkeypatch):
+    site = Site()
+    collect(tmp_path, site)
+    agent = site.headers["User-Agent"]
+    assert agent.startswith("Python-urllib/") and agent.endswith(" cii-collector/0.1") and "Mozilla" not in agent
+    monkeypatch.setattr(type(ADAPTERS["cms-provider-data"]), "user_agent", "Mozilla/5.0")
+    hidden = Site()
+    assert collect(tmp_path / "b", hidden)[2]["state"] != "complete" and hidden.calls == []   # a name that hides the collector is refused
 
 
 @pytest.mark.parametrize("change", [

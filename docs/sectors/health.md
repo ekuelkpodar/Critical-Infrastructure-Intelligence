@@ -11,7 +11,7 @@ product, firm or hospital.** Nothing identifies a patient.
 | Source | What is read | State |
 |---|---|---|
 | `openfda` | FDA recall enforcement reports for drugs, devices and food, and the firm each names. A bounded sample of recent reports. Recall status and termination are never loaded | fetched and loaded as candidates |
-| `cms-provider-data` | CMS's Hospital General Information for one pilot state: hospital type, ownership, emergency services, birthing-friendly designation, city, county, and CMS's overall star rating with its footnote. Research use only | adapter built and tested on synthetic records; **the live fetch was refused (HTTP 403), so no real hospital record is held** |
+| `cms-provider-data` | CMS's Hospital General Information for one pilot state: hospital type, ownership, emergency services, birthing-friendly designation, city, county, and CMS's overall star rating with its footnote. Research use only | fetched once and loaded as candidates: 13 hospitals with a Delaware address |
 
 Hospitals are `facility` entities identified by CMS's own facility id
 (namespace `cms-ccn`). No link is made to an EPA or any other id for the
@@ -32,8 +32,9 @@ same place.
 | `recalls-by-product-type` | recall reports by product type | openFDA |
 | `recalls-by-firm` | recall reports by the firm each names | openFDA |
 
-The four hospital questions answer nothing on real data until a copy of
-the CMS list is held.
+On the build machine's candidates (2026-12-08): 13 hospitals. Type: acute
+care 6, psychiatric 5, Veterans Administration 1, children's 1. CMS records
+emergency services for 9. CMS gives no overall rating for 6.
 
 ## Read with care
 
@@ -44,6 +45,9 @@ the CMS list is held.
   measures a hospital did better or worse on.
 - The list covers hospitals registered with Medicare, not every place of
   care. Being listed does not say which rules apply to a hospital.
+- CMS's delivery network refused the collector's plain name. By the
+  owner's decision, requests to CMS name both the Python library and the
+  collector; see [source-review](../source-review/README.md).
 - Being named in a recall report says nothing about fault.
 
 ## Not built

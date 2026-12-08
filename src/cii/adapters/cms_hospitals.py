@@ -10,12 +10,18 @@ Street address, ZIP code and telephone number are not requested. Neither
 are the counts of quality measures a hospital did better or worse on: this
 is an inventory, not a comparison of hospitals.
 
+CMS's delivery network refuses a client it does not recognise, including
+this collector's plain name. The owner decided (2026-12-08) that requests
+to CMS name both the library that makes them and the collector. Both parts
+are true; nothing pretends to be a browser.
+
 Use limit recorded by the owner: non-commercial research and internal use.
 """
 from __future__ import annotations
 
 import json
 import re
+import sys
 import urllib.parse
 
 DATASET = "xubh-q36u"                     # "Hospital General Information" in CMS's catalogue
@@ -32,6 +38,7 @@ class CmsHospitalAdapter:
     source_id, name, version = "cms-provider-data", "cms_hospital_general", "1"
     max_bytes = 5_000_000
     min_refresh_seconds = 24 * 3600
+    user_agent = f"Python-urllib/{sys.version_info.major}.{sys.version_info.minor} cii-collector/0.1"
 
     def requests(self, target) -> list[str]:
         if target.locator != "hospital-general-information":

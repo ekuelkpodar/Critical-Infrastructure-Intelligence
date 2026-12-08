@@ -237,6 +237,11 @@ class Collector:
                 # The recorded URL never carries the key; only the request does.
                 signed = getattr(adapter, "signed", None)
                 headers = adapter.headers(api_key) if api_key and hasattr(adapter, "headers") else None
+                if getattr(adapter, "user_agent", None):
+                    # A source may need the client named differently. It must still name this collector.
+                    if "cii-collector" not in adapter.user_agent:
+                        raise Refused("an adapter's client name must still name cii-collector")
+                    headers = {**(headers or {}), "User-Agent": adapter.user_agent}
                 resp = self._fetch(source, signed(url, api_key) if api_key and signed else url, result, headers,
                                    getattr(adapter, "max_bytes", self.max_bytes),
                                    getattr(adapter, "min_interval_seconds", 0))

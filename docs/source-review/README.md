@@ -238,7 +238,7 @@ collection. **Nothing here is a decision.**
 - **Decision needed from you:** whether "public, no licence stated, federal
   agency" is enough for research use, as you decided for EPA.
 
-**Approved by the owner 2026-12-08; adapter built; the live fetch was refused:**
+**Approved by the owner 2026-12-08; adapter built; first fetch refused, second run live:**
 
 - The adapter asks once for the hospitals of one state from "Hospital
   General Information" (`xubh-q36u`), eleven named columns, no key. Street
@@ -252,9 +252,16 @@ collection. **Nothing here is a decision.**
 - I did not change how the collector names itself to get past that. How
   this project identifies itself to a site that refused it is the owner's
   decision. CMS's FAQ offers a support team for questions about use.
+- **Owner's decision, 2026-12-08** ("name both the library and the tool"):
+  requests to CMS are sent as `Python-urllib/<version> cii-collector/0.1`.
+  Both parts are true. The collector refuses any adapter whose client name
+  leaves `cii-collector` out, and a test holds that.
+- With that name, one request was answered: 13 hospitals, the count CMS
+  gave and the rows it carried. Loaded as 116 candidates, all unreviewed.
+  Six of the 13 have "Not Available" as CMS's overall rating.
 - Two small requests made while writing the adapter (two rows, then one)
-  confirmed the column names and that 13 hospitals are listed for
-  Delaware. Nothing from them was kept.
+  confirmed the column names. Nothing from them was kept. Five one-row
+  requests were also made to find which client names the site refuses.
 
 ### BTS NTAD (`bts`): reuse is clear; limits not found
 
@@ -495,6 +502,7 @@ update_cadence: "documented: quarterly"
 | 2026-12-08 | EPA SDWIS (`epa-sdwis`) | approved for research use only: verified on host `echo.epa.gov` (the SDWIS bulk file), its own source bound by the Water module ("approve SDWIS and build the Water module") | project owner |
 | 2026-12-08 | FDIC BankFind (`fdic-bankfind`) | approved for research use only (no reuse statement was found): verified on host `api.fdic.gov` ("approve FDIC and CMS for research use") | project owner |
 | 2026-12-08 | CMS Provider Data (`cms-provider-data`) | approved for research use only (no reuse statement was found): verified on host `data.cms.gov`; no adapter yet, so nothing is fetched | project owner |
+| 2026-12-08 | CMS Provider Data (`cms-provider-data`) | requests to CMS name both the library and the collector ("name both the library and the tool"), after the site refused the collector's plain name | project owner |
 | 2026-12-07 | EPA RMP (`epa-rmp`) | rights approved for research use only; **not verified** (public access to some fields is limited, no endpoint) | project owner |
 
 The owner approved these three on the packets above ("approve CISA KEV,
