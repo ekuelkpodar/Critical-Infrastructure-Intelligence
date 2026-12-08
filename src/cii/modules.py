@@ -31,6 +31,7 @@ from .ontology import ACTIVE, Extension
 INTERFACE_VERSION = "1"
 # Built-in modules. Third-party modules will arrive by entry point; none exist yet.
 BUILTIN = ("cii.sectors.chem", "cii.sectors.health", "cii.sectors.energy", "cii.sectors.it", "cii.sectors.water", "cii.sectors.fin",
+           "cii.sectors.trans",
            "cii.engines.cyber")
 
 

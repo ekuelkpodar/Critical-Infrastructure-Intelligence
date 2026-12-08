@@ -15,7 +15,7 @@ from cii.sectors.it import CpeName, parse_cpe
 ROOT = Path(__file__).parent.parent
 GOLD = ROOT / "eval" / "gold.yaml"
 ALL = graph.STATUSES
-MODULES = ("chem", "energy", "fin", "health", "it", "water")
+MODULES = ("chem", "energy", "fin", "health", "it", "trans", "water")
 NOTHING_IN_FIXTURES = {"exploited-ransomware-by-vendor", "chemical-manufacturing-with-violation-status"}
 
 

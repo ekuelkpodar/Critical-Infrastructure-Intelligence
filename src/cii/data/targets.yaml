@@ -64,7 +64,7 @@ targets:
   - {target_id: ds-cisa-kev,              kind: dataset, source_id: cisa-kev,          locator: "kev-catalog",             label: "Known Exploited Vulnerabilities catalog"}
   - {target_id: ds-nvd-cve,               kind: dataset, source_id: nvd,               locator: "cves-2.0",                label: "NVD CVE records"}
   - {target_id: ds-fedramp-marketplace,   kind: dataset, source_id: fedramp,           locator: "marketplace",             label: "FedRAMP authorization listings"}
-  - {target_id: ds-bts-ntad,              kind: dataset, source_id: bts,               locator: "ntad",                    label: "National Transportation Atlas Database"}
+  - {target_id: ds-bts-ntad,              kind: dataset, source_id: bts,               locator: "ntad-aviation-facilities", label: "NTAD Aviation Facilities"}
   - {target_id: ds-fra-safety,            kind: dataset, source_id: fra,               locator: "safety-data",             label: "FRA accident and inspection data"}
   - {target_id: ds-fcc-uls-licenses,      kind: dataset, source_id: fcc-uls,           locator: "license-database",        label: "FCC license records"}
   - {target_id: ds-usaspending-awards,    kind: dataset, source_id: usaspending,       locator: "awards",                  label: "Federal award records"}

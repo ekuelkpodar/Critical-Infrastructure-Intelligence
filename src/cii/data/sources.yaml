@@ -51,7 +51,7 @@ sources:
   - {source_id: fta, name: FTA data, owner: DOT FTA, authority_role: funder, access: unknown}
   - {source_id: uscg, name: USCG data, owner: DHS USCG, authority_role: regulator, access: unknown}
   - {source_id: nhtsa, regkg_source_id: nhtsa, name: NHTSA data, owner: DOT NHTSA, authority_role: regulator, access: public_api}
-  - {source_id: bts, name: BTS / DOT data, owner: DOT BTS, authority_role: statistical_agency, access: public_bulk}
+  - {source_id: bts, status: verified, rights_status: approved, adapter_status: implemented, use_limit: "non-commercial research and internal use only, by the owner's decision; the source itself states unrestricted public use", name: BTS National Transportation Atlas Database, owner: DOT BTS, authority_role: statistical_agency, hosts: [services.arcgis.com], access: public_api, rate_policy: "not found; the layer returns at most 2,000 rows per call", notes: "Approved by the owner 2026-12-08 for research use. Each NTAD dataset read says it is a US government work available for unrestricted public use. The host is Esri's shared service host; the adapter reads one layer, Aviation Facilities, pilot state and public-use only, no positions. See docs/source-review."}
   # --- communications ---
   - {source_id: fcc-uls, name: FCC Universal Licensing System, owner: FCC, authority_role: regulator, access: public_bulk}
   - {source_id: fcc-ecfs, name: FCC ECFS, owner: FCC, authority_role: regulator, access: public_api_key}

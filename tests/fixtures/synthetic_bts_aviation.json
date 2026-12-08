@@ -1,0 +1,107 @@
+{
+ "_note": "Synthetic. Keyed by the returnCountOnly query value: the count, then the rows.",
+ "true": {
+  "count": 4
+ },
+ "false": {
+  "exceededTransferLimit": false,
+  "features": [
+   {
+    "attributes": {
+     "SITE_NO": "99001.",
+     "ARPT_ID": "ZZ1",
+     "ARPT_NAME": "SYNTHETIC REGIONAL (TEST DATA)",
+     "ICAO_ID": "KZZ1",
+     "SITE_TYPE_CODE": "A",
+     "STATE_CODE": "DE",
+     "CITY": "NOWHERE",
+     "COUNTY_NAME": "SYNTHETIC",
+     "OWNERSHIP_TYPE_CODE": "PU",
+     "FACILITY_USE_CODE": "PU",
+     "ARPT_STATUS": "O",
+     "FAR_139_TYPE_CODE": "I A",
+     "FAR_139_CARRIER_SER_CODE": "S",
+     "NASP_CODE": "N",
+     "TWR_TYPE_CODE": "ATCT",
+     "ACTIVATION_DATE": "1950/01",
+     "EFF_DATE": "1999/01/01",
+     "LAT_DECIMAL": 0.0,
+     "LONG_DECIMAL": 0.0,
+     "PHONE_NO": "000-000-0000 NEVER READ"
+    }
+   },
+   {
+    "attributes": {
+     "SITE_NO": "99001.1",
+     "ARPT_ID": "ZZ2",
+     "ARPT_NAME": "SYNTHETIC MUNICIPAL (TEST DATA)",
+     "ICAO_ID": "",
+     "SITE_TYPE_CODE": "A",
+     "STATE_CODE": "DE",
+     "CITY": "NOWHERE",
+     "COUNTY_NAME": "SYNTHETIC",
+     "OWNERSHIP_TYPE_CODE": "PU",
+     "FACILITY_USE_CODE": "PU",
+     "ARPT_STATUS": "O",
+     "FAR_139_TYPE_CODE": "",
+     "FAR_139_CARRIER_SER_CODE": "",
+     "NASP_CODE": "N",
+     "TWR_TYPE_CODE": "NON-ATCT",
+     "ACTIVATION_DATE": "",
+     "EFF_DATE": "1999/01/01",
+     "LAT_DECIMAL": 0.0,
+     "LONG_DECIMAL": 0.0,
+     "PHONE_NO": "000-000-0000 NEVER READ"
+    }
+   },
+   {
+    "attributes": {
+     "SITE_NO": "99002.",
+     "ARPT_ID": "ZZ3",
+     "ARPT_NAME": "SYNTHETIC HELIPORT (TEST DATA)",
+     "ICAO_ID": "",
+     "SITE_TYPE_CODE": "H",
+     "STATE_CODE": "DE",
+     "CITY": "NOWHERE",
+     "COUNTY_NAME": "SYNTHETIC",
+     "OWNERSHIP_TYPE_CODE": "PR",
+     "FACILITY_USE_CODE": "PU",
+     "ARPT_STATUS": "O",
+     "FAR_139_TYPE_CODE": "",
+     "FAR_139_CARRIER_SER_CODE": "",
+     "NASP_CODE": "",
+     "TWR_TYPE_CODE": "NON-ATCT",
+     "ACTIVATION_DATE": "",
+     "EFF_DATE": "1999/01/01",
+     "LAT_DECIMAL": 0.0,
+     "LONG_DECIMAL": 0.0,
+     "PHONE_NO": "000-000-0000 NEVER READ"
+    }
+   },
+   {
+    "attributes": {
+     "SITE_NO": "99003.",
+     "ARPT_ID": "ZZ4",
+     "ARPT_NAME": "SYNTHETIC CLOSED FIELD (TEST DATA)",
+     "ICAO_ID": "",
+     "SITE_TYPE_CODE": "A",
+     "STATE_CODE": "DE",
+     "CITY": "NOWHERE",
+     "COUNTY_NAME": "SYNTHETIC",
+     "OWNERSHIP_TYPE_CODE": "PU",
+     "FACILITY_USE_CODE": "PU",
+     "ARPT_STATUS": "CI",
+     "FAR_139_TYPE_CODE": "",
+     "FAR_139_CARRIER_SER_CODE": "",
+     "NASP_CODE": "N",
+     "TWR_TYPE_CODE": "",
+     "ACTIVATION_DATE": "",
+     "EFF_DATE": "1999/01/01",
+     "LAT_DECIMAL": 0.0,
+     "LONG_DECIMAL": 0.0,
+     "PHONE_NO": "000-000-0000 NEVER READ"
+    }
+   }
+  ]
+ }
+}

@@ -42,7 +42,7 @@ here and the sector stays at M3.
 | Healthcare and Public Health (`health`) | 1 | health | M3 | cms-provider-data, openfda | - | 7 | knowledge_graph, regulatory |
 | Information Technology (`it`) | 1 | it | M3 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | - | M0 | - | - | 0 | regulatory |
-| Transportation Systems (`trans`) | 1 | - | M0 | - | - | 0 | regulatory |
+| Transportation Systems (`trans`) | 1 | trans | M3 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M3 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 ## Measured on the build machine, 2026-12-08
 
@@ -66,21 +66,20 @@ machine; a new container has neither and would report the table above.
 | Healthcare and Public Health (`health`) | 1 | health | M5 | cms-provider-data, openfda | - | 7 | knowledge_graph, regulatory |
 | Information Technology (`it`) | 1 | it | M5 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | - | M0 | - | - | 0 | regulatory |
-| Transportation Systems (`trans`) | 1 | - | M0 | - | - | 0 | regulatory |
+| Transportation Systems (`trans`) | 1 | trans | M5 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 What the M5 rows rest on: every assertion is an unreviewed candidate, the
-Chemical, Water, Financial Services and the hospital list are one-state pilot samples, Healthcare is a
+Chemical, Water, Financial Services, Transportation and the hospital list are one-state pilot samples, Healthcare is a
 300-record sample, and the default API serves none of it until someone reviews it.
 Energy stops at M3 because no EIA key has been provided.
 
-## The ten sectors at M0
+## The nine sectors at M0
 
 They have a taxonomy entry and a discovery profile, nothing more. None has
 a module because none has a source that is both approved and confirmed:
 
 | Sector | Nearest source | What blocks it |
 |---|---|---|
-| `trans` | BTS NTAD | rights decision waiting on the owner; `www.bts.gov` refuses automated reading |
 | `comms` | FCC ULS | not reviewed |
 | `food-ag` | USDA NASS, FSIS | not reviewed; NASS needs a key |
 | `crit-mfg`, `comm-fac`, `dams`, `dib`, `emerg`, `gov-fac`, `nuclear` | see each profile | no source reviewed |

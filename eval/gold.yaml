@@ -21,6 +21,7 @@ corpus:
   - {target_id: ds-epa-sdwis-systems, file: ../tests/fixtures/synthetic_sdwis.zip}
   - {target_id: ds-fdic-institutions, file: ../tests/fixtures/synthetic_fdic.json}
   - {target_id: ds-cms-provider-data, file: ../tests/fixtures/synthetic_cms_hospitals.json}
+  - {target_id: ds-bts-ntad, file: ../tests/fixtures/synthetic_bts_aviation.json, split_by_query: returnCountOnly}
 questions:
   # --- cyber engine (CISA KEV) ---
   - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
@@ -147,3 +148,15 @@ questions:
      why: "Street address and telephone number are deliberately not requested or kept."}
   - {id: cms-not-in-pilot, ask: fact, entity: [facility, cms-ccn, "390001"], key: hospital_type_as_reported, expect: unknown,
      why: "Not in the corpus. Absence from a held copy is not a finding that there is no such hospital."}
+  # --- transportation sector (BTS NTAD Aviation Facilities) ---
+  - {id: bts-site-type-3, ask: fact, entity: [facility, faa-site, "99002."], key: site_type_code_as_reported, expect: H}
+  - {id: bts-tower-1, ask: fact, entity: [facility, faa-site, "99001."], key: tower_type_code_as_reported, expect: ATCT}
+  - {id: bts-part139-1, ask: fact, entity: [facility, faa-site, "99001."], key: part_139_type_code_as_reported, expect: "I A"}
+  - {id: bts-part139-2-blank, ask: fact, entity: [facility, faa-site, "99001.1"], key: part_139_type_code_as_reported, expect: unknown,
+     why: "FAA's record is blank. Blank is not a finding that Part 139 does not apply."}
+  - {id: bts-status-4, ask: fact, entity: [facility, faa-site, "99003."], key: facility_status_code_as_reported, expect: CI}
+  - {id: bts-tower-4-blank, ask: fact, entity: [facility, faa-site, "99003."], key: tower_type_code_as_reported, expect: unknown}
+  - {id: bts-position-never-loaded, ask: fact, entity: [facility, faa-site, "99001."], key: LAT_DECIMAL, expect: unknown,
+     why: "Positions and telephone numbers are deliberately not requested or kept."}
+  - {id: bts-not-in-pilot, ask: fact, entity: [facility, faa-site, "12345."], key: site_type_code_as_reported, expect: unknown,
+     why: "Not in the corpus. Absence from a held copy is not a finding that there is no such facility."}

@@ -13,7 +13,7 @@ def test_page_is_self_contained_and_states_its_limits():
     assert links and all(l.startswith("#") for l in links)          # links stay on the page
     assert "url(" not in html and "@import" not in html
     assert "http://" not in html and "https://" not in html
-    for phrase in ("not legal advice", "discovery scope", "RegKG not consulted", "9 of 57"):
+    for phrase in ("not legal advice", "discovery scope", "RegKG not consulted", "10 of 57"):
         assert phrase in html
     assert html.count("<tr><td>") >= 16 + 57
 

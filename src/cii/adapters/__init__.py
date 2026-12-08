@@ -1,5 +1,6 @@
 """Dataset adapters. An adapter existing does not mean its source may be fetched:
 the collector still requires a person to have verified the source."""
+from .bts_ntad import BtsAviationAdapter
 from .cisa_kev import CisaKevAdapter
 from .cms_hospitals import CmsHospitalAdapter
 from .eia import EiaAdapter
@@ -11,4 +12,5 @@ from .nvd import NvdAdapter
 from .openfda import OpenFdaEnforcementAdapter
 
 ADAPTERS = {a.source_id: a for a in (CisaKevAdapter(), OpenFdaEnforcementAdapter(), EiaAdapter(), EpaFrsAdapter(),
-                                     NvdAdapter(), EpaEchoAdapter(), EpaSdwisAdapter(), FdicAdapter(), CmsHospitalAdapter())}
+                                     NvdAdapter(), EpaEchoAdapter(), EpaSdwisAdapter(), FdicAdapter(), CmsHospitalAdapter(),
+                                     BtsAviationAdapter())}

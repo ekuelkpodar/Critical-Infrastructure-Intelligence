@@ -280,6 +280,25 @@ collection. **Nothing here is a decision.**
 - **Decision needed from you:** approve the rights now (they are stated) and
   let me confirm the feature-service host for one named dataset, or wait.
 
+**Approved by the owner 2026-12-08 and run live once:**
+
+- **Host confirmed:** the BTS catalogue lists "Aviation Facilities" at
+  `services.arcgis.com/xOi1kZaI0eWDREZv/.../NTAD_Aviation_Facilities/FeatureServer`.
+  That host is Esri's, shared by many publishers; the allowlist can only
+  name the host, so the adapter fixes the path to this one layer. The
+  layer's own text repeats the "unrestricted public use" statement.
+- **Limits:** none found; the layer says at most 2,000 rows per call.
+- Two requests, two seconds apart: a count, then the rows. Pilot: Delaware,
+  public-use facilities only. The service counted 11 and sent 11.
+- 17 named columns of FAA's codes, loaded as 139 candidates. Not asked for:
+  position, elevation, telephone numbers, fuel and services, lighting,
+  inspection details, military landing flags, geometry. Private-use sites
+  are left out because many carry a private person's name.
+- One of the 11 is a military airfield that FAA lists as public-use. It is
+  kept as FAA lists it, with its ownership code and nothing more.
+- While writing the adapter I read the catalogue entry and the layer's
+  field list, and asked for the count and two rows. Nothing was kept.
+
 ### After the decisions of 2026-12-08 ("approve NVD and confirm ECHO")
 
 NVD adapter, **run live once** on 2026-12-08:
@@ -500,6 +519,7 @@ update_cadence: "documented: quarterly"
 | 2026-12-08 | EPA ECHO (`epa-echo`) | endpoint confirmed (the weekly bulk files on `echo.epa.gov`): verified; the research-use limit stays | project owner |
 | 2026-12-08 | NVD (`nvd`) | approved: verified, rights approved; NVD's notice is displayed | project owner |
 | 2026-12-08 | EPA SDWIS (`epa-sdwis`) | approved for research use only: verified on host `echo.epa.gov` (the SDWIS bulk file), its own source bound by the Water module ("approve SDWIS and build the Water module") | project owner |
+| 2026-12-08 | BTS NTAD (`bts`) | approved for research use only: verified on host `services.arcgis.com` ("approve BTS for research use") | project owner |
 | 2026-12-08 | FDIC BankFind (`fdic-bankfind`) | approved for research use only (no reuse statement was found): verified on host `api.fdic.gov` ("approve FDIC and CMS for research use") | project owner |
 | 2026-12-08 | CMS Provider Data (`cms-provider-data`) | approved for research use only (no reuse statement was found): verified on host `data.cms.gov`; no adapter yet, so nothing is fetched | project owner |
 | 2026-12-08 | CMS Provider Data (`cms-provider-data`) | requests to CMS name both the library and the collector ("name both the library and the tool"), after the site refused the collector's plain name | project owner |
