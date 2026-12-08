@@ -238,6 +238,24 @@ collection. **Nothing here is a decision.**
 - **Decision needed from you:** whether "public, no licence stated, federal
   agency" is enough for research use, as you decided for EPA.
 
+**Approved by the owner 2026-12-08; adapter built; the live fetch was refused:**
+
+- The adapter asks once for the hospitals of one state from "Hospital
+  General Information" (`xubh-q36u`), eleven named columns, no key. Street
+  address, ZIP code, telephone number and the per-measure "better" and
+  "worse" counts are not requested.
+- `cii collect ds-cms-provider-data --live` got **HTTP 403 "Access
+  Denied"** from the site's delivery network. Nothing was stored and
+  nothing is loaded. The same address answers a client that calls itself
+  curl or Python-urllib, and refuses one that calls itself
+  `cii-collector/0.1`, the collector's own name.
+- I did not change how the collector names itself to get past that. How
+  this project identifies itself to a site that refused it is the owner's
+  decision. CMS's FAQ offers a support team for questions about use.
+- Two small requests made while writing the adapter (two rows, then one)
+  confirmed the column names and that 13 hospitals are listed for
+  Delaware. Nothing from them was kept.
+
 ### BTS NTAD (`bts`): reuse is clear; limits not found
 
 - **What it is:** "a collection of national geospatial datasets of modal and

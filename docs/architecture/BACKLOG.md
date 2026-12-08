@@ -65,7 +65,7 @@ In priority order. "Accept when" is the test that closes the item.
 | S3 | IT beyond vulnerabilities. FedRAMP and SEC EDGAR reviewed 2026-12-08: FedRAMP publishes no data file or API that was found; SEC refuses automated reading. NIST still to review | a source with a documented data file; the owner decides |
 | S4 | ~~Water module on EPA SDWIS~~ Done 2026-12-08: approved, fetched, 1,362 pilot systems loaded as candidates, five analytics. Next for Water: violations with stages kept distinct; wastewater (NPDES) | a design note for violations that keeps reported, corrected and resolved apart; a source review for the NPDES files |
 | S5 | ~~Financial Services on FDIC BankFind~~ Done 2026-12-08: approved for research use, fetched, 99 pilot institutions loaded as candidates, five analytics | n/a |
-| S6 | Healthcare: CMS Provider Data adapter (approved 2026-12-08, no adapter yet). Pilot: Hospital General Information | adapter, fixture, gold questions; hospitals as facilities with CMS's own id; candidates only |
+| S6 | Healthcare: CMS Hospital General Information. Adapter, fixture, gold questions and four analytics done 2026-12-08. **Blocked:** the site answers the collector with HTTP 403 | the owner decides how the collector identifies itself to CMS, or asks CMS; then one fetch and load |
 | S2 | Per-sector analyst pages beyond coverage | each page shows only cited, status-labelled items |
 
 ## Review capacity

@@ -59,7 +59,7 @@ targets:
   - {target_id: ds-phmsa-incidents,       kind: dataset, source_id: phmsa,             locator: "incident-reports",        label: "PHMSA hazmat and pipeline incident reports"}
   - {target_id: ds-eia-open-data,         kind: dataset, source_id: eia,               locator: "v2",                      label: "EIA plant and fuel series"}
   - {target_id: ds-usace-nid,             kind: dataset, source_id: usace-nid,         locator: "inventory",               label: "National Inventory of Dams"}
-  - {target_id: ds-cms-provider-data,     kind: dataset, source_id: cms-provider-data, locator: "provider-data-catalog",   label: "CMS provider and facility data"}
+  - {target_id: ds-cms-provider-data,     kind: dataset, source_id: cms-provider-data, locator: "hospital-general-information", label: "CMS Hospital General Information"}
   - {target_id: ds-openfda-enforcement,   kind: dataset, source_id: openfda,           locator: "enforcement",             label: "FDA recall enforcement reports"}
   - {target_id: ds-cisa-kev,              kind: dataset, source_id: cisa-kev,          locator: "kev-catalog",             label: "Known Exploited Vulnerabilities catalog"}
   - {target_id: ds-nvd-cve,               kind: dataset, source_id: nvd,               locator: "cves-2.0",                label: "NVD CVE records"}

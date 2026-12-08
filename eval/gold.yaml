@@ -20,6 +20,7 @@ corpus:
   - {target_id: ds-epa-echo-cases, file: ../tests/fixtures/synthetic_echo_cases.zip}
   - {target_id: ds-epa-sdwis-systems, file: ../tests/fixtures/synthetic_sdwis.zip}
   - {target_id: ds-fdic-institutions, file: ../tests/fixtures/synthetic_fdic.json}
+  - {target_id: ds-cms-provider-data, file: ../tests/fixtures/synthetic_cms_hospitals.json}
 questions:
   # --- cyber engine (CISA KEV) ---
   - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
@@ -132,3 +133,17 @@ questions:
   - {id: fdic-address-never-loaded, ask: fact, entity: [organization, fdic-cert, "990003"], key: street_address, expect: unknown,
      why: "Street and web addresses are not requested or kept."}
   - {id: fdic-closed-4, ask: fact, entity: [organization, fdic-cert, "990004"], key: fdic_active_flag_as_reported, expect: 0}
+  # --- health sector (CMS Hospital General Information) ---
+  - {id: cms-type-1, ask: fact, entity: [facility, cms-ccn, "990001"], key: hospital_type_as_reported, expect: Acute Care Hospitals}
+  - {id: cms-ownership-3, ask: fact, entity: [facility, cms-ccn, "990003"], key: hospital_ownership_as_reported, expect: Proprietary}
+  - {id: cms-rating-1, ask: fact, entity: [facility, cms-ccn, "990001"], key: cms_overall_rating_as_reported, expect: "4"}
+  - {id: cms-rating-2-not-available, ask: fact, entity: [facility, cms-ccn, "990002"], key: cms_overall_rating_as_reported, expect: Not Available,
+     why: "CMS's own words for a hospital it does not rate; that is its answer, not ours."}
+  - {id: cms-rating-4-blank, ask: fact, entity: [facility, cms-ccn, "99000F"], key: cms_overall_rating_as_reported, expect: unknown,
+     why: "The source left the field blank. Blank is not a rating."}
+  - {id: cms-birthing-2-blank, ask: fact, entity: [facility, cms-ccn, "990002"], key: birthing_friendly_designation_as_reported, expect: unknown,
+     why: "Blank is not 'no'."}
+  - {id: cms-address-never-loaded, ask: fact, entity: [facility, cms-ccn, "990001"], key: address, expect: unknown,
+     why: "Street address and telephone number are deliberately not requested or kept."}
+  - {id: cms-not-in-pilot, ask: fact, entity: [facility, cms-ccn, "390001"], key: hospital_type_as_reported, expect: unknown,
+     why: "Not in the corpus. Absence from a held copy is not a finding that there is no such hospital."}

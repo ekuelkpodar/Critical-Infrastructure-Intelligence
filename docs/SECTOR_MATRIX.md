@@ -39,7 +39,7 @@ here and the sector stays at M3.
 | Financial Services (`fin`) | 2 | fin | M3 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |
 | Food and Agriculture (`food-ag`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Government Facilities (`gov-fac`) | 3 | - | M0 | - | - | 0 | regulatory |
-| Healthcare and Public Health (`health`) | 1 | health | M3 | openfda | - | 3 | knowledge_graph, regulatory |
+| Healthcare and Public Health (`health`) | 1 | health | M3 | cms-provider-data, openfda | - | 7 | knowledge_graph, regulatory |
 | Information Technology (`it`) | 1 | it | M3 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Transportation Systems (`trans`) | 1 | - | M0 | - | - | 0 | regulatory |
@@ -63,11 +63,14 @@ machine; a new container has neither and would report the table above.
 | Financial Services (`fin`) | 2 | fin | M5 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |
 | Food and Agriculture (`food-ag`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Government Facilities (`gov-fac`) | 3 | - | M0 | - | - | 0 | regulatory |
-| Healthcare and Public Health (`health`) | 1 | health | M5 | openfda | - | 3 | knowledge_graph, regulatory |
+| Healthcare and Public Health (`health`) | 1 | health | M5 | cms-provider-data, openfda | - | 7 | knowledge_graph, regulatory |
 | Information Technology (`it`) | 1 | it | M5 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Transportation Systems (`trans`) | 1 | - | M0 | - | - | 0 | regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
+Healthcare's M5 rests on openFDA records alone: CMS refused the collector's
+request (HTTP 403), so no hospital record is held.
+
 What the M5 rows rest on: every assertion is an unreviewed candidate, the
 Chemical, Water and Financial Services data are one-state pilot samples, Healthcare is a
 300-record sample, and the default API serves none of it until someone reviews it.
