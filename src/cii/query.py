@@ -91,7 +91,8 @@ def _describe(store: EvidenceStore, node: str) -> dict:
 
 
 def find(store: EvidenceStore, kind: str, where=(), follow=(), statuses=REVIEWED, limit: int = 50,
-         count_by: str | None = None) -> dict:
+         count_by: str | None = None, sources=None) -> dict:
+    """`sources`, when given, limits the search to evidence from those sources: a sector's own view."""
     from . import modules
     modules.load_all()
     if kind not in ACTIVE.kinds:
@@ -109,6 +110,12 @@ def find(store: EvidenceStore, kind: str, where=(), follow=(), statuses=REVIEWED
     elif count_by and not steps:
         raise QueryError("count_by 'related' needs something to follow")
     marks = ",".join("?" * len(statuses))
+    if sources is not None:
+        sources = sorted(set(sources))
+        if not sources:
+            raise QueryError("no source is in scope")
+    only = f" AND a.source_id IN ({','.join('?' * len(sources))})" if sources is not None else ""
+    src = tuple(sources or ())
 
     # 1. Which entities have, for every fact named, one recorded value meeting all its conditions.
     by_key: dict[str, list] = {}
@@ -119,8 +126,8 @@ def find(store: EvidenceStore, kind: str, where=(), follow=(), statuses=REVIEWED
         rows = store.db.execute(
             f"SELECT a.assertion_id, a.subject, a.object, a.source_id, a.artifact_id, s.status FROM assertion a "
             f"JOIN assertion_status s USING (assertion_id) JOIN entity e ON e.entity_id = a.subject "
-            f"WHERE a.kind = 'fact' AND a.predicate = ? AND e.kind = ? AND s.status IN ({marks}) "
-            f"ORDER BY a.subject, a.assertion_id", (key, kind, *statuses))
+            f"WHERE a.kind = 'fact' AND a.predicate = ? AND e.kind = ? AND s.status IN ({marks}){only} "
+            f"ORDER BY a.subject, a.assertion_id", (key, kind, *statuses, *src))
         hits: dict[str, list] = {}
         for r in rows:
             value = json.loads(r["object"])
@@ -132,7 +139,7 @@ def find(store: EvidenceStore, kind: str, where=(), follow=(), statuses=REVIEWED
     if matched is None:                                 # no condition: every entity of the kind with any evidence in view
         rows = store.db.execute(
             f"SELECT DISTINCT e.entity_id FROM entity e JOIN assertion a ON a.subject = e.entity_id OR a.object = e.entity_id "
-            f"JOIN assertion_status s USING (assertion_id) WHERE e.kind = ? AND s.status IN ({marks})", (kind, *statuses))
+            f"JOIN assertion_status s USING (assertion_id) WHERE e.kind = ? AND s.status IN ({marks}){only}", (kind, *statuses, *src))
         matched = {r["entity_id"]: [] for r in rows}
     ids = sorted(matched)
     if len(ids) > MAX_MATCHES:
@@ -148,9 +155,9 @@ def find(store: EvidenceStore, kind: str, where=(), follow=(), statuses=REVIEWED
             chunk = frontier[i:i + 500]
             rows = store.db.execute(
                 f"SELECT a.assertion_id, a.subject, a.object, s.status FROM assertion a JOIN assertion_status s "
-                f"USING (assertion_id) WHERE a.kind = 'edge' AND a.predicate = ? AND s.status IN ({marks}) "
+                f"USING (assertion_id) WHERE a.kind = 'edge' AND a.predicate = ? AND s.status IN ({marks}){only} "
                 f"AND a.{here} IN ({','.join('?' * len(chunk))}) ORDER BY a.assertion_id",
-                (predicate, *statuses, *chunk))
+                (predicate, *statuses, *src, *chunk))
             for r in rows:
                 hops.setdefault(r[here], []).append((r[there], r["assertion_id"]))
         related = {start: {nxt: path + [aid] for node, path in reach.items() for nxt, aid in hops.get(node, ())}
@@ -167,8 +174,8 @@ def find(store: EvidenceStore, kind: str, where=(), follow=(), statuses=REVIEWED
             chunk = ids[i:i + 500]
             rows = store.db.execute(
                 f"SELECT a.subject, a.object FROM assertion a JOIN assertion_status s USING (assertion_id) "
-                f"WHERE a.kind = 'fact' AND a.predicate = ? AND s.status IN ({marks}) "
-                f"AND a.subject IN ({','.join('?' * len(chunk))})", (count_key, *statuses, *chunk))
+                f"WHERE a.kind = 'fact' AND a.predicate = ? AND s.status IN ({marks}){only} "
+                f"AND a.subject IN ({','.join('?' * len(chunk))})", (count_key, *statuses, *src, *chunk))
             seen: dict[str, set] = {}
             for r in rows:
                 v = _dig(json.loads(r["object"]), count_path)
@@ -190,6 +197,7 @@ def find(store: EvidenceStore, kind: str, where=(), follow=(), statuses=REVIEWED
     return {
         "kind": kind, "where": [f"{k}{''.join('.' + p for p in path)}{op}{v}" for k, path, op, v in conditions],
         "follow": [("~" if b else "") + p for b, p in steps], "statuses": list(statuses),
+        "sources": sources,
         "matched": len(ids), "returned": len(results), "truncated": len(ids) > len(results),
         "count_by": count_by, "counts": counts, "results": results,
         "note": ("Includes unreviewed candidates: nothing here has been checked by a person. " if unreviewed else

@@ -21,7 +21,11 @@ that cannot meet that is split until it can.
 | 12 | Audit each external repository, then integrate through a pinned reader or client (one at a time) | n/a | not started |
 | 13 | Engines beyond cyber (supply chain, economics, scientific, systemic risk), each as an engine module with its own source approvals | all modules | not started |
 | 14 | Agentic assistance, only after 9 to 11: retrieval that cites or abstains, proposals that enter the review queue as candidates, no write access to decisions | review rules | not started |
-| 15 | Remaining 13 sectors, in `mvp_rank` order (IT, water, transportation first) | all modules | not started |
+| 15 | Remaining 13 sectors, in `mvp_rank` order (IT, water, transportation first) | all modules | IT done on the cyber engine's data (ADR 0004). Water and transportation wait on source decisions; the other ten have no reviewed source |
+| 16 | Module contract gains `consumes` and `analytics`, both optional; interface stays version 1 | every module written before them | done |
+| 17 | Isolation test becomes recursive, before any module becomes a package | n/a | done |
+| 18 | Product maturity computed by `cii status`; the sector matrix generated | n/a | done |
+| 19 | Decide who owns EPA FRS and ECHO once Water needs them (BACKLOG A1). Moving a binding changes no stored assertion: evidence names the source, not the module | Chemical analytics and reload idempotence | needs an ADR |
 
 ## What is deliberately not being done
 

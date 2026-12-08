@@ -7,7 +7,7 @@ Field names (plantCode, fuel2002, generation ...) are unconfirmed until then.
 from __future__ import annotations
 
 from ..datasets import iso
-from ..modules import DatasetBinding, Module, register
+from ..modules import Analytic, DatasetBinding, Module, register
 from ..ontology import Extension
 
 
@@ -49,4 +49,8 @@ MODULE = register(Module(
         caveat="Figures are as EIA reports them. The copy held is capped at the source's row limit and may be a "
                "sample; a missing value is not a zero.",
     ),),
+    analytics=(Analytic("plants-by-fuel", "Power plants counted by the fuels they report using", kind="facility",
+                        follow=("USES_FUEL",), count_by="related", sources=("eia",),
+                        caveat="A plant reporting several fuels is counted under each. The copy held may be a "
+                               "sample capped at the source's row limit. No real EIA data is held yet."),),
 ))

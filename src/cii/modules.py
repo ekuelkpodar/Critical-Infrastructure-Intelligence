@@ -11,7 +11,14 @@ A module contributes:
   * an ontology extension (kinds and predicates of its own),
   * dataset bindings: how a source's records become entities and candidate
     assertions, and how they are identified and dated,
-  * record schemas other code may validate against.
+  * record schemas other code may validate against,
+  * analytics: named questions about its domain, stated as queries the shared
+    query layer runs, so an answer always carries its citations,
+  * consumes: sources an engine owns whose records the sector relies on. A
+    sector never binds a source an engine already owns; it says it uses it.
+
+The last two were added without changing the interface version: both default
+to empty, so a module written before them is still valid (ADR 0004).
 """
 from __future__ import annotations
 
@@ -23,7 +30,7 @@ from .ontology import ACTIVE, Extension
 
 INTERFACE_VERSION = "1"
 # Built-in modules. Third-party modules will arrive by entry point; none exist yet.
-BUILTIN = ("cii.sectors.chem", "cii.sectors.health", "cii.sectors.energy", "cii.engines.cyber")
+BUILTIN = ("cii.sectors.chem", "cii.sectors.health", "cii.sectors.energy", "cii.sectors.it", "cii.engines.cyber")
 
 
 @dataclass(frozen=True)
@@ -44,6 +51,24 @@ class DatasetBinding:
 
 
 @dataclass(frozen=True)
+class Analytic:
+    """One domain question, stated as a query. The shared query layer runs it; a module computes nothing itself."""
+    analytic_id: str
+    title: str
+    kind: str                                        # the entity kind searched
+    where: tuple = ()                                # conditions, as cii.query reads them
+    follow: tuple = ()
+    count_by: str | None = None
+    sources: tuple = ()                              # the sources the answer rests on
+    caveat: str = ""                                 # what the answer does not mean
+
+    def describe(self) -> dict:
+        return {"analytic_id": self.analytic_id, "title": self.title, "kind": self.kind, "where": list(self.where),
+                "follow": list(self.follow), "count_by": self.count_by, "sources": list(self.sources),
+                "caveat": self.caveat}
+
+
+@dataclass(frozen=True)
 class Module:
     module_id: str
     kind: str                                        # "sector" or "engine"
@@ -54,13 +79,16 @@ class Module:
     datasets: tuple = ()                             # DatasetBinding
     schemas: dict = field(default_factory=dict)      # name -> pydantic model
     interface: str = INTERFACE_VERSION
+    consumes: tuple = ()                             # sources owned by an engine that this sector relies on
+    analytics: tuple = ()                            # Analytic
 
     def describe(self) -> dict:
         return {"module_id": self.module_id, "kind": self.kind, "version": self.version,
                 "interface": self.interface, "summary": self.summary, "sector_ids": list(self.sector_ids),
                 "adds_kinds": sorted(self.ontology.kinds), "adds_predicates": sorted(self.ontology.predicates),
                 "widens": sorted(self.ontology.widen), "datasets": sorted({b.source_id for b in self.datasets}),
-                "schemas": sorted(self.schemas)}
+                "schemas": sorted(self.schemas), "consumes": sorted(self.consumes),
+                "analytics": [a.analytic_id for a in self.analytics]}
 
 
 class ModuleError(ValueError):
@@ -97,6 +125,13 @@ def register(module: Module) -> Module:
     keys = [(b.source_id, b.locator) for b in module.datasets]
     if len(set(keys)) != len(keys):
         raise ModuleError(f"{module.module_id} binds the same source and target twice")
+    ids = [a.analytic_id for a in module.analytics]
+    if len(set(ids)) != len(ids):
+        raise ModuleError(f"{module.module_id} names the same analytic twice")
+    if module.kind == "engine" and module.consumes:
+        raise ModuleError(f"engine module {module.module_id} owns its sources; only a sector consumes")
+    if set(module.consumes) & {b.source_id for b in module.datasets}:
+        raise ModuleError(f"{module.module_id} cannot consume a source it binds itself")
     ACTIVE.register(module.module_id, module.ontology)
     _modules[module.module_id] = module
     for b in module.datasets:
@@ -121,6 +156,12 @@ def binding(source_id: str, locator: str = "") -> DatasetBinding | None:
     return found[1] if found else None
 
 
+def owner(source_id: str) -> Module | None:
+    """The one module that binds a source."""
+    load_all()
+    return next((_modules[m] for (src, _), (m, _b) in _bindings.items() if src == source_id), None)
+
+
 def for_sector(sector_id: str) -> Module | None:
     return next((m for m in load_all().values() if sector_id in m.sector_ids), None)
 
@@ -135,4 +176,21 @@ def check(catalog) -> list[str]:
         for b in m.datasets:
             if b.source_id not in catalog.sources:
                 problems.append(f"{m.module_id} binds unknown source {b.source_id!r}")
+        for src in m.consumes:
+            own = owner(src)
+            if src not in catalog.sources:
+                problems.append(f"{m.module_id} consumes unknown source {src!r}")
+            elif own is None or own.kind != "engine":
+                # A sector may rely on an engine's data, never on another sector's.
+                problems.append(f"{m.module_id} consumes {src!r}, which no engine binds")
+            elif not any(src in (l.source_id for l in catalog.profiles[sid].sources) for sid in m.sector_ids):
+                problems.append(f"{m.module_id} consumes {src!r}, which its sector profile does not list")
+        usable = {b.source_id for b in m.datasets} | set(m.consumes)
+        for a in m.analytics:
+            if a.kind not in ACTIVE.kinds:
+                problems.append(f"{m.module_id} analytic {a.analytic_id!r} searches unknown kind {a.kind!r}")
+            if not a.sources or not set(a.sources) <= usable:
+                problems.append(f"{m.module_id} analytic {a.analytic_id!r} must rest on sources the module binds or consumes")
+            if not a.caveat:
+                problems.append(f"{m.module_id} analytic {a.analytic_id!r} needs a caveat")
     return problems

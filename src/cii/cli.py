@@ -363,7 +363,8 @@ def cmd_serve(cat, args):
             from .raw import RawStore
             raw = RawStore(args.raw)
         only = [cat.resolve_sector(s) for s in args.sector] if args.sector else None
-        server = api.make_server(api.Context(cat, store, _checkout(args, required=False), raw, only),
+        server = api.make_server(api.Context(cat, store, _checkout(args, required=False), raw, only,
+                                             _fixture_sources(cat, "eval/gold.yaml")),
                                  args.host, args.port)
     except ValueError as e:
         raise SystemExit(str(e))
@@ -372,6 +373,66 @@ def cmd_serve(cat, args):
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+
+
+def _fixture_sources(cat, path):
+    """Which adapters the gold set runs on fixtures; None when there is no gold set to read."""
+    from . import evaluate, status
+    if not path or not os.path.exists(path):
+        return None
+    return status.fixture_sources(cat, evaluate.load_gold(path))
+
+
+def cmd_status(cat, args):
+    from . import status
+    from .adapters import ADAPTERS
+    raw = None
+    if args.raw:
+        from .raw import RawStore
+        raw = RawStore(args.raw)
+    rep = status.report(cat, ADAPTERS, _select(cat, args) if (args.sectors or args.pilot) else None,
+                        fixture_sources=_fixture_sources(cat, args.gold), raw=raw,
+                        store=EvidenceStore(args.db) if args.db else None)
+    if args.json:
+        return print(json.dumps(rep, indent=2))
+    if args.markdown:
+        return print(status.markdown(rep), end="")
+    print(_table([[s["sector_id"], s["mvp_rank"], s["module"] or "-", s["maturity"],
+                   next((l["level"] + ": " + l["evidence"] for l in s["levels"] if l["state"] != "met"), "")[:88]]
+                  for s in rep["sectors"]], ["sector", "rank", "module", "maturity", "next level, and why it is not met"]))
+    if args.verbose:
+        for s in rep["sectors"]:
+            print(f"\n{s['sector_id']}  {s['maturity']}")
+            for l in s["levels"]:
+                print(f"  {l['level']}  {l['state']:<12} {l['evidence']}")
+            print("  capabilities: " + ", ".join(f"{c['capability']}={'on' if c['enabled'] else 'off'}" for c in s["capabilities"]))
+    print("\n" + rep["note"])
+
+
+def cmd_analytics(cat, args):
+    from . import graph, modules, query
+    sid = cat.resolve_sector(args.sector)
+    mod = modules.for_sector(sid)
+    if mod is None or not mod.analytics:
+        raise SystemExit(f"sector {sid} has no analytics: " + ("its module declares none" if mod else "it has no module"))
+    if not args.analytic:
+        if args.json:
+            return print(json.dumps([a.describe() for a in mod.analytics], indent=2))
+        return print(_table([[a.analytic_id, a.title, ",".join(a.sources)] for a in mod.analytics],
+                            ["analytic", "question", "rests on"]))
+    one = next((a for a in mod.analytics if a.analytic_id == args.analytic), None)
+    if one is None:
+        raise SystemExit(f"no analytic {args.analytic!r} in sector {sid}")
+    if not args.db:
+        raise SystemExit("--db is required to answer")
+    statuses = graph.STATUSES if args.include_candidates else ("reviewed", "approved")
+    out = query.find(EvidenceStore(args.db), one.kind, one.where, one.follow, statuses, args.limit, one.count_by,
+                     sources=one.sources)
+    if args.json:
+        return print(json.dumps({"analytic": one.describe(), "answer": out}, indent=2))
+    print(one.title)
+    _print_find(out, args.limit)
+    print("\nRead this as: " + one.caveat)
 
 
 def cmd_find(cat, args):
@@ -385,17 +446,21 @@ def cmd_find(cat, args):
         raise SystemExit(str(e))
     if args.json:
         return print(json.dumps(out, indent=2))
+    _print_find(out, args.limit)
+
+
+def _print_find(out, limit):
     def short(v):
         return (json.dumps(v) if isinstance(v, (dict, list)) else str(v))[:70]
     print(f"{out['matched']} {out['kind']} entities match" + (f" ({out['returned']} shown)" if out["truncated"] else "")
           + (": " + " and ".join(out["where"]) if out["where"] else ""))
     if out["counts"] is not None:
         if out["count_by"] == "related":
-            print(_table([[c["entities"], c["kind"], c["label"] or c["external_id"] or c["id"]] for c in out["counts"][:args.limit]],
+            print(_table([[c["entities"], c["kind"], c["label"] or c["external_id"] or c["id"]] for c in out["counts"][:limit]],
                          ["entities", "kind", "reached by " + " then ".join(out["follow"])]))
         else:
             print(_table([[c["entities"], "(nothing recorded)" if c["value"] is None else c["value"]]
-                          for c in out["counts"][:args.limit]], ["entities", out["count_by"]]))
+                          for c in out["counts"][:limit]], ["entities", out["count_by"]]))
     else:
         rows = []
         for r in out["results"]:
@@ -510,6 +575,19 @@ def main(argv: list[str] | None = None) -> int:
     fd.add_argument("--limit", type=int, default=25)
     fd.add_argument("--include-candidates", action="store_true", help="also search unreviewed evidence, labelled")
 
+    st = add("status", cmd_status, "each sector's product maturity and capabilities, worked out from code and data",
+             sectors=True)
+    st.add_argument("--raw", help="raw artifact store, to measure what has been collected")
+    st.add_argument("--db", help="evidence store, to measure what has been loaded and reviewed")
+    st.add_argument("--gold", default="eval/gold.yaml", help="gold set that says which adapters run on fixtures")
+    st.add_argument("--verbose", action="store_true", help="every level with its evidence")
+    st.add_argument("--markdown", action="store_true", help="the sector matrix as a Markdown table")
+    an = add("analytics", cmd_analytics, "a sector's stored questions, answered from evidence with citations")
+    an.add_argument("sector")
+    an.add_argument("analytic", nargs="?", help="which one to answer; omit to list them")
+    an.add_argument("--db", help="evidence store")
+    an.add_argument("--limit", type=int, default=15)
+    an.add_argument("--include-candidates", action="store_true", help="also count unreviewed evidence, labelled")
     nb = add("neighborhood", cmd_neighborhood, "edges around one entity, with citations")
     nb.add_argument("entity")
     nb.add_argument("--db", help="evidence store")

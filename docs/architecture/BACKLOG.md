@@ -41,6 +41,15 @@ In priority order. "Accept when" is the test that closes the item.
 | E6 | Temporal analytics: as-of queries over facts (`valid_from`, `valid_to`, `observed_at`) | a query for a past date returns what was known then, and says when it was observed |
 | E7 | Agent assistance | every agent output is either a cited retrieval or a candidate in the review queue; an agent cannot decide, approve or fetch from an unapproved source; evaluated by P6 |
 
+## Architecture
+
+| # | Item | Accept when |
+| --- | --- | --- |
+| A1 | Who owns EPA FRS and ECHO. They describe facilities of every kind; Chemical binds them; Water's profile lists them. Options: a shared environmental engine that both consume, or Water gets its own sources only | an ADR; if moved, reloading real data proposes nothing new and Chemical's analytics answer as before |
+| A2 | Proposing `SAME_AS` between namespaces (FDA firm, CISA vendor, EPA name) | a person can list likely pairs with the evidence for each and propose one at a time; software proposes none |
+| A3 | NVD product identifiers as one fact each, so they can be counted by vendor, product and part with the IT module's CPE schema | a cyber engine version bump with a rebuild plan for existing stores |
+| A4 | A fetch record says how it was made (live or fixture) | `cii status` reports M4 only for live fetches |
+
 ## External repositories
 
 | # | Item | Accept when |
@@ -52,7 +61,8 @@ In priority order. "Accept when" is the test that closes the item.
 
 | # | Item | Accept when |
 | --- | --- | --- |
-| S1 | Modules for the other 13 sectors, in `mvp_rank` order | each passes the module contract tests and adds no core change specific to it |
+| S1 | Modules for the other 12 sectors, in `mvp_rank` order. ~~IT~~ done 2026-12-08 on the cyber engine's data. Next: Water (needs A1 or an SDWIS review), Transportation (needs the BTS decision) | each passes the module contract tests, reaches M3 from the code alone, and adds no core change specific to it |
+| S3 | IT beyond vulnerabilities: FedRAMP, SEC EDGAR and NIST source reviews | a packet per source in `docs/source-review`; the owner decides |
 | S2 | Per-sector analyst pages beyond coverage | each page shows only cited, status-labelled items |
 
 ## Review capacity

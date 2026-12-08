@@ -58,12 +58,14 @@ Measured on 2026-12-07 at this commit.
 
 | # | Criterion | Target | Today |
 | --- | --- | --- | --- |
-| A1 | Regression suite | 100% pass on Python 3.11 and 3.13 | 141 passed, 1 skipped locally (3.13) |
+| A1 | Regression suite | 100% pass on Python 3.11 and 3.13 | 210 passed, 1 skipped locally (3.13), 2026-12-08 |
 | A2 | Stable sector ids | 16, unchanged from ADR 0001 | 16, unchanged |
-| A3 | Existing CLI commands still present | all | all 15, plus `modules` |
-| A4 | Reference sectors on the shared core | chem, health, energy with zero sector-specific branches in core files | 3 modules; core has none |
+| A3 | Existing CLI commands still present | all | all 15, plus `modules`, `evaluate`, `find`, `status`, `analytics` |
+| A4 | Reference sectors on the shared core | chem, health, energy with zero sector-specific branches in core files | 4 sector modules (it added); core has none |
 | A5 | Upward imports at module level | 0 | 0 (test) |
-| A6 | Module-to-module imports | 0 | 0 (test) |
+| A6 | Module-to-module imports, including nested packages, absolute imports and names given to `importlib` | 0 | 0 (test; the check is itself tested against 13 ways of cheating) |
+| A6a | Sector matrix document equals what the code computes | identical | identical (test) |
+| A6b | Every declared analytic runs, names its sources and carries a caveat | 100% | 14 of 14 (test) |
 | A7 | Ontology terms with exactly one owner | 100% | 100% (17 kinds, 21 predicates) |
 | A8 | Sources bound by more than one module | 0 | 0 (registration refuses) |
 | A9 | Reload of already-loaded real data proposes | 0 assertions | 0 (KEV 1,814 and openFDA 300 records skipped) |

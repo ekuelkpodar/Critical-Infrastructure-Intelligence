@@ -16,7 +16,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .. import graph
-from ..modules import DatasetBinding, Module, register
+from ..modules import Analytic, DatasetBinding, Module, register
 from ..planner import canonical_json
 from ..store import EvidenceStore
 
@@ -278,4 +278,31 @@ MODULE = register(Module(
                "wording for the case as a whole. Case names, defendants and summaries are not read. EPA says "
                "cases entered before 1996 may lack settlement detail. Research use only.",
     )),
+    analytics=(
+        Analytic("facilities-by-industry-code", "Facilities counted by the NAICS codes EPA program systems list for them",
+                 kind="facility", count_by="naics_code_as_listed.code", sources=("epa-frs",),
+                 caveat="A pilot sample of one state. A facility can carry several codes from several programs, so "
+                        "counts add up to more than the facilities. A code is a label a program system holds; it "
+                        "does not say what the facility handles or that any rule applies."),
+        Analytic("facilities-by-compliance-status", "Facilities counted by the compliance status word EPA records",
+                 kind="facility", count_by="echo_compliance_status_as_reported", sources=("epa-echo",),
+                 caveat="A pilot sample. The status is EPA's own summary word at the time of the file, not a "
+                        "finding by this platform and not a determination that a violation occurred. Facilities "
+                        "with nothing recorded are counted apart, not as compliant."),
+        Analytic("chemical-manufacturing-with-violation-status",
+                 "Facilities listed under NAICS 325 whose EPA status word contains 'Violation'",
+                 kind="facility", where=("naics_code_as_listed.code^=325", "echo_compliance_status_as_reported~=Violation"),
+                 sources=("epa-frs", "epa-echo"),
+                 caveat="A pilot sample joining two EPA files on EPA's own registry id. The status word is EPA's "
+                        "summary, which includes 'No Violation Identified'; read each one. Not a determination."),
+        Analytic("cases-by-statute", "Federal enforcement cases counted by the statute of the law sections cited",
+                 kind="enforcement_action", count_by="case_law_section_cited_as_reported.STATUTE_CODE",
+                 sources=("epa-echo",),
+                 caveat="EPA-led cases naming a facility in the pilot state. A citation is what the case cites, "
+                        "not a finding. A case citing two statutes is counted under both."),
+        Analytic("cases-by-outcome", "Federal enforcement cases counted by EPA's recorded outcome",
+                 kind="enforcement_action", follow=("DISPOSED_AS",), count_by="related", sources=("epa-echo",),
+                 caveat="Only cases with an outcome on record are counted; a case without one is undecided or "
+                        "unrecorded, not dismissed. Outcomes include cases EPA did not pursue."),
+    ),
 ))

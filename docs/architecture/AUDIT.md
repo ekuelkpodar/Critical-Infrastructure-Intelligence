@@ -17,7 +17,7 @@ earlier documents.
 | Dataset collection | `collect`, `raw`, `adapters` | Working. 6 adapters; KEV, openFDA, EPA FRS, EPA ECHO and NVD run live; EIA never run |
 | Dataset loading and changes | `datasets`, `changes` | Working for KEV and openFDA on real data; EIA on synthetic rows only |
 | API and coverage page | `api`, `dashboard` | Working. Read-only, loopback only, no authentication |
-| CLI | `cli` | 18 commands; the 15 that existed are kept; `modules`, `evaluate` and `find` are new |
+| CLI | `cli` | 20 commands; the 15 that existed are kept; `modules`, `evaluate`, `find`, `status` and `analytics` are new |
 | Continuous integration | `.github/workflows/tests.yml` | Runs on push; recent runs succeeded |
 
 ## Inconsistencies found, and what was done
@@ -66,6 +66,10 @@ earlier documents.
 | 10 | Authentication, authorization, provenance, review, evaluation, tenant isolation | Provenance and review exist. Evaluation: a harness with a synthetic gold set and a citation audit; no reviewed gold set. Authentication, authorization and tenant isolation: **not built** |
 
 ## External repositories
+
+A second audit, on 2026-12-08, is in `docs/IMPLEMENTATION_STATUS.md`; the
+names below were checked for existence then and are listed in
+`docs/integrations/README.md`.
 
 Only RegKG has been read. The owner's account lists other repositories whose
 names suggest a role here (for example Autonomous-Cyber-Defense,

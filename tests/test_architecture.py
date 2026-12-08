@@ -24,34 +24,86 @@ LAYERS = [
     ("evidence", {"store", "assess", "graph", "modules", "query"}),
     ("integration", {"regkg", "collect", "adapters", "datasets", "changes"}),
     ("modules", {"sectors", "engines", "chem"}),
-    ("application", {"api", "dashboard", "cli", "evaluate"}),
+    ("application", {"api", "dashboard", "cli", "evaluate", "status"}),
 ]
 RANK = {name: i for i, (_, names) in enumerate(LAYERS) for name in names}
 
 
-def imports(path: Path):
-    """(top-level cii module imported, was it at module level?) for one file."""
+def resolve(path: Path, src: Path = SRC):
+    """Every cii module a file imports, as (full dotted name, was it at module level?).
+
+    Handles `from . import x`, `from ..a.b import c`, `from cii.a import b`, `import cii.a.b`, at any
+    nesting depth, so the rules keep holding when a module grows into a package."""
     tree = ast.parse(path.read_text())
     top = {id(n) for n in tree.body}
-    depth = len(path.relative_to(SRC).parts)          # 1 for cii/x.py, 2 for cii/pkg/x.py
+    here = ("cii", *path.relative_to(src).with_suffix("").parts)      # cii.sectors.chem.bindings
+    package = here[:-1]                                             # the package a relative import starts from
     for node in ast.walk(tree):
-        if not isinstance(node, ast.ImportFrom):
-            continue
-        if node.level:
-            if node.level == depth:                    # reaches up to cii itself
-                names = [node.module.split(".")[0]] if node.module else [a.name for a in node.names]
-            else:                                      # a sibling inside the same package
-                names = [path.relative_to(SRC).parts[0]]
-        elif (node.module or "").startswith("cii."):
-            names = [node.module.split(".")[1]]
-        else:
-            continue
-        for n in names:
-            yield n, id(node) in top
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                if a.name == "cii" or a.name.startswith("cii."):
+                    yield a.name, id(node) in top
+        elif isinstance(node, ast.ImportFrom):
+            if node.level:
+                base = package[:len(package) - (node.level - 1)]
+                if not base:
+                    continue
+                stem = ".".join(base) + ("." + node.module if node.module else "")
+            elif node.module == "cii" or (node.module or "").startswith("cii."):
+                stem = node.module
+            else:
+                continue
+            # `from pkg import name` may import a submodule called name: report both readings.
+            yield stem, id(node) in top
+            for a in node.names:
+                yield f"{stem}.{a.name}", id(node) in top
 
 
-def own_name(path: Path) -> str:
-    return path.relative_to(SRC).parts[0].removesuffix(".py")
+def literals(path: Path):
+    """Module names written as strings, the way importlib would be handed one."""
+    for node in ast.walk(ast.parse(path.read_text())):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value.startswith(("cii.sectors", "cii.engines")):
+            yield node.value
+
+
+def imports(path: Path, src: Path = SRC):
+    """(top-level cii module imported, was it at module level?) for one file."""
+    for name, at_top in resolve(path, src):
+        parts = name.split(".")
+        if len(parts) > 1:
+            yield parts[1], at_top
+
+
+def own_name(path: Path, src: Path = SRC) -> str:
+    return path.relative_to(src).parts[0].removesuffix(".py")
+
+
+def unit(name: str):
+    """('sectors', 'chem') for cii.sectors.chem or anything inside it; None for shared code."""
+    parts = name.split(".")
+    return (parts[1], parts[2]) if len(parts) > 2 and parts[1] in ("sectors", "engines") else None
+
+
+APPLICATION = {"api", "cli", "dashboard", "evaluate", "status"}
+
+
+def isolation_problems(src: Path = SRC) -> list[str]:
+    """A sector or engine module, flat file or nested package, reaches no other module and no application."""
+    problems = []
+    for pkg in ("sectors", "engines"):
+        for path in sorted((src / pkg).rglob("*.py")):
+            rel = path.relative_to(src)
+            if len(rel.parts) == 2 and path.name == "__init__.py":
+                mine = None                                    # the package marker itself: must import no module
+            else:
+                mine = (pkg, rel.parts[1].removesuffix(".py"))
+            for name in [n for n, _ in resolve(path, src)] + list(literals(path)):
+                other = unit(name)
+                if other is not None and other != mine:
+                    problems.append(f"{rel} reaches into {'.'.join(('cii',) + other)}")
+                elif name.split(".")[1:2] and name.split(".")[1] in APPLICATION:
+                    problems.append(f"{rel} reaches up into cii.{name.split('.')[1]}")
+    return sorted(set(problems))
 
 
 def test_every_source_file_belongs_to_a_layer_and_imports_only_downward():
@@ -71,16 +123,44 @@ def test_every_source_file_belongs_to_a_layer_and_imports_only_downward():
 
 
 def test_sector_and_engine_modules_never_import_each_other():
-    files = [p for pkg in ("sectors", "engines") for p in (SRC / pkg).glob("*.py") if p.name != "__init__.py"]
-    assert len(files) >= 4
-    for path in files:
-        deps = {d for d, _ in imports(path)}
-        assert not deps & {"sectors", "engines", "api", "cli", "dashboard"}, f"{path.name} reaches into {deps}"
+    files = [p for pkg in ("sectors", "engines") for p in (SRC / pkg).rglob("*.py") if p.name != "__init__.py"]
+    assert len(files) >= 5
+    assert isolation_problems() == []
+
+
+def test_the_isolation_check_sees_nested_packages_absolute_imports_and_strings(tmp_path):
+    """The check itself is tested: every way one module could reach another must be caught."""
+    def tree(files):
+        root = tmp_path / str(len(list(tmp_path.iterdir())))
+        for rel, text in {"sectors/__init__.py": "", "engines/__init__.py": "", **files}.items():
+            f = root / rel
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(text)
+        return isolation_problems(root)
+    ok = {"sectors/a/__init__.py": "from .module import M\n", "sectors/a/module.py": "from ...modules import Module\nfrom .deep import x\nfrom . import deep\n",
+          "sectors/a/deep/__init__.py": "from ..schemas import S\nfrom cii.sectors.a.schemas import S\nimport cii.ontology\n",
+          "sectors/a/schemas.py": "", "sectors/b.py": "from ..datasets import iso\n", "engines/e.py": "from ..modules import Module\n"}
+    assert tree(ok) == []
+    for where, line in (
+            ("sectors/a/deep/__init__.py", "from ...b import x\n"),              # a sibling sector, relative, from depth
+            ("sectors/a/module.py", "from .. import b\n"),                       # `from package import module`
+            ("sectors/a/module.py", "from cii.sectors.b import x\n"),            # absolute
+            ("sectors/a/module.py", "import cii.sectors.b\n"),                   # plain import
+            ("sectors/a/module.py", "def f():\n    from ..b import x\n"),        # deferred does not excuse it
+            ("sectors/a/module.py", "import importlib\nimportlib.import_module('cii.sectors.b')\n"),
+            ("sectors/a/module.py", "from ...engines import e\n"),               # a sector reaching an engine
+            ("sectors/a/module.py", "from ...engines.e import x\n"),
+            ("engines/e.py", "from ..sectors.a import M\n"),                     # an engine reaching a sector
+            ("engines/e.py", "from cii.sectors import b\n"),
+            ("sectors/b.py", "from .a.schemas import S\n"),
+            ("sectors/b.py", "from ..api import handle\n"),                      # a module reaching an application
+            ("sectors/__init__.py", "from .a import M\n")):                      # the package marker wiring modules together
+        assert tree({**ok, where: ok.get(where, "") + line}), f"not caught: {where}: {line!r}"
 
 
 def test_three_sectors_and_one_engine_share_the_core():
     mods = modules.load_all()
-    assert {"chem", "health", "energy"} <= {m.module_id for m in mods.values() if m.kind == "sector"}
+    assert {"chem", "health", "energy", "it"} <= {m.module_id for m in mods.values() if m.kind == "sector"}
     assert mods["cyber"].kind == "engine" and not mods["cyber"].sector_ids
     assert modules.check(load_catalog()) == []
     assert all(m.interface == modules.INTERFACE_VERSION for m in mods.values())

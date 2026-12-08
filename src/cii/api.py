@@ -28,8 +28,9 @@ class ApiError(Exception):
 
 
 class Context:
-    def __init__(self, catalog, store=None, checkout=None, raw=None, only=None):
+    def __init__(self, catalog, store=None, checkout=None, raw=None, only=None, fixture_sources=None):
         self.catalog, self.store, self.checkout, self.raw = catalog, store, checkout, raw
+        self.fixture_sources = fixture_sources       # which adapters a gold set runs; None means not measured
         # A sector application serves only its own sectors; None serves all 16.
         self.only = None if only is None else frozenset(only)
         unknown = (self.only or frozenset()) - set(catalog.sectors)
@@ -38,6 +39,14 @@ class Context:
 
     def sector_ids(self) -> list[str]:
         return sorted(s for s in self.catalog.sectors if self.only is None or s in self.only)
+
+    def source_ids(self) -> list[str] | None:
+        """The sources a sector application may answer from; None when all 16 sectors are served."""
+        if self.only is None:
+            return None
+        cat = self.catalog
+        return sorted({l.source_id for sid in self.only for l in cat.profiles[sid].sources} | {
+            cat.targets[l.target_id].source_id for sid in self.only for l in cat.profiles[sid].targets})
 
     def target_states(self) -> dict:
         states = regkg.target_states(self.catalog, self.checkout) if self.checkout else {}
@@ -93,6 +102,34 @@ def route(ctx: Context, path: str, q: dict) -> dict:
             raise ApiError(400, "bad_parameter", "as_of must be YYYY-MM-DD")
         return {**sector_coverage(cat, _sector(ctx, parts[1]), as_of, ctx.target_states()),
                 "regkg_consulted": ctx.checkout is not None}
+    if len(parts) in (3, 4) and parts[0] == "sectors" and parts[2] == "analytics":
+        from . import modules, query
+        sid = _sector(ctx, parts[1])
+        mod = modules.for_sector(sid)
+        listed = [a.describe() for a in mod.analytics] if mod else []
+        if len(parts) == 3:
+            return {"sector_id": sid, "module": mod.module_id if mod else None, "items": listed,
+                    "note": "Each analytic is a stored question the shared query layer answers from reviewed "
+                            "evidence, with citations. A sector with no module has none."}
+        one = next((a for a in (mod.analytics if mod else ()) if a.analytic_id == parts[3]), None)
+        if one is None:
+            raise ApiError(404, "not_found", f"no analytic {parts[3]!r} in sector {sid!r}")
+        if not ctx.store:
+            raise ApiError(503, "store_not_configured", "the server was started without an evidence store")
+        return {"analytic": one.describe(), "caveat": one.caveat,
+                "answer": query.find(ctx.store, one.kind, one.where, one.follow, PUBLIC_STATUSES,
+                                     _int(q, "limit", 50, 1, MAX_LIMIT), one.count_by, sources=one.sources)}
+    if parts == ["capabilities"]:
+        from . import status
+        from .adapters import ADAPTERS
+        return status.report(cat, ADAPTERS, ctx.sector_ids(), fixture_sources=ctx.fixture_sources,
+                             raw=ctx.raw, store=ctx.store)
+    if parts == ["health"]:
+        from . import __version__, modules
+        return {"status": "ok", "version": __version__, "taxonomy_version": cat.taxonomy.version,
+                "interface": modules.INTERFACE_VERSION, "sectors_served": len(ctx.sector_ids()),
+                "evidence_store": ctx.store is not None, "raw_store": ctx.raw is not None,
+                "regkg": ctx.checkout is not None, "read_only": True, "authentication": "none; loopback only"}
     if parts == ["sources"]:
         # Registry facts only. There are no credentials in the registry to leak.
         used = {l.source_id for sid in ctx.sector_ids() for l in cat.profiles[sid].sources} | {
@@ -140,7 +177,8 @@ def route(ctx: Context, path: str, q: dict) -> dict:
             # Reviewed evidence only, like every other answer here. Candidates are not served.
             return query.find(ctx.store, parts[1], q.get("where", []),
                               [s for f in q.get("follow", []) for s in f.split(",") if s], PUBLIC_STATUSES,
-                              _int(q, "limit", 50, 1, MAX_LIMIT), q.get("count_by", [None])[0])
+                              _int(q, "limit", 50, 1, MAX_LIMIT), q.get("count_by", [None])[0],
+                              sources=ctx.source_ids())   # a sector application answers from its own sources only
         except query.QueryError as e:
             raise ApiError(400, "bad_parameter", str(e))
 

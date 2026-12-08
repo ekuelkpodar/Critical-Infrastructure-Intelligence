@@ -23,6 +23,10 @@ Lists take `limit` (1-100) and an opaque `cursor`, and return `next_cursor`.
 | `GET /v2/regkg` | Which CFR targets RegKG holds (needs `--regkg`) |
 | `GET /v2/entities/{id}` | An entity and its reviewed facts (needs `--db`) |
 | `GET /v2/graph/neighborhood?start=ID&depth=1..3&limit=1..100` | Reviewed edges with citations (needs `--db`) |
+| `GET /v2/health` | Whether the server is up, what it was started with, and that it is read-only and unauthenticated |
+| `GET /v2/capabilities` | Each served sector's product maturity (M0 to M7) with the evidence for every level, and which of the eight shared capabilities are on for it. Worked out, never declared |
+| `GET /v2/sectors/{id}/analytics` | The sector's stored questions, each with the sources it rests on and its caveat |
+| `GET /v2/sectors/{id}/analytics/{analytic}` | One answered from reviewed evidence, limited to its sources, with citations (needs `--db`) |
 | `GET /v2/find/{kind}?where=FACT[.FIELD]OP VALUE&follow=PRED,~PRED&count_by=...&limit=1..100` | Entities of a kind whose reviewed facts meet every condition, with the assertions each match rests on (needs `--db`). `where` repeats; conditions on one fact must hold for the same recorded value. Operators: `=` `!=` `^=` (starts with) `~=` (contains) `>=` `<=` `>` `<`. A value the source left out never matches, not even `!=`. With nothing reviewed the answer is empty, which does not mean none exist; `cii find --include-candidates` searches candidates too |
 
 Entity and graph answers contain `reviewed` or `approved` assertions only and

@@ -1,0 +1,93 @@
+# Sector matrix
+
+Two scales, kept apart:
+
+- **Product maturity** (M0 to M7): how far a sector's software has come.
+  Worked out by `cii status` from the code and the data held; nobody types
+  a level in. A level counts only when every level below it holds.
+- **Target coverage**: how much of each sector's legal and dataset scope has
+  been collected. See `cii sector-coverage`.
+
+| Level | Meaning | How it is checked |
+|---|---|---|
+| M0 | Sector taxonomy and profile exist | the catalog loads |
+| M1 | Module registered | a module serves the sector |
+| M2 | Ontology and record schemas implemented | the module adds vocabulary or a schema, and binds or consumes a source |
+| M3 | Dataset adapters validated on fixtures | the gold set's corpus runs the adapter |
+| M4 | Approved real data collected and loaded | the raw store has a fetch and the evidence store has its assertions, from a verified, rights-approved source |
+| M5 | Evidence-backed queries and analytics | at least one of the module's analytics has evidence to answer from |
+| M6 | Reviewed real-data evaluation and usable dashboard | **not reachable today:** needs a reviewed gold set, and review needs a person other than the proposer |
+| M7 | Security and operational readiness validated | **not reachable today:** authentication, authorization and tenant isolation are not built |
+
+## From the code alone
+
+This table is what `cii status --all --markdown` prints with no data
+directory, which is all a fresh checkout or CI has. A test fails if it
+drifts from the code. Levels past M3 need data, so they read "not measured"
+here and the sector stays at M3.
+
+| Sector | Rank | Module | Maturity | Binds | Consumes | Analytics | Capabilities on |
+|---|---|---|---|---|---|---|---|
+| Chemical (`chem`) | 1 | chem | M3 | epa-echo, epa-frs | - | 5 | knowledge_graph, regulatory |
+| Commercial Facilities (`comm-fac`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Communications (`comms`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Critical Manufacturing (`crit-mfg`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Dams (`dams`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Defense Industrial Base (`dib`) | 3 | - | M0 | - | - | 0 | regulatory |
+| Emergency Services (`emerg`) | 3 | - | M0 | - | - | 0 | regulatory |
+| Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
+| Financial Services (`fin`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Food and Agriculture (`food-ag`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Government Facilities (`gov-fac`) | 3 | - | M0 | - | - | 0 | regulatory |
+| Healthcare and Public Health (`health`) | 1 | health | M3 | openfda | - | 3 | knowledge_graph, regulatory |
+| Information Technology (`it`) | 1 | it | M3 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
+| Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | - | M0 | - | - | 0 | regulatory |
+| Transportation Systems (`trans`) | 1 | - | M0 | - | - | 0 | regulatory |
+| Water and Wastewater Systems (`water`) | 1 | - | M0 | - | - | 0 | regulatory |
+
+## Measured on the build machine, 2026-12-08
+
+The same command given the local raw store and evidence store
+(`--raw var/raw --db var/cii.sqlite`). Those are git-ignored files on one
+machine; a new container has neither and would report the table above.
+
+| Sector | Rank | Module | Maturity | Binds | Consumes | Analytics | Capabilities on |
+|---|---|---|---|---|---|---|---|
+| Chemical (`chem`) | 1 | chem | M5 | epa-echo, epa-frs | - | 5 | knowledge_graph, regulatory |
+| Commercial Facilities (`comm-fac`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Communications (`comms`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Critical Manufacturing (`crit-mfg`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Dams (`dams`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Defense Industrial Base (`dib`) | 3 | - | M0 | - | - | 0 | regulatory |
+| Emergency Services (`emerg`) | 3 | - | M0 | - | - | 0 | regulatory |
+| Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
+| Financial Services (`fin`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Food and Agriculture (`food-ag`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Government Facilities (`gov-fac`) | 3 | - | M0 | - | - | 0 | regulatory |
+| Healthcare and Public Health (`health`) | 1 | health | M5 | openfda | - | 3 | knowledge_graph, regulatory |
+| Information Technology (`it`) | 1 | it | M5 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
+| Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | - | M0 | - | - | 0 | regulatory |
+| Transportation Systems (`trans`) | 1 | - | M0 | - | - | 0 | regulatory |
+| Water and Wastewater Systems (`water`) | 1 | - | M0 | - | - | 0 | regulatory |
+
+What the M5 rows rest on: every assertion is an unreviewed candidate, the
+Chemical data is a one-state pilot sample, Healthcare is a 300-record
+sample, and the default API serves none of it until someone reviews it.
+Energy stops at M3 because no EIA key has been provided.
+
+## The twelve sectors at M0
+
+They have a taxonomy entry and a discovery profile, nothing more. None has
+a module because none has a source that is both approved and confirmed:
+
+| Sector | Nearest source | What blocks it |
+|---|---|---|
+| `water` | EPA SDWIS; EPA ECHO and FRS | SDWIS is unreviewed (table names and terms not found). ECHO and FRS are approved but bound by the Chemical module; see BACKLOG A1 |
+| `trans` | BTS NTAD | rights decision waiting on the owner; `www.bts.gov` refuses automated reading |
+| `fin` | FDIC BankFind, SEC EDGAR | neither reviewed |
+| `comms` | FCC ULS | not reviewed |
+| `food-ag` | USDA NASS, FSIS | not reviewed; NASS needs a key |
+| `crit-mfg`, `comm-fac`, `dams`, `dib`, `emerg`, `gov-fac`, `nuclear` | see each profile | no source reviewed |
+
+A module with no data would be a file that makes the matrix look fuller. The
+order of work is in `docs/architecture/BACKLOG.md`.
