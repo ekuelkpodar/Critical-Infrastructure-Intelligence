@@ -4,8 +4,9 @@ from .cisa_kev import CisaKevAdapter
 from .eia import EiaAdapter
 from .epa_echo import EpaEchoAdapter
 from .epa_frs import EpaFrsAdapter
+from .epa_sdwis import EpaSdwisAdapter
 from .nvd import NvdAdapter
 from .openfda import OpenFdaEnforcementAdapter
 
 ADAPTERS = {a.source_id: a for a in (CisaKevAdapter(), OpenFdaEnforcementAdapter(), EiaAdapter(), EpaFrsAdapter(),
-                                     NvdAdapter(), EpaEchoAdapter())}
+                                     NvdAdapter(), EpaEchoAdapter(), EpaSdwisAdapter())}

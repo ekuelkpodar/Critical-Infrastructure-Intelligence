@@ -18,6 +18,7 @@ corpus:
   - {target_id: ds-nvd-cve, file: ../tests/fixtures/synthetic_nvd.json, split_by_query: startIndex}
   - {target_id: ds-epa-echo-facilities, file: ../tests/fixtures/synthetic_echo.zip}
   - {target_id: ds-epa-echo-cases, file: ../tests/fixtures/synthetic_echo_cases.zip}
+  - {target_id: ds-epa-sdwis-systems, file: ../tests/fixtures/synthetic_sdwis.zip}
 questions:
   # --- cyber engine (CISA KEV) ---
   - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
@@ -103,3 +104,17 @@ questions:
   # --- across sectors ---
   - {id: cross-eia-plant-is-not-an-frs-facility, ask: fact, entity: [facility, epa-frs, "99991"], key: city_as_reported, expect: unknown,
      why: "An EIA plant code is not an FRS registry id; namespaces are never mixed."}
+  # --- water sector (EPA SDWIS inventory) ---
+  - {id: sdwis-type-1, ask: fact, entity: [water_system, epa-pwsid, DE9990001], key: pws_type_code_as_reported, expect: CWS}
+  - {id: sdwis-population-1-latest-quarter, ask: fact, entity: [water_system, epa-pwsid, DE9990001], key: population_served_as_reported, expect: "25000",
+     why: "Two quarters are in the file. Only the newest is read; the older figure is not merged in."}
+  - {id: sdwis-source-2, ask: fact, entity: [water_system, epa-pwsid, DE9990002], key: primary_source_code_as_reported, expect: GW}
+  - {id: sdwis-population-3-blank, ask: fact, entity: [water_system, epa-pwsid, DE9990003], key: population_served_as_reported, expect: unknown,
+     why: "The source left it blank. Blank is not zero."}
+  - {id: sdwis-source-4-blank, ask: fact, entity: [water_system, epa-pwsid, DE9990004], key: primary_source_code_as_reported, expect: unknown}
+  - {id: sdwis-contact-never-loaded, ask: fact, entity: [water_system, epa-pwsid, DE9990001], key: admin_name, expect: unknown,
+     why: "The administrative contact is a person. It is never read."}
+  - {id: sdwis-other-state-not-in-pilot, ask: fact, entity: [water_system, epa-pwsid, PA9990005], key: pws_type_code_as_reported, expect: unknown,
+     why: "Outside the pilot. Not held is not the same as not existing."}
+  - {id: sdwis-older-quarter-only, ask: fact, entity: [water_system, epa-pwsid, DE9990009], key: pws_type_code_as_reported, expect: unknown,
+     why: "Listed only in an older quarter; the newest snapshot does not list it, and nothing is inferred about why."}

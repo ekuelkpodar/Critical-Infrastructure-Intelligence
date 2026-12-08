@@ -15,6 +15,7 @@ from cii.sectors.it import CpeName, parse_cpe
 ROOT = Path(__file__).parent.parent
 GOLD = ROOT / "eval" / "gold.yaml"
 ALL = graph.STATUSES
+MODULES = ("chem", "energy", "health", "it", "water")
 NOTHING_IN_FIXTURES = {"exploited-ransomware-by-vendor", "chemical-manufacturing-with-violation-status"}
 
 
@@ -93,7 +94,7 @@ def test_every_declared_analytic_runs_and_answers_only_from_its_own_sources(corp
             assert query.find(store, a.kind, a.where, a.follow, query.REVIEWED, 10, a.count_by,
                               sources=a.sources)["matched"] == 0          # nothing is reviewed: no answer
             seen += 1
-    assert seen >= 14
+    assert seen >= 19
 
 
 def test_a_source_scope_hides_evidence_from_other_sources(corpus):
@@ -113,16 +114,16 @@ def test_maturity_is_worked_out_never_declared(corpus):
     bare = {s["sector_id"]: s for s in status.report(cat, ADAPTERS, fixture_sources=fixtures)["sectors"]}
     assert len(bare) == 16
     # Without a raw store and an evidence store nothing past fixtures is claimed.
-    assert {k: v["maturity"] for k, v in bare.items() if v["module"]} == {"chem": "M3", "energy": "M3", "health": "M3", "it": "M3"}
+    assert {k: v["maturity"] for k, v in bare.items() if v["module"]} == {k: "M3" for k in MODULES}
     assert all(v["maturity"] == "M0" for v in bare.values() if not v["module"])
     assert [l["state"] for l in bare["it"]["levels"]] == ["met"] * 4 + ["not measured"] * 2 + ["not met"] * 2
-    assert [l["state"] for l in bare["water"]["levels"]] == ["met"] + ["not met"] * 7
+    assert [l["state"] for l in bare["dams"]["levels"]] == ["met"] + ["not met"] * 7
     unmeasured = status.report(cat, ADAPTERS)["sectors"]
     assert {s["maturity"] for s in unmeasured if s["module"]} == {"M2"}       # no gold set: fixtures not measured either
 
     full = {s["sector_id"]: s for s in status.report(cat, ADAPTERS, fixture_sources=fixtures, raw=raw, store=store)["sectors"]}
     # On the synthetic corpus every module has data, so the software path reaches M5 and stops there.
-    assert {k: v["maturity"] for k, v in full.items() if v["module"]} == {k: "M5" for k in ("chem", "energy", "health", "it")}
+    assert {k: v["maturity"] for k, v in full.items() if v["module"]} == {k: "M5" for k in MODULES}
     for v in full.values():
         assert [l["state"] for l in v["levels"]][6:] == ["not met", "not met"]          # M6 and M7: nobody can reach them yet
     assert "person other than the proposer" in full["it"]["levels"][6]["evidence"]
@@ -161,7 +162,7 @@ def test_endpoints_for_capabilities_health_and_analytics(corpus):
     assert [s["sector_id"] for s in get(only_it, "/v2/capabilities")[1]["sectors"]] == ["it"]
     code, listed = get(ctx, "/v2/sectors/it/analytics")
     assert code == 200 and len(listed["items"]) == 5 and all(i["caveat"] for i in listed["items"])
-    assert get(ctx, "/v2/sectors/water/analytics")[1]["items"] == []
+    assert get(ctx, "/v2/sectors/dams/analytics")[1]["items"] == []
     code, ans = get(ctx, "/v2/sectors/it/analytics/exploited-by-vendor")
     assert code == 200 and ans["answer"]["matched"] == 0 and "does not mean none exist" in ans["answer"]["note"]
     assert get(ctx, "/v2/sectors/it/analytics/nope")[0] == 404
@@ -193,6 +194,6 @@ def test_status_and_analytics_commands(capsys, tmp_path, corpus):
     assert main(["analytics", "it"]) == 0
     assert "exploited-by-weakness" in capsys.readouterr().out
     with pytest.raises(SystemExit):
-        main(["analytics", "water"])
+        main(["analytics", "dams"])
     with pytest.raises(SystemExit):
         main(["analytics", "it", "exploited-by-vendor"])                    # needs a store

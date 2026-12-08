@@ -324,7 +324,7 @@ changed by this round; each item waits for the owner.
 
 | Source | Docs readable | Key needed | Stated limit | Reuse terms found | Ready for your decision |
 | --- | --- | --- | --- | --- | --- |
-| EPA SDWIS, as published on ECHO | yes | no | none stated; file is 457 MB, refreshed quarterly | none on the pages read (same as the other EPA files) | **Yes** |
+| EPA SDWIS, as published on ECHO | yes | no | none stated; file is 457 MB, refreshed quarterly | none on the pages read (same as the other EPA files) | **Approved 2026-12-08** |
 | FDIC BankFind | yes | "currently not required" | 10,000 records per call; no rate number found | none found | Partly: no reuse statement found |
 | FedRAMP Marketplace | yes | n/a | n/a | disclaimers and a trademark rule; no data licence | **No**: no data file or API found |
 | SEC EDGAR | **no**: every page refused | n/a | not read | not read | **No**: cannot be read from here |
@@ -377,6 +377,24 @@ status: verified, rights_status: approved, hosts: [echo.epa.gov], access: public
 use_limit: "non-commercial research and internal use only; commercial use needs confirmation from EPA or counsel",
 update_cadence: "documented: quarterly"
 ```
+
+**Approved by the owner 2026-12-08 and run live once:**
+
+- One request for `SDWA_latest_downloads.zip`: 558,010,511 bytes (the page
+  says 457 MB). `SDWA_PUB_WATER_SYSTEMS.csv` had every documented column
+  the adapter names.
+- Pilot records: systems whose primacy agency is Delaware, newest snapshot
+  in the file (2026Q3): 1,362 systems. 669 transient non-community, 439
+  community, 254 non-transient non-community. Activity code A for 455, I
+  for 709, N for 198; the codes are copied, and EPA's reference table says
+  what each means.
+- Loaded as 19,003 candidates, facts only. No edge is asserted: the file
+  gives no location for a system beyond its primacy agency.
+- Not read, checked by a test: administrative contact names, emails,
+  telephone numbers, addresses, organization names. Not read at all: the
+  violations, site-visit, sample and facilities tables.
+- A second fetch is not attempted for thirty days; the file changes
+  quarterly.
 
 ### FDIC BankFind (`fdic-bankfind`): no reuse statement found
 
@@ -441,6 +459,7 @@ update_cadence: "documented: quarterly"
 | 2026-12-07 | EPA ECHO (`epa-echo`) | rights approved for research use only; **not verified** (endpoint host unconfirmed) | project owner |
 | 2026-12-08 | EPA ECHO (`epa-echo`) | endpoint confirmed (the weekly bulk files on `echo.epa.gov`): verified; the research-use limit stays | project owner |
 | 2026-12-08 | NVD (`nvd`) | approved: verified, rights approved; NVD's notice is displayed | project owner |
+| 2026-12-08 | EPA SDWIS (`epa-sdwis`) | approved for research use only: verified on host `echo.epa.gov` (the SDWIS bulk file), its own source bound by the Water module ("approve SDWIS and build the Water module") | project owner |
 | 2026-12-07 | EPA RMP (`epa-rmp`) | rights approved for research use only; **not verified** (public access to some fields is limited, no endpoint) | project owner |
 
 The owner approved these three on the packets above ("approve CISA KEV,

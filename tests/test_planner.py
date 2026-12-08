@@ -53,7 +53,7 @@ def test_only_jobs_on_approved_sources_are_ready(cat):
     plan = build_plan(cat, sorted(cat.profiles))
     ready = {j["source_id"] for j in plan["jobs"] if j.get("readiness") == "ready"}
     # "ready" means the source is verified with rights approved; it does not mean an adapter exists.
-    assert ready == {"cisa-kev", "eia", "openfda", "epa-frs", "nvd", "epa-echo"} and plan["readiness"]["ready"] == 7
+    assert ready == {"cisa-kev", "eia", "openfda", "epa-frs", "nvd", "epa-echo", "epa-sdwis"} and plan["readiness"]["ready"] == 8
 
 
 def test_dry_run_makes_no_network_requests_or_writes(monkeypatch, tmp_path, capsys):

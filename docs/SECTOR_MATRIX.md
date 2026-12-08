@@ -43,8 +43,7 @@ here and the sector stays at M3.
 | Information Technology (`it`) | 1 | it | M3 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Transportation Systems (`trans`) | 1 | - | M0 | - | - | 0 | regulatory |
-| Water and Wastewater Systems (`water`) | 1 | - | M0 | - | - | 0 | regulatory |
-
+| Water and Wastewater Systems (`water`) | 1 | water | M3 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 ## Measured on the build machine, 2026-12-08
 
 The same command given the local raw store and evidence store
@@ -68,21 +67,19 @@ machine; a new container has neither and would report the table above.
 | Information Technology (`it`) | 1 | it | M5 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Transportation Systems (`trans`) | 1 | - | M0 | - | - | 0 | regulatory |
-| Water and Wastewater Systems (`water`) | 1 | - | M0 | - | - | 0 | regulatory |
-
+| Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 What the M5 rows rest on: every assertion is an unreviewed candidate, the
-Chemical data is a one-state pilot sample, Healthcare is a 300-record
-sample, and the default API serves none of it until someone reviews it.
+Chemical and Water data are one-state pilot samples, Healthcare is a
+300-record sample, and the default API serves none of it until someone reviews it.
 Energy stops at M3 because no EIA key has been provided.
 
-## The twelve sectors at M0
+## The eleven sectors at M0
 
 They have a taxonomy entry and a discovery profile, nothing more. None has
 a module because none has a source that is both approved and confirmed:
 
 | Sector | Nearest source | What blocks it |
 |---|---|---|
-| `water` | EPA SDWIS | a packet is ready (source-review, third round): EPA publishes SDWIS as a bulk file on the ECHO host already confirmed. Waits for the owner's approval |
 | `trans` | BTS NTAD | rights decision waiting on the owner; `www.bts.gov` refuses automated reading |
 | `fin` | FDIC BankFind, SEC EDGAR | FDIC: endpoint and limits read, no reuse statement found; owner's call. SEC: refuses automated reading |
 | `comms` | FCC ULS | not reviewed |
