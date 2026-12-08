@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from html import escape as h
 
-from . import modules, regkg
+from . import modules, query, regkg, status
 from .coverage import sector_coverage
 from .ontology import ACTIVE, CORE, HUMAN_ONLY
 from .planner import build_plan
@@ -126,7 +126,7 @@ def _held_datasets(catalog, raw) -> dict:
 
 
 def render(catalog, as_of: str, checkout=None, target_states: dict | None = None, sector_ids=None,
-           raw=None, store=None) -> str:
+           raw=None, store=None, fixture_sources=None) -> str:
     states = dict(target_states or {})
     if checkout:
         states = {**regkg.target_states(catalog, checkout), **states}
@@ -147,6 +147,9 @@ def render(catalog, as_of: str, checkout=None, target_states: dict | None = None
     one = len(order) == 1
     title = f"{catalog.sectors[order[0]].label} Intelligence" if one else "Critical Infrastructure Intelligence"
     served = {s: m for m in mods.values() for s in m.sector_ids}
+    from .adapters import ADAPTERS
+    stand = {x["sector_id"]: x for x in status.report(catalog, ADAPTERS, order, fixture_sources=fixture_sources,
+                                                      raw=raw, store=store)["sectors"]}
 
     nav = [("overview", "Overview"), ("sectors", "Sectors"), ("datasets", "Datasets"), ("evidence", "Evidence"),
            ("modules", "Modules"), ("law", "Law"), ("sources", "Sources")]
@@ -187,7 +190,7 @@ def render(catalog, as_of: str, checkout=None, target_states: dict | None = None
              else ": no state, tribal, territorial or local target is selected in any sector shown. ")
           + "Open a sector for its targets.</p>",
           "<div class=card><div class=scroll><table><tr><th>Sector<th class=n>Selected<th class=n>On file<th>Share on file"
-          "<th class=n>Partial<th class=n>Links reviewed<th class=n>Sources unreviewed<th>Module<th>Known gaps</tr>"]
+          "<th class=n>Partial<th class=n>Links reviewed<th class=n>Sources unreviewed<th>Module<th>Product maturity<th>Known gaps</tr>"]
     for r in reports:
         f = r["layers"]["federal"]
         links = f["relevance_review"]["reviewed"] + f["relevance_review"]["approved"]
@@ -199,6 +202,7 @@ def render(catalog, as_of: str, checkout=None, target_states: dict | None = None
             f"<td class=n>{f['by_state']['partial']}<td class=n>{links} of {f['selected_targets']}"
             f"<td class=n>{r['sources']['rights_unreviewed']} of {r['sources']['linked']}"
             f"<td>{_badge('ok', 'module v' + mod.version, 'ok') if mod else _badge('none', 'profile only')}"
+            f"<td>{_badge('m', stand[r['sector_id']]['maturity'], 'ok' if mod else None)}"
             f"<td><details class=gaps><summary>{len(r['known_gaps'])}</summary><ul class=plain>{gaps}</ul></details></tr>")
     o.append("</table></div></div><div style='height:14px'></div>")
 
@@ -212,7 +216,33 @@ def render(catalog, as_of: str, checkout=None, target_states: dict | None = None
         o.append(f"<dl class=kv><dt>Scope<dd>{h(prof.scope)}<dt>Subsectors<dd>"
                  + (h(", ".join(s.label for s in prof.subsectors)) or "none listed")
                  + "<dt>Module<dd>" + (h(mod.summary) if mod else "None yet. This sector has a profile only.")
-                 + "</dl></div><div class=scroll><table><tr><th>Target<th>Kind<th>Priority<th>State<th>Detail<th>Relevance</tr>")
+                 + "</dl>")
+        st_ = stand[sid]
+        o.append("<p class=lede>Product maturity, worked out from the code and the data this page was given. "
+                 "It is separate from how many targets are on file.</p><table><tr><th>Level<th>Meaning<th>State<th>Evidence</tr>"
+                 + "".join(f"<tr><td>{h(l['level'])}<td>{h(l['meaning'])}<td>"
+                           f"{_badge('lv', l['state'], 'ok' if l['state'] == 'met' else 'warn' if l['state'] == 'not measured' else None)}"
+                           f"<td>{h(l['evidence'])}</tr>" for l in st_["levels"]) + "</table>")
+        o.append("<p class=lede>Shared capabilities: " + " ".join(
+            _badge("cap", c["label"] + (": on" if c["enabled"] else ": off"), "ok" if c["enabled"] else None)
+            for c in st_["capabilities"]) + "</p>")
+        if mod and mod.analytics:
+            o.append("<p class=lede>This sector's stored questions. Counts are of the records held"
+                     + (", from reviewed evidence and, shown apart, from unreviewed candidates.</p>" if store is not None
+                        else "; no evidence store was given, so none is answered here.</p>")
+                     + "<table><tr><th>Question<th>Rests on<th class=n>Reviewed<th class=n>Unreviewed candidates<th>Top of the candidate count<th>Read this as</tr>")
+            for an in mod.analytics:
+                rev = cand = top = "not measured"
+                if store is not None:
+                    rev = query.find(store, an.kind, an.where, an.follow, query.REVIEWED, 1, an.count_by, sources=an.sources)["matched"]
+                    out = query.find(store, an.kind, an.where, an.follow, query.STATUSES, 1, an.count_by, sources=an.sources)
+                    cand = f"{out['matched']:,}"
+                    top = "; ".join(f"{c.get('label') or c.get('value') or 'nothing recorded'}: {c['entities']:,}"
+                                    for c in (out["counts"] or [])[:3]) or "-"
+                o.append(f"<tr><td>{h(an.title)}<td>{h(', '.join(an.sources))}<td class=n>{h(str(rev))}"
+                         f"<td class=n>{h(str(cand))}<td>{h(top)}<td>{h(an.caveat)}</tr>")
+            o.append("</table>")
+        o.append("</div><div class=scroll><table><tr><th>Target<th>Kind<th>Priority<th>State<th>Detail<th>Relevance</tr>")
         for link in sorted(prof.targets, key=lambda l: (l.priority, l.target_id)):
             t = catalog.targets[link.target_id]
             st = states.get(t.target_id, {})

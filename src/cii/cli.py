@@ -349,7 +349,7 @@ def cmd_dashboard(cat, args):
         from .raw import RawStore
         raw = RawStore(args.raw)
     html = dashboard.render(cat, args.as_of or date.today().isoformat(), _checkout(args, required=False), states, only,
-                            raw=raw, store=store)
+                            raw=raw, store=store, fixture_sources=_fixture_sources(cat, "eval/gold.yaml"))
     Path(args.out).write_text(html, encoding="utf-8")
     print(f"wrote {args.out} ({len(html)} bytes)")
 
