@@ -24,10 +24,10 @@ Early prototype. What exists today:
 | Append-only evidence store with three-actor review | done; holds only unreviewed candidates where datasets have been loaded locally (no store is committed) |
 | Three-valued assessment engine | done, ships with no real rules |
 | RegKG bridge: shared IDs, read-only corpus and store reader, 50-industry map | done |
-| Dataset collector: allowlist, caps, hashed raw store, manifest, resume, refresh | done; adapters for CISA KEV and openFDA enforcement (both run live), EPA FRS (all three run live; FRS reads EPA's national bulk file) and EIA (waiting for a key); four sources verified, the rest blocked |
+| Dataset collector: allowlist, caps, hashed raw store, manifest, resume, refresh | done; adapters for CISA KEV and openFDA enforcement (both run live), EPA FRS, EPA ECHO and NVD (all five run live; FRS and ECHO read EPA's national bulk files) and EIA (waiting for a key); six sources verified, the rest blocked |
 | Source review packets with quoted terms | written for 6 sources; 3 unreadable; [docs/source-review](docs/source-review/README.md) |
 | Graph vocabulary, entity registry, bounded neighbourhood query | done |
-| Chemical module loader (facility, process, chemical, permit, enforcement, release, supplier) | done; EPA FRS is fetched and loaded as a pilot sample (196 Delaware facilities the TRI system links to: identity plus the NAICS and SIC codes EPA program systems list for them); process, chemical, permit, enforcement and release records are still synthetic only |
+| Chemical module loader (facility, process, chemical, permit, enforcement, release, supplier) | done; EPA FRS is fetched and loaded as a pilot sample (196 Delaware facilities the TRI system links to: identity plus the NAICS and SIC codes EPA program systems list for them); EPA ECHO adds EPA's inspection and enforcement summary figures for 52 of them, as reported; process, chemical, permit, enforcement and release records are still synthetic only |
 | Universal ontology with module-owned extensions; standard sector/engine module interface | done; modules for chem, health, energy and a cyber engine ([docs/architecture](docs/architecture/README.md)) |
 | One-sector deployments (`cii serve --sector`, `cii dashboard --sector`) | done for the read-only API and coverage page; no auth, loopback only |
 | Changes report: observed CFR changes, candidate documents, sectors to look, evidence packet | done; runs on RegKG's committed records, and with `--raw` on fetched datasets (KEV entries and openFDA recall reports dated in the window) |
@@ -45,9 +45,9 @@ branch holds 23 of the 45 CFR targets selected here, and 44 once its pull
 request 9 is merged; none is reviewed.
 
 This repository fetches datasets only from sources the owner has approved:
-CISA KEV, openFDA and EIA (EIA has not been fetched; it needs a key), and
-EPA FRS for research use only. Three more EPA sources have
-rights approved for research use but no confirmed endpoint. The other 50
+CISA KEV, openFDA, NVD and EIA (EIA has not been fetched; it needs a key), and
+EPA FRS and EPA ECHO for research use only. Two more EPA sources (TRI, RMP)
+have rights approved for research use but no confirmed endpoint. The other 49
 sources are unapproved, so their jobs report
 `needs_source_review`. Fetched data stays in a local raw store and is not
 committed.

@@ -12,12 +12,12 @@ from cii.models import Source
 from cii.raw import RawStore, RawStoreError
 from cii.store import EvidenceStore
 
-TARGET = "ds-epa-echo-facilities"
+TARGET = "ds-osha-inspections"
 HOST = "synthetic.example"
 
 
 class FakeAdapter:
-    source_id, name, version = "epa-echo", "fake", "1"
+    source_id, name, version = "osha", "fake", "1"
 
     def __init__(self, pages=2):
         self.pages = pages
@@ -47,20 +47,20 @@ class FakeTransport:
 
 def catalog(**changes):
     cat = load_catalog()
-    base = cat.sources["epa-echo"].model_dump(mode="json")
+    base = cat.sources["osha"].model_dump(mode="json")
     base.update({"hosts": [HOST], "status": "verified", "rights_status": "approved", **changes})
-    return dataclasses.replace(cat, sources={**cat.sources, "epa-echo": Source.model_validate(base)})
+    return dataclasses.replace(cat, sources={**cat.sources, "osha": Source.model_validate(base)})
 
 
 def collector(tmp_path, transport=None, cat=None, **kw):
     kw.setdefault("live", True)
     return Collector(cat or catalog(), RawStore(tmp_path / "raw"), transport or FakeTransport(),
-                     {"epa-echo": FakeAdapter()}, clock=lambda: "2026-12-06T00:00:00+00:00", **kw)
+                     {"osha": FakeAdapter()}, clock=lambda: "2026-12-06T00:00:00+00:00", **kw)
 
 
 def test_shipped_catalog_blocks_every_target(tmp_path):
     t = FakeTransport()
-    c = Collector(load_catalog(), RawStore(tmp_path / "raw"), t, {"epa-echo": FakeAdapter()}, live=True)
+    c = Collector(load_catalog(), RawStore(tmp_path / "raw"), t, {"osha": FakeAdapter()}, live=True)
     for tid in c.catalog.targets:
         assert c.collect(tid)["state"] == "blocked"
     assert t.calls == [] and c.raw.records() == []
@@ -97,7 +97,7 @@ def test_complete_run_writes_hashed_artifacts_and_manifest(tmp_path):
 
 
 def test_failure_is_partial_then_resume_fetches_only_what_is_missing(tmp_path):
-    page2 = f"https://{HOST}/facility-search?page=2"
+    page2 = f"https://{HOST}/inspections?page=2"
     t = FakeTransport({page2: 403})
     first = collector(tmp_path, t).collect(TARGET)
     assert first["state"] == "partial" and first["reason"] == "HTTP 403"
@@ -114,7 +114,7 @@ def test_failure_is_partial_then_resume_fetches_only_what_is_missing(tmp_path):
 
 
 def test_server_errors_retry_within_limit(tmp_path):
-    page1 = f"https://{HOST}/facility-search?page=1"
+    page1 = f"https://{HOST}/inspections?page=1"
     t = FakeTransport({page1: [500, CollectError("timeout"), 200]})
     assert collector(tmp_path, t).collect(TARGET)["state"] == "complete"
     t = FakeTransport({page1: 500})

@@ -17,6 +17,7 @@ is a leak.
 from __future__ import annotations
 
 import json
+import urllib.parse
 from pathlib import Path
 
 import yaml
@@ -47,10 +48,13 @@ class _Files:
         host = url.split("/")[2]
         path, split = self.by_host[host]
         body = Path(path).read_bytes()
-        if split:  # the fixture is one JSON object keyed by a segment of the URL's path
+        if split is True:  # the fixture is one JSON object keyed by a segment of the URL's path
             doc = json.loads(body)
             (member,) = [k for k in doc if k in url.split("?")[0].split("/")]
             body = json.dumps(doc[member]).encode()
+        elif split:        # ... or keyed by the value of one query parameter (a page offset, say)
+            value = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query, keep_blank_values=True)[split][0]
+            body = json.dumps(json.loads(body)[value]).encode()
         return Response(200, body, url)
 
 
@@ -77,9 +81,10 @@ def build_corpus(gold: dict, catalog, adapters, root) -> tuple[EvidenceStore, Ra
         target = catalog.targets[item["target_id"]]
         source = catalog.sources[target.source_id]
         adapter = adapters[target.source_id]
-        files = _Files({h: (gold["_dir"] / item["file"], bool(item.get("split_by_path"))) for h in source.hosts})
+        files = _Files({h: (gold["_dir"] / item["file"], item.get("split_by_query") or bool(item.get("split_by_path"))) for h in source.hosts})
         env = {adapter.key_env: "synthetic-key"} if getattr(adapter, "key_env", None) else {}
-        result = Collector(catalog, raw, files, adapters, live=True, env=env).collect(item["target_id"])
+        result = Collector(catalog, raw, files, adapters, live=True, env=env,
+                           sleep=lambda seconds: None).collect(item["target_id"])
         if result["state"] != "complete":
             raise GoldError(f"corpus: {item['target_id']} did not load: {result['reason']}")
         datasets.load(store, catalog, raw, adapters, item["target_id"], created_by="evaluation-corpus")

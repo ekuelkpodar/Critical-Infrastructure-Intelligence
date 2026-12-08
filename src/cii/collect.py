@@ -15,6 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+import time
 from datetime import datetime, timezone
 from typing import Protocol
 
@@ -119,13 +120,14 @@ def normalized(adapter, target, raw: RawStore, shas) -> list[dict]:
 class Collector:
     def __init__(self, catalog: Catalog, raw: RawStore, transport: Transport, adapters: dict[str, Adapter], *,
                  live: bool = False, max_requests_per_source: int = 20, max_bytes: int = 5_000_000,
-                 retries: int = 2, clock=_now, env=None, min_refresh_seconds: int = 3600):
+                 retries: int = 2, clock=_now, env=None, min_refresh_seconds: int = 3600, sleep=time.sleep):
         self.catalog, self.raw, self.transport, self.adapters = catalog, raw, transport, adapters
         self.live, self.cap, self.max_bytes, self.retries, self.clock = (
             live, max_requests_per_source, max_bytes, retries, clock)
         self.requests_made: dict[str, int] = {}
         self.env = os.environ if env is None else env
         self.min_refresh_seconds = min_refresh_seconds
+        self.sleep = sleep
 
     def gate(self, target_id: str) -> str | None:
         """Why this target may not be fetched, or None when it may."""
@@ -236,7 +238,8 @@ class Collector:
                 signed = getattr(adapter, "signed", None)
                 headers = adapter.headers(api_key) if api_key and hasattr(adapter, "headers") else None
                 resp = self._fetch(source, signed(url, api_key) if api_key and signed else url, result, headers,
-                                   getattr(adapter, "max_bytes", self.max_bytes))
+                                   getattr(adapter, "max_bytes", self.max_bytes),
+                                   getattr(adapter, "min_interval_seconds", 0))
             except Refused as e:
                 # Our limit or policy: stop without blaming the source.
                 result.update(state="partial", reason=self._clean(f"refused by policy: {e}", api_key))
@@ -278,13 +281,15 @@ class Collector:
             return None  # a clock we cannot compare never blocks a refresh
 
     def _fetch(self, source, url: str, result: dict, headers: dict | None = None,
-               max_bytes: int | None = None) -> Response:
+               max_bytes: int | None = None, interval: float = 0) -> Response:
         max_bytes = self.max_bytes if max_bytes is None else max_bytes
         last: CollectError | None = None
         for _ in range(self.retries + 1):
             used = self.requests_made.get(source.source_id, 0)
             if used >= self.cap:
                 raise Refused(f"request cap of {self.cap} reached for {source.source_id}")
+            if interval and used:
+                self.sleep(interval)      # the pause the source asks for between requests
             self.requests_made[source.source_id] = used + 1
             result["requests_made"] += 1
             try:

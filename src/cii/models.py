@@ -69,6 +69,8 @@ class Source(Strict):
     regkg_source_id: str | None = None
     # A limit the owner attached when approving the rights, e.g. research use only. Empty: none recorded.
     use_limit: str = ""
+    # Words the source asks users to display wherever its data is used. Empty: none asked.
+    notice: str = ""
     notes: str = ""
 
     _id = field_validator("source_id")(_check_id)

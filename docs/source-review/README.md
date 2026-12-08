@@ -255,6 +255,44 @@ collection. **Nothing here is a decision.**
 - **Decision needed from you:** approve the rights now (they are stated) and
   let me confirm the feature-service host for one named dataset, or wait.
 
+### After the decisions of 2026-12-08 ("approve NVD and confirm ECHO")
+
+NVD adapter, **run live once** on 2026-12-08:
+
+- Two requests (`hasKev`, pages of 2,000), six seconds apart, no key: 19.7 MB.
+  1,815 CVEs came back; all 1,814 CVEs in the held KEV copy are among them.
+- Every one has at least one CVSS metric, a weakness type and CPE strings.
+  Metrics by version: 3,068 of v3.1, 990 of v2.0, 126 of v4.0, 63 of v3.0.
+  A CVE often carries several (different versions, and NVD's own next to
+  another source's); all are kept and none is chosen. 53 CVEs list more
+  than 100 CPE strings; the first 100 are kept with the full count.
+- Kept as given: ids, dates, NVD's status word, CVSS metrics, CWE ids,
+  vulnerable CPE strings. Left out on purpose: descriptions and reference
+  links (reference lists can point at exploit material).
+- Loaded as 16,432 candidate facts on the same vulnerability entities KEV
+  lists. A score describes a vulnerability; it says nothing about any system.
+- NVD's notice is shown in the console footer and in every API answer.
+  The collector will not ask NVD again within two hours.
+
+ECHO adapter, **run live once** on 2026-12-08:
+
+- One request for `echo_exporter.zip`: 448,811,657 bytes, stored whole
+  under its hash. Columns matched EPA's column list of 2025-07-16.
+- Pilot records: Delaware facilities with `TRI_FLAG` = Y: 52. All 52 are
+  among the 196 FRS pilot facilities (EPA's flag covers the most recent
+  TRI reporting year only, so it is the narrower set).
+- Kept as given: inspection, informal-action, formal-action and penalty
+  counts, last dates, total penalties, quarters in noncompliance, and
+  EPA's compliance status word. Of the 52: 31 "No Violation Identified",
+  4 "Violation Identified", 4 "Significant Violation", 13 blank.
+  "Significant Violation" is not among the values EPA's column list gives
+  for that field; it is kept as the file has it.
+- Loaded as 500 candidate facts on the FRS facility entities, every one
+  named "..._as_reported". No enforcement event, violation or permit is
+  asserted as an entity or edge: a summary count does not identify one.
+  A status word is what EPA's systems record at the time of the file; it
+  is not a finding by this platform.
+
 ## Decisions
 
 | Date | Source | Decision | By |
@@ -265,6 +303,8 @@ collection. **Nothing here is a decision.**
 | 2026-12-07 | EPA FRS (`epa-frs`) | approved for research use only: verified, rights approved with a use limit | project owner |
 | 2026-12-07 | EPA TRI (`epa-tri`) | rights approved for research use only; **not verified** (no confirmed endpoint) | project owner |
 | 2026-12-07 | EPA ECHO (`epa-echo`) | rights approved for research use only; **not verified** (endpoint host unconfirmed) | project owner |
+| 2026-12-08 | EPA ECHO (`epa-echo`) | endpoint confirmed (the weekly bulk files on `echo.epa.gov`): verified; the research-use limit stays | project owner |
+| 2026-12-08 | NVD (`nvd`) | approved: verified, rights approved; NVD's notice is displayed | project owner |
 | 2026-12-07 | EPA RMP (`epa-rmp`) | rights approved for research use only; **not verified** (public access to some fields is limited, no endpoint) | project owner |
 
 The owner approved these three on the packets above ("approve CISA KEV,

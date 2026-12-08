@@ -154,6 +154,38 @@ def _frs_load(rec, mint, edge, fact) -> None:
             fact(fac, name, dict(c), {**ident, field: dict(c)})
 
 
+ECHO_FACTS = (
+    ("FAC_ACTIVE_FLAG", "echo_any_permit_active_as_reported"),
+    ("FAC_INSPECTION_COUNT", "echo_inspections_last_5_years_as_reported"),
+    ("FAC_DATE_LAST_INSPECTION", "echo_date_of_last_inspection_as_reported"),
+    ("FAC_INFORMAL_COUNT", "echo_informal_enforcement_actions_last_5_years_as_reported"),
+    ("FAC_DATE_LAST_INFORMAL_ACTION", "echo_date_of_last_informal_action_as_reported"),
+    ("FAC_FORMAL_ACTION_COUNT", "echo_formal_enforcement_actions_last_5_years_as_reported"),
+    ("FAC_DATE_LAST_FORMAL_ACTION", "echo_date_of_last_formal_action_as_reported"),
+    ("FAC_PENALTY_COUNT", "echo_penalties_last_5_years_as_reported"),
+    ("FAC_TOTAL_PENALTIES", "echo_total_penalties_usd_as_reported"),
+    ("FAC_QTRS_WITH_NC", "echo_quarters_in_noncompliance_of_last_12_as_reported"),
+    ("FAC_COMPLIANCE_STATUS", "echo_compliance_status_as_reported"),
+)
+
+
+def _echo_subject(rec) -> tuple:
+    # ECHO identifies a facility by its FRS registry id, so this is the FRS entity, not a second one.
+    return ("facility", "epa-frs", rec["REGISTRY_ID"], rec["FAC_NAME"])
+
+
+def _echo_load(rec, mint, edge, fact) -> None:
+    """EPA's summary figures for one facility, as facts that say what EPA's file says.
+
+    Nothing here is an edge: no enforcement stage, permit or incident is asserted, because a
+    summary count does not identify one. Every value is the source's own text, "as reported".
+    """
+    fac = mint(*_echo_subject(rec))
+    for column, name in ECHO_FACTS:
+        if rec.get(column):
+            fact(fac, name, rec[column], {"REGISTRY_ID": rec["REGISTRY_ID"], column: rec[column]})
+
+
 # The chemical sector needs no vocabulary of its own yet: facilities, processes, chemicals,
 # permits, inspections and incidents are shared by every industrial sector, so they are core.
 # FRS is the one EPA source with a confirmed download. Water and critical manufacturing name the
@@ -171,5 +203,14 @@ MODULE = register(Module(
                "A facility listed here is identified and carries the industry codes EPA program systems list "
                "for it, nothing more: it says nothing about what the facility handles or whether any rule "
                "applies to it. Research use only.",
-    ),),
+    ), DatasetBinding(
+        source_id="epa-echo", record_id=lambda rec: rec["REGISTRY_ID"], subject=_echo_subject, load=_echo_load,
+        date_field="", date_means="the source gives no date for a facility summary",
+        show=("FAC_NAME", "FAC_COMPLIANCE_STATUS", "FAC_INSPECTION_COUNT", "FAC_FORMAL_ACTION_COUNT"),
+        caveat="A small pilot sample (one state, facilities EPA flags as having a TRI ID). These are EPA's own "
+               "summary figures at the time of the file. An enforcement action or a status word is what EPA's "
+               "systems record; it is not a finding by this platform and not a determination that a violation "
+               "occurred. EPA says data quality before November 2000 is unknown and that larger facilities are "
+               "recorded more completely. Research use only.",
+    )),
 ))

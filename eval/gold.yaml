@@ -15,6 +15,8 @@ corpus:
   - {target_id: ds-openfda-enforcement, file: ../tests/fixtures/synthetic_openfda.json, split_by_path: true}
   - {target_id: ds-eia-open-data, file: ../tests/fixtures/synthetic_eia.json}
   - {target_id: ds-epa-frs-facilities, file: ../tests/fixtures/synthetic_frs.zip}
+  - {target_id: ds-nvd-cve, file: ../tests/fixtures/synthetic_nvd.json, split_by_query: startIndex}
+  - {target_id: ds-epa-echo-facilities, file: ../tests/fixtures/synthetic_echo.zip}
 questions:
   # --- cyber engine (CISA KEV) ---
   - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
@@ -29,6 +31,16 @@ questions:
      why: "The source left the field out for this entry."}
   - {id: kev-not-listed, ask: fact, entity: [vulnerability, cve, CVE-1999-99999], key: listed_in_cisa_kev_on, expect: unknown,
      why: "Not in the corpus. Absence from a held copy is not a finding that it is unlisted."}
+  - {id: nvd-status-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: nvd_status_as_published, expect: Analyzed}
+  - {id: nvd-cvss-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: nvd_cvss_as_published,
+     expect: {several: [
+       {version: "3.1", source: synthetic@example.invalid, type: Primary, baseScore: 9.8, baseSeverity: CRITICAL, vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"},
+       {version: "2.0", source: synthetic@example.invalid, type: Primary, baseScore: 10.0, baseSeverity: HIGH, vectorString: "AV:N/AC:L/Au:N/C:C/I:C/A:C"}]},
+     why: "Two scoring versions are published; both are kept, neither is chosen."}
+  - {id: nvd-cvss-2-not-scored, ask: fact, entity: [vulnerability, cve, CVE-1999-00002], key: nvd_cvss_as_published, expect: unknown,
+     why: "NVD has not scored it. No score is not a low score."}
+  - {id: nvd-description-never-loaded, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: nvd_description, expect: unknown,
+     why: "Descriptions and reference links are deliberately not kept."}
   # --- health sector (openFDA enforcement) ---
   - {id: fda-class, ask: fact, entity: [recall, openfda-recall, X-DR-0001-1999], key: classification_as_reported, expect: "Class II"}
   - {id: fda-category, ask: fact, entity: [recall, openfda-recall, X-DE-0002-1999], key: category, expect: device}
@@ -67,6 +79,14 @@ questions:
      why: "Identity across systems is a person's judgement; no loader may propose it."}
   - {id: frs-relevance-not-claimed, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: RELEVANT_TO_ACTIVITY, expect: unknown,
      why: "No loader may say a rule is relevant to a facility."}
+  - {id: echo-status-a, ask: fact, entity: [facility, epa-frs, "990000000001"], key: echo_compliance_status_as_reported, expect: Violation Identified,
+     why: "EPA's own status word, repeated as reported; not a finding by the platform."}
+  - {id: echo-formal-a-zero, ask: fact, entity: [facility, epa-frs, "990000000001"], key: echo_formal_enforcement_actions_last_5_years_as_reported, expect: "0",
+     why: "The source gives zero. A zero the source states is a value."}
+  - {id: echo-inspections-b-blank, ask: fact, entity: [facility, epa-frs, "990000000002"], key: echo_inspections_last_5_years_as_reported, expect: unknown,
+     why: "The source left it blank. Blank is not zero."}
+  - {id: echo-no-violation-edge, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: SUBJECT_OF, expect: unknown,
+     why: "A summary count identifies no enforcement event, so none is asserted."}
   # --- across sectors ---
   - {id: cross-eia-plant-is-not-an-frs-facility, ask: fact, entity: [facility, epa-frs, "99991"], key: city_as_reported, expect: unknown,
      why: "An EIA plant code is not an FRS registry id; namespaces are never mixed."}

@@ -346,5 +346,8 @@ def render(catalog, as_of: str, checkout=None, target_states: dict | None = None
           "<footer><div class=wrap>Generated offline from the catalog"
           + (", a RegKG checkout" if checkout else "") + (", the raw store" if raw is not None else "")
           + (" and the evidence store" if store is not None else "")
-          + ". Public and permitted sources only. Not legal advice or a compliance determination.</div></footer></html>"]
+          + ". Public and permitted sources only. Not legal advice or a compliance determination."
+          + "".join(f"<br>{h(n)}" for n in sorted({s.notice for s in catalog.sources.values()
+                                                   if s.notice and s.status.value != "candidate"}))
+          + "</div></footer></html>"]
     return "\n".join(o)

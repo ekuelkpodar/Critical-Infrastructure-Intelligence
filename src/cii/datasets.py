@@ -21,10 +21,11 @@ from .planner import canonical_json
 
 MAX_LISTED = 200
 # Fields an adapter adds about the response, not about the record.
-BOOKKEEPING = ("record_index", "source_total", "source_last_updated", "catalog_version", "truncated", "route")
+BOOKKEEPING = ("record_index", "source_total", "source_last_updated", "catalog_version", "truncated", "route", "page")
 _YMD = re.compile(r"^(\d{4})(\d{2})(\d{2})$")
 _PERIOD = re.compile(r"^(\d{4})(?:-(\d{2}))?$")
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 def held_copy(catalog, raw, adapters, target_id: str, back: int = 0) -> dict | None:
     """The latest complete run held for a target (back=1: the one before), or None. No network."""
     target = catalog.targets.get(target_id)
@@ -55,6 +56,8 @@ def iso(value) -> str | None:
         return None
     if _ISO.match(value):
         return value
+    if _STAMP.match(value):    # a timestamp is dated by its day, as written by the source
+        return value[:10]
     m = _YMD.match(value)
     if m:
         return "-".join(m.groups())

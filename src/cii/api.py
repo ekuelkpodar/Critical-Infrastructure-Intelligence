@@ -152,6 +152,10 @@ def route(ctx: Context, path: str, q: dict) -> dict:
     raise ApiError(404, "not_found", f"unknown path /{'/'.join(['v2'] + parts)}")
 
 
+def notices_for(catalog) -> list[str]:
+    return sorted({s.notice for s in catalog.sources.values() if s.notice and s.status.value != "candidate"})
+
+
 def handle(ctx: Context, method: str, target: str) -> tuple[int, dict]:
     """Pure request handler: returns (status, body). Used by the server and by tests."""
     request_id = uuid.uuid4().hex
@@ -159,7 +163,11 @@ def handle(ctx: Context, method: str, target: str) -> tuple[int, dict]:
         if method != "GET":
             raise ApiError(405, "method_not_allowed", "this API is read-only")
         u = urlsplit(target)
-        return 200, {"request_id": request_id, "data": route(ctx, u.path, parse_qs(u.query))}
+        body = {"request_id": request_id, "data": route(ctx, u.path, parse_qs(u.query))}
+        notices = notices_for(ctx.catalog)
+        if notices:
+            body["notices"] = notices      # words a source asks to be displayed wherever its data is used
+        return 200, body
     except ApiError as e:
         return e.status, {"request_id": request_id, "error": {"code": e.code, "message": e.message}}
     except Exception:  # never leak internals
