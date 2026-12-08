@@ -293,6 +293,30 @@ ECHO adapter, **run live once** on 2026-12-08:
   A status word is what EPA's systems record at the time of the file; it
   is not a finding by this platform.
 
+ECHO enforcement cases, **run live once** on 2026-12-08 (same confirmed host):
+
+- One request for `case_downloads.zip` (EPA's ICIS FE&C file): 81,891,963
+  bytes. Tables and columns matched EPA's download summary.
+- Pilot records: federal cases naming a facility in Delaware that has an
+  FRS registry id: 722 cases, fiscal years 1977 to 2027, naming 524
+  facilities, 60 of them among the 196 FRS pilot facilities. 656 are
+  "Administrative - Formal" and 66 "Judicial"; all are EPA-led (state-led
+  cases are not in this file).
+- Read per case: type, status and its date, fiscal year, EPA's outcome
+  wording, total penalty assessed, milestones with dates, law sections
+  cited, and conclusions. **Not read:** the case name, the defendants
+  table and the free-text summary, because a case can name a private
+  person. A case is identified by its number.
+- Loaded as 10,652 candidates. A facility is `NAMED_IN` a case, which says
+  nothing of fault. The outcome (`DISPOSED_AS`) attaches to the case, never
+  to a facility. Nothing is asserted as alleged or found against a
+  facility: the file does not say that per facility. Outcomes include
+  "EPA Did Not Pursue" (11) and "Combined With Another Case(s)" (6); 159
+  cases have no outcome recorded.
+- Dates in ECHO's files are MM/DD/YYYY (checked on this file: no first
+  field above 12). They are stored as given and read as dates only for
+  the changes report.
+
 ## Decisions
 
 | Date | Source | Decision | By |

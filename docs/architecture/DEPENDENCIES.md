@@ -16,7 +16,7 @@ flowchart TB
     regkg; collect; adapters; datasets; changes
   end
   subgraph EVI["evidence"]
-    store; assess; graph; modules["modules (interface + registry)"]
+    store; assess; graph; query; modules["modules (interface + registry)"]
   end
   subgraph CAT["catalog"]
     catalog; planner; coverage
@@ -35,7 +35,7 @@ flowchart TB
 | --- | --- | --- |
 | foundation | `models`, `raw`, `ontology` | standard library, pydantic |
 | catalog | `catalog`, `planner`, `coverage` | foundation |
-| evidence | `store`, `assess`, `graph`, `modules` | catalog and below |
+| evidence | `store`, `assess`, `graph`, `modules`, `query` | catalog and below |
 | integration | `regkg`, `collect`, `adapters`, `datasets`, `changes` | evidence and below |
 | modules | `sectors/*`, `engines/*` (`chem` shim) | integration and below; **never another module** |
 | application | `api`, `dashboard`, `cli`, `evaluate` | everything below |

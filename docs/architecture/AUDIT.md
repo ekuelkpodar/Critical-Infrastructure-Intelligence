@@ -17,7 +17,7 @@ earlier documents.
 | Dataset collection | `collect`, `raw`, `adapters` | Working. 6 adapters; KEV, openFDA, EPA FRS, EPA ECHO and NVD run live; EIA never run |
 | Dataset loading and changes | `datasets`, `changes` | Working for KEV and openFDA on real data; EIA on synthetic rows only |
 | API and coverage page | `api`, `dashboard` | Working. Read-only, loopback only, no authentication |
-| CLI | `cli` | 16 commands; the 15 that existed are kept, `modules` is new |
+| CLI | `cli` | 18 commands; the 15 that existed are kept; `modules`, `evaluate` and `find` are new |
 | Continuous integration | `.github/workflows/tests.yml` | Runs on push; recent runs succeeded |
 
 ## Inconsistencies found, and what was done

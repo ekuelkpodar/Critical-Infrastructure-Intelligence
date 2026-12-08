@@ -132,6 +132,18 @@ def route(ctx: Context, path: str, q: dict) -> dict:
             raise ApiError(503, "regkg_not_configured", "the server was started without a RegKG checkout")
         return regkg.status_report(cat, ctx.checkout)
 
+    if len(parts) == 2 and parts[0] == "find":
+        if not ctx.store:
+            raise ApiError(503, "store_not_configured", "the server was started without an evidence store")
+        from . import query
+        try:
+            # Reviewed evidence only, like every other answer here. Candidates are not served.
+            return query.find(ctx.store, parts[1], q.get("where", []),
+                              [s for f in q.get("follow", []) for s in f.split(",") if s], PUBLIC_STATUSES,
+                              _int(q, "limit", 50, 1, MAX_LIMIT), q.get("count_by", [None])[0])
+        except query.QueryError as e:
+            raise ApiError(400, "bad_parameter", str(e))
+
     if parts and parts[0] in ("entities", "graph"):
         if not ctx.store:
             raise ApiError(503, "store_not_configured", "the server was started without an evidence store")

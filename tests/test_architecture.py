@@ -21,7 +21,7 @@ SRC = Path(__file__).parent.parent / "src" / "cii"
 LAYERS = [
     ("foundation", {"models", "raw", "ontology"}),
     ("catalog", {"catalog", "planner", "coverage"}),
-    ("evidence", {"store", "assess", "graph", "modules"}),
+    ("evidence", {"store", "assess", "graph", "modules", "query"}),
     ("integration", {"regkg", "collect", "adapters", "datasets", "changes"}),
     ("modules", {"sectors", "engines", "chem"}),
     ("application", {"api", "dashboard", "cli", "evaluate"}),

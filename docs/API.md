@@ -23,6 +23,7 @@ Lists take `limit` (1-100) and an opaque `cursor`, and return `next_cursor`.
 | `GET /v2/regkg` | Which CFR targets RegKG holds (needs `--regkg`) |
 | `GET /v2/entities/{id}` | An entity and its reviewed facts (needs `--db`) |
 | `GET /v2/graph/neighborhood?start=ID&depth=1..3&limit=1..100` | Reviewed edges with citations (needs `--db`) |
+| `GET /v2/find/{kind}?where=FACT[.FIELD]OP VALUE&follow=PRED,~PRED&count_by=...&limit=1..100` | Entities of a kind whose reviewed facts meet every condition, with the assertions each match rests on (needs `--db`). `where` repeats; conditions on one fact must hold for the same recorded value. Operators: `=` `!=` `^=` (starts with) `~=` (contains) `>=` `<=` `>` `<`. A value the source left out never matches, not even `!=`. With nothing reviewed the answer is empty, which does not mean none exist; `cii find --include-candidates` searches candidates too |
 
 Entity and graph answers contain `reviewed` or `approved` assertions only and
 no parameter widens that. To see candidates, use `cii neighborhood --include-candidates`

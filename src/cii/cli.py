@@ -374,6 +374,40 @@ def cmd_serve(cat, args):
         pass
 
 
+def cmd_find(cat, args):
+    from . import graph, query
+    if not args.db:
+        raise SystemExit("--db is required")
+    statuses = graph.STATUSES if args.include_candidates else ("reviewed", "approved")
+    try:
+        out = query.find(EvidenceStore(args.db), args.kind, args.where, args.follow, statuses, args.limit, args.count_by)
+    except query.QueryError as e:
+        raise SystemExit(str(e))
+    if args.json:
+        return print(json.dumps(out, indent=2))
+    def short(v):
+        return (json.dumps(v) if isinstance(v, (dict, list)) else str(v))[:70]
+    print(f"{out['matched']} {out['kind']} entities match" + (f" ({out['returned']} shown)" if out["truncated"] else "")
+          + (": " + " and ".join(out["where"]) if out["where"] else ""))
+    if out["counts"] is not None:
+        if out["count_by"] == "related":
+            print(_table([[c["entities"], c["kind"], c["label"] or c["external_id"] or c["id"]] for c in out["counts"][:args.limit]],
+                         ["entities", "kind", "reached by " + " then ".join(out["follow"])]))
+        else:
+            print(_table([[c["entities"], "(nothing recorded)" if c["value"] is None else c["value"]]
+                          for c in out["counts"][:args.limit]], ["entities", out["count_by"]]))
+    else:
+        rows = []
+        for r in out["results"]:
+            e = r["entity"]
+            rows.append([e["external_id"] or e["id"], (e["label"] or "")[:40],
+                         "; ".join(short(v) for v in {m["fact"]: m["value"] for m in reversed(r["matched"])}.values()),
+                         ", ".join((x["label"] or x["external_id"] or x["id"])[:30] for x in r.get("related", [])[:3]),
+                         ",".join(sorted({m["status"] for m in r["matched"]}))])
+        print(_table(rows, ["entity", "label", "matched value", "related", "status"]))
+    print("\n" + out["note"])
+
+
 def cmd_neighborhood(cat, args):
     from . import graph
     if not args.db:
@@ -465,6 +499,17 @@ def main(argv: list[str] | None = None) -> int:
     srv.add_argument("--sector", action="append", help="serve only this sector (repeatable): one sector application")
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8765)
+    fd = add("find", cmd_find, "entities whose recorded facts meet conditions, with citations (no network)")
+    fd.add_argument("kind", help="entity kind, e.g. facility, vulnerability, enforcement_action")
+    fd.add_argument("--where", action="append", default=[], metavar="FACT[.FIELD]OP VALUE",
+                    help="e.g. 'nvd_cvss_as_published.baseScore>=9'; operators = != ^= (starts with) ~= (contains) >= <= > <")
+    fd.add_argument("--follow", action="append", default=[], metavar="PREDICATE",
+                    help="walk an edge from each match; put ~ in front to walk it backwards; repeatable")
+    fd.add_argument("--count-by", help="a fact[.field] to count matches by, or 'related' for what --follow reaches")
+    fd.add_argument("--db", help="evidence store")
+    fd.add_argument("--limit", type=int, default=25)
+    fd.add_argument("--include-candidates", action="store_true", help="also search unreviewed evidence, labelled")
+
     nb = add("neighborhood", cmd_neighborhood, "edges around one entity, with citations")
     nb.add_argument("entity")
     nb.add_argument("--db", help="evidence store")

@@ -27,12 +27,13 @@ Early prototype. What exists today:
 | Dataset collector: allowlist, caps, hashed raw store, manifest, resume, refresh | done; adapters for CISA KEV and openFDA enforcement (both run live), EPA FRS, EPA ECHO and NVD (all five run live; FRS and ECHO read EPA's national bulk files) and EIA (waiting for a key); six sources verified, the rest blocked |
 | Source review packets with quoted terms | written for 6 sources; 3 unreadable; [docs/source-review](docs/source-review/README.md) |
 | Graph vocabulary, entity registry, bounded neighbourhood query | done |
-| Chemical module loader (facility, process, chemical, permit, enforcement, release, supplier) | done; EPA FRS is fetched and loaded as a pilot sample (196 Delaware facilities the TRI system links to: identity plus the NAICS and SIC codes EPA program systems list for them); EPA ECHO adds EPA's inspection and enforcement summary figures for 52 of them, as reported; process, chemical, permit, enforcement and release records are still synthetic only |
+| Chemical module loader (facility, process, chemical, permit, enforcement, release, supplier) | done; EPA FRS is fetched and loaded as a pilot sample (196 Delaware facilities the TRI system links to: identity plus the NAICS and SIC codes EPA program systems list for them); EPA ECHO adds EPA's inspection and enforcement summary figures for 52 of them, and 722 federal enforcement cases naming Delaware facilities, each with its stages and EPA's recorded outcome; process, chemical, permit, enforcement and release records are still synthetic only |
 | Universal ontology with module-owned extensions; standard sector/engine module interface | done; modules for chem, health, energy and a cyber engine ([docs/architecture](docs/architecture/README.md)) |
 | One-sector deployments (`cii serve --sector`, `cii dashboard --sector`) | done for the read-only API and coverage page; no auth, loopback only |
 | Changes report: observed CFR changes, candidate documents, sectors to look, evidence packet | done; runs on RegKG's committed records, and with `--raw` on fetched datasets (KEV entries and openFDA recall reports dated in the window) |
 | Dataset loader: fetched records become entities and candidate assertions citing the raw artifact | done for CISA KEV and openFDA; nothing loaded is reviewed |
 | Review queue and decision commands | done |
+| Query: entities whose recorded facts meet conditions, across sources, with citations (`cii find`, `/v2/find`) | done; reviewed evidence only by default, so it answers nothing until something is reviewed; candidates on request, labelled |
 | Evaluation: gold questions and a citation audit (`cii evaluate`) | done on a synthetic gold set, run in CI; no reviewed gold set over real data |
 | Local read-only `/v2` API (loopback, no auth) | done |
 | Evidence console: one offline page (no scripts) with sectors, datasets, evidence counts, modules, law and sources; one-sector view | done (`cii dashboard`) |
@@ -79,6 +80,10 @@ cii serve --sector chem                                    # one sector applicat
 cii dashboard --out console.html --raw var/raw --db var/cii.sqlite   # the evidence console, all sectors
 cii evaluate                              # score the gold questions on the synthetic corpus
 cii evaluate --audit --db var/cii.sqlite --raw var/raw   # re-check a store's citations against what was fetched
+cii find vulnerability --db var/cii.sqlite --include-candidates \
+  --where 'nvd_cvss_as_published.baseSeverity=CRITICAL' --follow AFFECTS --follow PRODUCED_BY --count-by related
+cii find facility --db var/cii.sqlite --include-candidates \
+  --where 'naics_code_as_listed.code^=325' --where 'echo_compliance_status_as_reported~=Violation'
 cii dashboard --out chem.html --sector chem                # the same page for one sector
 cii collect ds-cisa-kev --live --raw var/raw                # fetch an approved dataset
 cii load ds-cisa-kev --raw var/raw --db var/cii.sqlite     # unreviewed entities and candidate assertions
