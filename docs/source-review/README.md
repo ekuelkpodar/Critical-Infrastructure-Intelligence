@@ -621,7 +621,7 @@ with a browser; no data endpoint was called.
 |---|---|---|---|---|---|
 | OpenFEMA disaster declarations | Emergency Services | yes | conditions stated | none | yes |
 | NRC datasets and reactor list | Nuclear | yes | yes, no restrictions | none | approved; adapter built and run 2026-12-09 |
-| USAspending | Defense Industrial Base | yes | yes, with one limit not yet read | none mentioned | yes, for totals only |
+| USAspending | Defense Industrial Base | yes | yes; the D&B limit read 2026-12-09 covers recipient data, which is not read | none mentioned | approved for totals only; adapter built and run 2026-12-09 |
 | GSA owned and leased properties | Government Facilities | catalogue entry only | yes (CC0) | none | no: the field choice is the owner's |
 | SAM.gov entity data | Defense Industrial Base | yes | not found | personal account key | no; not recommended |
 
@@ -735,6 +735,29 @@ with a browser; no data endpoint was called.
   Critical Manufacturing consumes Census.
 - **If you approve:** host `api.usaspending.gov`, category totals only,
   research use; I confirm the one endpoint and its fields first.
+- **The Dun & Bradstreet limitation, read 2026-12-09**
+  (https://www.usaspending.gov/db_info). It covers "each entity's DUNS
+  Number and its associated business information": business name, address
+  and the like. It asks for attribution to D&B when that data is used,
+  forbids using it "in bulk", and says: "Systematic access (electronic
+  harvesting) or extraction of content from the website, including the use
+  of 'bots' or 'spiders', is prohibited." The totals read here hold no D&B
+  data, and they come from the documented public API in three requests. The
+  owner may still want to weigh that sentence; it is quoted here so the
+  decision is theirs.
+- **Endpoints confirmed, 2026-12-09.** The example in this review (totals
+  by industry code) is served only by endpoints that take a request body
+  (`POST /api/v2/search/spending_by_category/naics/`). The collector sends
+  none, and changing shared fetch code was not asked for. Three endpoints
+  that need no body give totals for one agency and fiscal year:
+  `/api/v2/agency/097/awards/`, `.../obligations_by_award_category/` and
+  `.../sub_agency/`, where 097 is the Department of Defense. One small
+  request to each confirmed the fields.
+- **Run, 2026-12-09:** three requests, fiscal year 2025 (the latest that
+  had ended), 33 totals, 273 candidates, all unreviewed: 1 for the agency,
+  6 award categories, 26 sub-agencies. The contracting offices listed under
+  each sub-agency are dropped. One sub-agency's total is negative; it is
+  kept as given.
 
 ### GSA Inventory of Owned and Leased Properties (`gsa-buildings`): not ready
 
@@ -775,7 +798,7 @@ totals serve the same sector without any of this.
 | 2026-12-08 | EPA SDWIS (`epa-sdwis`) | approved for research use only: verified on host `echo.epa.gov` (the SDWIS bulk file), its own source bound by the Water module ("approve SDWIS and build the Water module") | project owner |
 | 2026-12-09 | OpenFEMA (`fema`) | approved for research use only: Disaster Declarations Summaries, verified on host `www.fema.gov` ("approve OpenFEMA, NRC and USAspending totals"). The National Risk Index is a different product and is now its own unreviewed source, `fema-nri` | project owner |
 | 2026-12-09 | NRC (`nrc-adams`) | approved for research use only: the reactor list and datasets on `www.nrc.gov`. Adapter built and run the same day for the list of power reactor units only | project owner |
-| 2026-12-09 | USAspending (`usaspending`) | approved for research use only, category totals only, never a named recipient: host `api.usaspending.gov`; no adapter yet, so nothing is fetched | project owner |
+| 2026-12-09 | USAspending (`usaspending`) | approved for research use only, category totals only, never a named recipient: host `api.usaspending.gov`. Adapter built and run the same day: Department of Defense totals for one fiscal year, no award and no recipient | project owner |
 | 2026-12-09 | Census County Business Patterns (`census-cbp`) | approved for research use only, bulk file only: verified on host `www2.census.gov` ("approve Census CBP for research use") | project owner |
 | 2026-12-09 | BTS NTAD (`bts`) | a military airfield FAA lists as public-use stays in the pilot as FAA lists it ("keep Dover as FAA lists it") | project owner |
 | 2026-12-08 | BTS NTAD (`bts`) | approved for research use only: verified on host `services.arcgis.com` ("approve BTS for research use") | project owner |

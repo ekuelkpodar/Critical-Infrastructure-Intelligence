@@ -13,8 +13,10 @@ from .nrc_reactors import NrcReactorListAdapter
 from .nvd import NvdAdapter
 from .openfema import OpenFemaDeclarationsAdapter
 from .openfda import OpenFdaEnforcementAdapter
+from .usaspending_agency import UsaspendingAgencyTotalsAdapter
 
 ADAPTERS = {a.source_id: a for a in (CisaKevAdapter(), OpenFdaEnforcementAdapter(), EiaAdapter(), EpaFrsAdapter(),
                                      NvdAdapter(), EpaEchoAdapter(), EpaSdwisAdapter(), FdicAdapter(), CmsHospitalAdapter(),
                                      BtsAviationAdapter(), CensusCbpAdapter(),
-                                     OpenFemaDeclarationsAdapter(), NrcReactorListAdapter())}
+                                     OpenFemaDeclarationsAdapter(), NrcReactorListAdapter(),
+                                     UsaspendingAgencyTotalsAdapter())}

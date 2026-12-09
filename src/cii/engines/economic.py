@@ -1,4 +1,4 @@
-"""Economic engine: industry statistics the Census Bureau publishes.
+"""Economic engine: industry statistics from the Census Bureau and spending totals from USAspending.
 
 County Business Patterns counts business establishments with paid
 employees by industry and place, with employment and payroll. This engine
@@ -9,6 +9,11 @@ and the Bureau's terms forbid using its data to identify one, so a cell is
 never linked to a facility or an organization. Employment and payroll carry
 the Bureau's noise flag beside them; a figure the Bureau marks not available
 is absent here, never zero. Nothing is estimated, ranked or forecast.
+
+USAspending gives an agency's obligations for a fiscal year in total, by
+award category and by sub-agency. This engine records each total as given.
+A total covers many awards. It names no recipient, and no award or
+recipient is ever read.
 """
 from __future__ import annotations
 
@@ -44,11 +49,48 @@ def _load(rec, mint, edge, fact) -> None:
             fact(cell, value_name, rec[value], {**ident, value: rec[value], flag: rec[flag]})
 
 
+def total_id(rec) -> str:
+    return rec["total_id"]
+
+
+def _total_subject(rec) -> tuple:
+    what = {"agency": "whole agency", "award_category": f"award category {rec.get('category')}",
+            "sub_agency": rec.get("name")}[rec["grouping"]]
+    return ("spending_total", "usaspending", total_id(rec),
+            f"Agency {rec['toptier_code']}, fiscal year {rec['fiscal_year']}: {what}")
+
+
+# Per grouping: the source's field for the amount, then (field, fact name) for everything else it gives.
+_TOTAL_FIELDS = {
+    "agency": ("obligations", (("transaction_count", "transaction_count_as_reported"),
+                               ("latest_action_date", "latest_action_date_as_reported"))),
+    "award_category": ("aggregated_amount", (("category", "award_category_as_reported"),)),
+    "sub_agency": ("total_obligations", (("name", "sub_agency_name_as_reported"),
+                                         ("abbreviation", "sub_agency_abbreviation_as_reported"),
+                                         ("transaction_count", "transaction_count_as_reported"),
+                                         ("new_award_count", "new_award_count_as_reported"))),
+}
+
+
+def _load_total(rec, mint, edge, fact) -> None:
+    total = mint(*_total_subject(rec))
+    ident = {"total_id": rec["total_id"]}
+    fact(total, "grouping", rec["grouping"], {**ident, "grouping": rec["grouping"]})
+    fact(total, "fiscal_year", rec["fiscal_year"], {**ident, "fiscal_year": rec["fiscal_year"]})
+    fact(total, "agency_toptier_code_as_reported", rec["toptier_code"], {**ident, "toptier_code": rec["toptier_code"]})
+    amount, others = _TOTAL_FIELDS[rec["grouping"]]
+    fact(total, "obligated_amount_as_reported", rec[amount], {**ident, amount: rec[amount]})   # 0.0 is kept: the source says zero
+    for column, name in others:
+        if column in rec:
+            fact(total, name, rec[column], {**ident, column: rec[column]})
+
+
 MODULE = register(Module(
     module_id="economic", kind="engine", version="1",
-    summary="Industry statistics from Census County Business Patterns: establishments, employment and payroll by "
-            "state and NAICS industry, with the Bureau's noise flags. Names no business.",
-    ontology=Extension(kinds=frozenset({"industry_statistic"})),
+    summary="Industry statistics from Census County Business Patterns (establishments, employment and payroll by "
+            "state and NAICS industry, with the Bureau's noise flags) and USAspending obligation totals for one "
+            "agency and fiscal year. Names no business and no award recipient.",
+    ontology=Extension(kinds=frozenset({"industry_statistic", "spending_total"})),
     datasets=(DatasetBinding(
         source_id="census-cbp", record_id=cell_id, subject=_subject, load=_load,
         date_field="", date_means="a cell belongs to a data year; employment is for the week of March 12 of that year",
@@ -57,5 +99,16 @@ MODULE = register(Module(
                "Employment and payroll include the Bureau's noise; the flag beside each says how much. A figure "
                "flagged N is not available and is absent, never zero. Statistics describe an industry in a place "
                "and must not be used to identify any business. Research use only.",
-    ),),
+    ), DatasetBinding(
+        source_id="usaspending", record_id=total_id, subject=_total_subject, load=_load_total,
+        date_field="", date_means="a total belongs to a fiscal year (October to September)",
+        show=("grouping", "category", "name", "aggregated_amount", "total_obligations"),
+        artifact_index=lambda rec: ("agency", "award_category", "sub_agency").index(rec["grouping"]),
+        caveat="Obligation totals for the Department of Defense (agency code 097) and one fiscal year, as "
+               "USAspending gave them on the day read: for the agency, by award category and by sub-agency. "
+               "An obligation is a commitment to pay, not a payment. A total covers many awards and names no "
+               "recipient; no award or recipient is ever read, and no contracting office is kept. Totals are "
+               "listed, never ranked. The site presents amounts in US dollars; figures change as agencies "
+               "report and correct. Category totals only, by the owner's decision. Research use only.",
+    )),
 ))

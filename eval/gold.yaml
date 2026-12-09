@@ -25,6 +25,7 @@ corpus:
   - {target_id: ds-census-cbp, file: ../tests/fixtures/synthetic_cbp.zip}
   - {target_id: ds-openfema-declarations, file: ../tests/fixtures/synthetic_openfema.json}
   - {target_id: ds-nrc-public-records, file: ../tests/fixtures/synthetic_nrc_reactors.html}
+  - {target_id: ds-usaspending-awards, file: ../tests/fixtures/synthetic_usaspending.json, split_by_path: true}
 questions:
   # --- cyber engine (CISA KEV) ---
   - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
@@ -206,3 +207,16 @@ questions:
      why: "The list is a list of licences. Nothing about a unit's condition is held."}
   - {id: nrc-not-on-the-list, ask: fact, entity: [reactor_unit, nrc-docket, "05000001"], key: reactor_type_as_reported, expect: unknown,
      why: "Not in the corpus. Absence from a held copy is not a finding about any unit."}
+  # --- economic engine (USAspending agency totals), asked by the defense industrial base sector ---
+  - {id: usa-contracts-amount, ask: fact, entity: [spending_total, usaspending, "2025/097/award-category/contracts"], key: obligated_amount_as_reported, expect: 900.25}
+  - {id: usa-idvs-reported-zero, ask: fact, entity: [spending_total, usaspending, "2025/097/award-category/idvs"], key: obligated_amount_as_reported, expect: 0.0}
+  - {id: usa-agency-transactions, ask: fact, entity: [spending_total, usaspending, "2025/097/agency"], key: transaction_count_as_reported, expect: 1234}
+  - {id: usa-sub-agency-amount, ask: fact, entity: [spending_total, usaspending, "2025/097/sub-agency/Fictional Logistics Agency (test data)"], key: obligated_amount_as_reported, expect: 300.25}
+  - {id: usa-blank-abbreviation, ask: fact, entity: [spending_total, usaspending, "2025/097/sub-agency/Example Field Activity (test data)"], key: sub_agency_abbreviation_as_reported, expect: unknown,
+     why: "The source gives a blank abbreviation. A blank is not loaded."}
+  - {id: usa-recipient-never-read, ask: fact, entity: [spending_total, usaspending, "2025/097/award-category/contracts"], key: recipient, expect: unknown,
+     why: "Totals only. No award and no recipient is ever read."}
+  - {id: usa-office-never-kept, ask: fact, entity: [spending_total, usaspending, "2025/097/sub-agency/NEVER READ OFFICE"], key: obligated_amount_as_reported, expect: unknown,
+     why: "The offices the source lists under a sub-agency are dropped."}
+  - {id: usa-outlays-not-held, ask: fact, entity: [spending_total, usaspending, "2025/097/agency"], key: outlays, expect: unknown,
+     why: "An obligation is a commitment to pay. What was paid is not held."}
