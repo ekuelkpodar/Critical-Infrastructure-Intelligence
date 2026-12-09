@@ -47,7 +47,7 @@ def test_coverage_plan_and_sources(ctx):
     assert plan["sectors"] == ["chem", "water"] and plan["dry_run"] is True
     _, src, _ = get(ctx, "/v2/sources?limit=100")
     text = json.dumps(src).lower()
-    assert src["total"] == 58 and not any(w in text for w in ("password", "token", "secret", "api_key="))
+    assert src["total"] == 59 and not any(w in text for w in ("password", "token", "secret", "api_key="))
 
 
 def test_candidates_never_leave_through_the_api(ctx):

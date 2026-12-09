@@ -66,6 +66,7 @@ targets:
   - {target_id: ds-fedramp-marketplace,   kind: dataset, source_id: fedramp,           locator: "marketplace",             label: "FedRAMP authorization listings"}
   - {target_id: ds-bts-ntad,              kind: dataset, source_id: bts,               locator: "ntad-aviation-facilities", label: "NTAD Aviation Facilities"}
   - {target_id: ds-fra-safety,            kind: dataset, source_id: fra,               locator: "safety-data",             label: "FRA accident and inspection data"}
+  - {target_id: ds-fcc-area-table-2021,   kind: dataset, source_id: fcc-opendata,      locator: "area-table-june-2021",    label: "FCC fixed broadband area table, June 2021: national and state rows (no smaller area, no provider)"}
   - {target_id: ds-fcc-uls-licenses,      kind: dataset, source_id: fcc-uls,           locator: "license-database",        label: "FCC license records"}
   - {target_id: ds-usaspending-awards,    kind: dataset, source_id: usaspending,       locator: "agency-obligation-totals", label: "USAspending agency obligation totals (no award, no recipient)"}
   - {target_id: ds-usaspending-naics,     kind: dataset, source_id: usaspending,       locator: "industry-obligation-totals", label: "USAspending contract totals by industry code for one agency (no award, no recipient)"}

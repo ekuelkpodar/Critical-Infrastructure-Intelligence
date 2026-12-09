@@ -27,6 +27,7 @@ corpus:
   - {target_id: ds-nrc-public-records, file: ../tests/fixtures/synthetic_nrc_reactors.html}
   - {target_id: ds-usaspending-awards, file: ../tests/fixtures/synthetic_usaspending.json, split_by_path: true}
   - {target_id: ds-usace-nid, file: ../tests/fixtures/synthetic_nid_summaries.json, split_by_path: true}
+  - {target_id: ds-fcc-area-table-2021, file: ../tests/fixtures/synthetic_fcc_area.json, split_by_query: "$limit"}
   - {target_id: ds-gsa-iolp-counts, file: ../tests/fixtures/synthetic_gsa_counts.json, split_by_query: returnCountOnly}
   - {target_id: ds-usaspending-naics, file: ../tests/fixtures/synthetic_usaspending_naics.json, split_by_body: page}
 questions:
@@ -208,6 +209,20 @@ questions:
      why: "Satellite carriers alone are a four-digit industry, which the pilot does not hold. The three-digit group is broader."}
   - {id: cbp-wireless-not-held, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/5173//"], key: establishments_as_reported, expect: unknown,
      why: "A four-digit row is in the file and is deliberately not loaded."}
+  # --- communications: FCC fixed broadband area table, June 2021 (national and state rows only) ---
+  - {id: fcc-nation-none-rural, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/nation/0/acfosw/R/N/25"], key: population_with_0_providers_as_reported, expect: 900}
+  - {id: fcc-nation-three-or-more-urban, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/nation/0/acfosw/U/N/25"], key: population_with_3_or_more_providers_as_reported, expect: 2600000}
+  - {id: fcc-state-one-provider, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/state/98/acfosw/R/N/25"], key: population_with_1_provider_as_reported, expect: 34}
+  - {id: fcc-state-zero-is-a-reported-zero, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/state/98/acfosw/U/N/25"], key: population_with_0_providers_as_reported, expect: 0}
+  - {id: fcc-as-of-kept, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/state/99/acfosw/R/T/100"], key: data_as_of_as_reported, expect: "2021-06"}
+  - {id: fcc-blank-is-not-zero, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/state/98/acfow/R/N/25"], key: population_with_1_provider_as_reported, expect: unknown,
+     why: "The row has no figure for one provider. A blank is not a zero."}
+  - {id: fcc-county-never-requested, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/county/98001/acfosw/R/N/25"], key: population_with_0_providers_as_reported, expect: unknown,
+     why: "County rows are deliberately never requested: small-area counts of people with one provider or none are not held."}
+  - {id: fcc-other-technology-not-held, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/nation/0/f/R/N/25"], key: population_with_0_providers_as_reported, expect: unknown,
+     why: "Only two technology groupings are read. Absence from a held copy is not a finding."}
+  - {id: fcc-provider-never-held, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/nation/0/acfosw/R/N/25"], key: provider_name, expect: unknown,
+     why: "The table names no provider, and none is held."}
   # --- emergency services sector (OpenFEMA disaster declarations) ---
   - {id: fema-incident-1, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9901-DE], key: incident_type_as_reported, expect: Flood}
   - {id: fema-type-2, ask: fact, entity: [disaster_declaration, fema-declaration, EM-9902-DE], key: declaration_type_as_reported, expect: EM}

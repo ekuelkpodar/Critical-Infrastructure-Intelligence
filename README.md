@@ -17,7 +17,7 @@ Early prototype. What exists today:
 | Piece | State |
 | --- | --- |
 | 16-sector taxonomy with stable IDs | done |
-| 16 sector profiles, 58 sources, 71 targets | written, **all unreviewed candidates** |
+| 16 sector profiles, 59 sources, 74 targets | written, **all unreviewed candidates** |
 | Catalog validation | done |
 | Deterministic offline planner (`sector-plan --dry-run`) | done |
 | Coverage report with explicit denominators | done |
@@ -35,14 +35,14 @@ Early prototype. What exists today:
 | Transportation sector | done for public-use aviation facilities: BTS NTAD fetched and loaded as a pilot (11 Delaware facilities); FAA's codes only, no positions or contacts ([docs/sectors/trans.md](docs/sectors/trans.md)) |
 | Economic engine and Critical Manufacturing sector | done as a pilot: Census County Business Patterns fetched (103 Delaware industry cells); the sector reads its four industries from the engine and binds no source ([docs/sectors/crit-mfg.md](docs/sectors/crit-mfg.md)) |
 | Food and Agriculture sector | done as a pilot on the economic engine's cells: eight industry groups from food manufacturing to food service; no farm figures, because the source leaves farms out; binds no source ([docs/sectors/food-ag.md](docs/sectors/food-ag.md)) |
-| Communications sector | done as a pilot on the economic engine's cells: telecommunications, broadcasting and the information sector; the kinds of network cannot be told apart; binds no source ([docs/sectors/comms.md](docs/sectors/comms.md)) |
+| Communications sector | done as a pilot on the economic engine's cells: telecommunications, broadcasting and the information sector; the kinds of network cannot be told apart. Also binds the FCC's June 2021 fixed broadband area table, national and state rows only: population by number of providers, old and overstated by the source's own method ([docs/sectors/comms.md](docs/sectors/comms.md)) |
 | Commercial Facilities sector | done as a pilot on the economic engine's cells: six industry groups, each stated to be broader than the sector; binds no source ([docs/sectors/comm-fac.md](docs/sectors/comm-fac.md)) |
 | Emergency Services sector | done for federal disaster declarations: OpenFEMA fetched and loaded as a pilot (26 Delaware declarations); describes no responder or service ([docs/sectors/emerg.md](docs/sectors/emerg.md)) |
 | Nuclear Reactors, Materials, and Waste sector | done for licensed power reactor units only: the NRC's list fetched and loaded whole (95 units), since Delaware has none; a list of licences, with no positions, findings, fuel or security detail ([docs/sectors/nuclear.md](docs/sectors/nuclear.md)) |
 | Defense Industrial Base sector | done for totals only: Department of Defense obligations for fiscal year 2025 from USAspending (agency, award category, sub-agency, and contracts by NAICS industry code for the whole country: 927 codes), held by the economic engine; no award, recipient or contractor is read ([docs/sectors/dib.md](docs/sectors/dib.md)) |
 | Government Facilities sector | done for counts only: how many assets GSA's inventory lists in each state or territory, by owned-or-leased indicator and asset type (109 groups), counted by GSA's own data service; no building, address or position is requested or held ([docs/sectors/gov-fac.md](docs/sectors/gov-fac.md)) |
 | Dams sector | done for summary counts only: how many dam systems the National Inventory of Dams lists for the nation and Delaware, by primary purpose, owner category, dam type and period completed (94 counts); no single dam, position, hazard class, condition or emergency-plan status is requested or read ([docs/sectors/dams.md](docs/sectors/dams.md)) |
-| Sector analytics: each module's own questions as stored queries (`cii analytics`, `/v2/sectors/{id}/analytics`) | done for chem (5), health (7), it (5), water (5), fin (5), trans (5), crit-mfg (5), comm-fac (6), emerg (5), nuclear (4), dib (10), gov-fac (4), dams (5), food-ag (8), comms (3), energy (1); answered from reviewed evidence only by default |
+| Sector analytics: each module's own questions as stored queries (`cii analytics`, `/v2/sectors/{id}/analytics`) | done for chem (5), health (7), it (5), water (5), fin (5), trans (5), crit-mfg (5), comm-fac (6), emerg (5), nuclear (4), dib (10), gov-fac (4), dams (5), food-ag (8), comms (8), energy (1); answered from reviewed evidence only by default |
 | Product maturity M0 to M7 and capability flags per sector, worked out from code and data (`cii status`, `/v2/capabilities`) | done; all 16 sectors at M3 from the code alone ([docs/SECTOR_MATRIX.md](docs/SECTOR_MATRIX.md)) |
 | One-sector deployments (`cii serve --sector`, `cii dashboard --sector`) | done for the read-only API and coverage page; no auth, loopback only |
 | Changes report: observed CFR changes, candidate documents, sectors to look, evidence packet | done; runs on RegKG's committed records, and with `--raw` on fetched datasets (KEV entries and openFDA recall reports dated in the window) |

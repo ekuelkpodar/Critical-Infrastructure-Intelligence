@@ -181,7 +181,7 @@ def test_endpoints_for_capabilities_health_and_analytics(corpus):
     assert [s["sector_id"] for s in get(only_it, "/v2/capabilities")[1]["sectors"]] == ["it"]
     code, listed = get(ctx, "/v2/sectors/it/analytics")
     assert code == 200 and len(listed["items"]) == 5 and all(i["caveat"] for i in listed["items"])
-    assert len(get(ctx, "/v2/sectors/comms/analytics")[1]["items"]) == 3
+    assert len(get(ctx, "/v2/sectors/comms/analytics")[1]["items"]) == 8
     code, ans = get(ctx, "/v2/sectors/it/analytics/exploited-by-vendor")
     assert code == 200 and ans["answer"]["matched"] == 0 and "does not mean none exist" in ans["answer"]["note"]
     assert get(ctx, "/v2/sectors/it/analytics/nope")[0] == 404

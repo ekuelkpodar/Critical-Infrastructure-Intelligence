@@ -30,7 +30,7 @@ here and the sector stays at M3.
 |---|---|---|---|---|---|---|---|
 | Chemical (`chem`) | 1 | chem | M3 | epa-echo, epa-frs | - | 5 | knowledge_graph, regulatory |
 | Commercial Facilities (`comm-fac`) | 2 | comm-fac | M3 | - | census-cbp | 6 | knowledge_graph, regulatory, economic |
-| Communications (`comms`) | 2 | comms | M3 | - | census-cbp | 3 | knowledge_graph, regulatory, economic |
+| Communications (`comms`) | 2 | comms | M3 | fcc-opendata | census-cbp | 8 | knowledge_graph, regulatory, economic |
 | Critical Manufacturing (`crit-mfg`) | 2 | crit-mfg | M3 | - | census-cbp | 5 | knowledge_graph, regulatory, economic |
 | Dams (`dams`) | 2 | dams | M3 | usace-nid | - | 5 | knowledge_graph, regulatory |
 | Defense Industrial Base (`dib`) | 3 | dib | M3 | - | usaspending | 10 | knowledge_graph, regulatory, economic |
@@ -54,7 +54,7 @@ machine; a new container has neither and would report the table above.
 |---|---|---|---|---|---|---|---|
 | Chemical (`chem`) | 1 | chem | M5 | epa-echo, epa-frs | - | 5 | knowledge_graph, regulatory |
 | Commercial Facilities (`comm-fac`) | 2 | comm-fac | M5 | - | census-cbp | 6 | knowledge_graph, regulatory, economic |
-| Communications (`comms`) | 2 | comms | M5 | - | census-cbp | 3 | knowledge_graph, regulatory, economic |
+| Communications (`comms`) | 2 | comms | M5 | fcc-opendata | census-cbp | 8 | knowledge_graph, regulatory, economic |
 | Critical Manufacturing (`crit-mfg`) | 2 | crit-mfg | M5 | - | census-cbp | 5 | knowledge_graph, regulatory, economic |
 | Dams (`dams`) | 2 | dams | M5 | usace-nid | - | 5 | knowledge_graph, regulatory |
 | Defense Industrial Base (`dib`) | 3 | dib | M5 | - | usaspending | 10 | knowledge_graph, regulatory, economic |
@@ -69,22 +69,23 @@ machine; a new container has neither and would report the table above.
 | Transportation Systems (`trans`) | 1 | trans | M5 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 What the M5 rows rest on: every assertion is an unreviewed candidate, the
-Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Food and Agriculture, Communications, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Government Facilities is counts only from one agency's inventory, Dams is summary counts for the nation and one state, Healthcare is a
+Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Food and Agriculture, Communications, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Government Facilities is counts only from one agency's inventory, Dams is summary counts for the nation and one state, Communications also holds the FCC's June 2021 coverage counts for the nation and states (old by the source's own note), Healthcare is a
 300-record sample, and the default API serves none of it until someone reviews it.
 Energy stops at M3 because no EIA key has been provided.
 
 ## No sector is at M0
 
 Every sector has a module. That is a statement about software, not about
-coverage: Food and Agriculture, Communications, Critical Manufacturing and
-Commercial Facilities bind no source of their own and read the economic
+coverage: Food and Agriculture, Critical Manufacturing and Commercial
+Facilities bind no source of their own, and with Communications read the economic
 engine's Census cells for one state and one year. Food and Agriculture has
 no farm figures, because the source has none. Communications cannot tell
 wireline, wireless, satellite and cable apart.
 
 Further sources for those two wait for the owner (`docs/source-review`,
-sixth round): a USDA NASS key, the FCC portal's 2021 coverage table, and
-whether openFDA moves to a shared engine.
+sixth round): a USDA NASS key, and whether openFDA moves to a shared
+engine. The FCC portal's 2021 coverage table was approved and is bound by
+Communications, national and state rows only.
 
 A module with no data would be a file that makes the matrix look fuller. The
 order of work is in `docs/architecture/BACKLOG.md`.

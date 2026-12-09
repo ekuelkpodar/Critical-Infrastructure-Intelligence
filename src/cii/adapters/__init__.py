@@ -8,6 +8,7 @@ from .eia import EiaAdapter
 from .epa_echo import EpaEchoAdapter
 from .epa_frs import EpaFrsAdapter
 from .epa_sdwis import EpaSdwisAdapter
+from .fcc_area import FccAreaTableAdapter
 from .fdic import FdicAdapter
 from .gsa_iolp import GsaInventoryCountsAdapter
 from .nrc_reactors import NrcReactorListAdapter
@@ -21,4 +22,5 @@ ADAPTERS = {a.source_id: a for a in (CisaKevAdapter(), OpenFdaEnforcementAdapter
                                      NvdAdapter(), EpaEchoAdapter(), EpaSdwisAdapter(), FdicAdapter(), CmsHospitalAdapter(),
                                      BtsAviationAdapter(), CensusCbpAdapter(),
                                      OpenFemaDeclarationsAdapter(), NrcReactorListAdapter(),
-                                     UsaspendingAgencyTotalsAdapter(), GsaInventoryCountsAdapter(), NidSummaryCountsAdapter())}
+                                     UsaspendingAgencyTotalsAdapter(), GsaInventoryCountsAdapter(), NidSummaryCountsAdapter(),
+                                     FccAreaTableAdapter())}

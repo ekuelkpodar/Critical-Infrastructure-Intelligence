@@ -36,6 +36,8 @@ sources:
   role: regulator
 - source_id: fcc-ecfs
   role: regulator
+- source_id: fcc-opendata
+  role: regulator
 - source_id: census-cbp
   role: statistical_agency
 targets:
@@ -48,6 +50,8 @@ targets:
 - target_id: cfr-15-791
   priority: 3
 - target_id: ds-fcc-uls-licenses
+  priority: 1
+- target_id: ds-fcc-area-table-2021
   priority: 1
 - target_id: ds-census-cbp
   priority: 2

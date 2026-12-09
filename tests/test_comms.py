@@ -1,4 +1,4 @@
-"""The Communications module, which reads the economic engine's cells. Synthetic records only."""
+"""The Communications module's industry questions, which read the economic engine's cells. Synthetic records only."""
 from pathlib import Path
 
 import pytest
@@ -29,10 +29,11 @@ def store(tmp_path):
 
 def test_it_binds_nothing_and_says_a_count_is_of_businesses_not_networks():
     mod = modules.load_all()["comms"]
-    assert mod.kind == "sector" and mod.sector_ids == ("comms",) and mod.consumes == ("census-cbp",) and not mod.datasets
-    assert not mod.ontology.kinds and modules.owner("census-cbp").module_id == "economic"
-    assert modules.check(load_catalog()) == [] and len(mod.analytics) == 3
-    for a in mod.analytics:
+    assert mod.kind == "sector" and mod.sector_ids == ("comms",) and mod.consumes == ("census-cbp",)
+    assert modules.owner("census-cbp").module_id == "economic" and modules.check(load_catalog()) == []
+    industry = [a for a in mod.analytics if a.kind == "industry_statistic"]
+    assert len(industry) == 3 and len(mod.analytics) == 8
+    for a in industry:
         assert a.sources == ("census-cbp",) and a.kind == "industry_statistic" and not a.count_by
         assert "broader than the sector" in a.caveat and "not CISA's" in a.caveat and "no business is named" in a.caveat
         assert "not a tower, cable or station" in a.caveat
@@ -48,7 +49,7 @@ def test_it_binds_nothing_and_says_a_count_is_of_businesses_not_networks():
 def test_each_question_finds_its_one_cell_and_no_network_kind_is_split_out(store):
     mod = modules.load_all()["comms"]
     found = {}
-    for a in mod.analytics:
+    for a in (x for x in mod.analytics if x.kind == "industry_statistic"):
         out = query.find(store, a.kind, a.where, a.follow, ALL, 10, a.count_by, sources=a.sources)
         (row,) = out["results"]
         found[a.analytic_id] = row["entity"]["external_id"]
