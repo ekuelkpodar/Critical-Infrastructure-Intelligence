@@ -10,8 +10,10 @@ from .epa_frs import EpaFrsAdapter
 from .epa_sdwis import EpaSdwisAdapter
 from .fdic import FdicAdapter
 from .nvd import NvdAdapter
+from .openfema import OpenFemaDeclarationsAdapter
 from .openfda import OpenFdaEnforcementAdapter
 
 ADAPTERS = {a.source_id: a for a in (CisaKevAdapter(), OpenFdaEnforcementAdapter(), EiaAdapter(), EpaFrsAdapter(),
                                      NvdAdapter(), EpaEchoAdapter(), EpaSdwisAdapter(), FdicAdapter(), CmsHospitalAdapter(),
-                                     BtsAviationAdapter(), CensusCbpAdapter())}
+                                     BtsAviationAdapter(), CensusCbpAdapter(),
+                                     OpenFemaDeclarationsAdapter())}

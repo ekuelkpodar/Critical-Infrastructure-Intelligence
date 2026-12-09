@@ -23,6 +23,7 @@ corpus:
   - {target_id: ds-cms-provider-data, file: ../tests/fixtures/synthetic_cms_hospitals.json}
   - {target_id: ds-bts-ntad, file: ../tests/fixtures/synthetic_bts_aviation.json, split_by_query: returnCountOnly}
   - {target_id: ds-census-cbp, file: ../tests/fixtures/synthetic_cbp.zip}
+  - {target_id: ds-openfema-declarations, file: ../tests/fixtures/synthetic_openfema.json}
 questions:
   # --- cyber engine (CISA KEV) ---
   - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
@@ -181,3 +182,15 @@ questions:
      why: "Flagged N by the Bureau; the zero in the file is a placeholder."}
   - {id: cbp-casinos-not-held, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/7132//"], key: establishments_as_reported, expect: unknown,
      why: "Gambling alone is a four-digit industry, which the pilot does not hold. The three-digit group is broader."}
+  # --- emergency services sector (OpenFEMA disaster declarations) ---
+  - {id: fema-incident-1, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9901-DE], key: incident_type_as_reported, expect: Flood}
+  - {id: fema-type-2, ask: fact, entity: [disaster_declaration, fema-declaration, EM-9902-DE], key: declaration_type_as_reported, expect: EM}
+  - {id: fema-areas-1, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9901-DE], key: designated_areas_as_reported,
+     expect: [{fipsCountyCode: "001", placeCode: "99001", designatedArea: Synthetic A (County)}, {fipsCountyCode: "003", placeCode: "99003", designatedArea: Synthetic B (County)}], why: "Two rows in the source, one declaration here."}
+  - {id: fema-pa-3-false-is-an-answer, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9903-DE], key: public_assistance_program_declared_as_reported, expect: false,
+     why: "FEMA says the program was not declared. That is its answer, not a blank."}
+  - {id: fema-end-date-1-blank, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9901-DE], key: incident_end_date_as_reported, expect: unknown,
+     why: "The source gives no end date. That does not mean the incident is ongoing."}
+  - {id: fema-hash-never-loaded, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9901-DE], key: hash, expect: unknown}
+  - {id: fema-not-in-pilot, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9999-PA], key: incident_type_as_reported, expect: unknown,
+     why: "Not in the corpus. Absence from a held copy is not a finding that nothing was declared."}

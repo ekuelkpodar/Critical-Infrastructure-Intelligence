@@ -660,6 +660,28 @@ with a browser; no data endpoint was called.
 - **If you approve:** host `www.fema.gov`, this one dataset, research use;
   the notice shown wherever notices are.
 
+**Approved by the owner 2026-12-09 and run live once:**
+
+- One request for Delaware's rows with the count: 55 rows, the number the
+  response counted. No key. The collector sent its own name, without a
+  contact address.
+- The source has one row per declaration and designated area. They are
+  grouped into 26 declarations, each with its areas, and loaded as 422
+  candidates. Had two rows of one declaration disagreed, the copy would
+  have been refused; none did.
+- By FEMA's declaration type: 20 major disaster (DR), 6 emergency (EM). By
+  FEMA's incident type: Hurricane 10, Snowstorm 5, Severe Storm 4,
+  Biological 2, Flood 2, and one each of Coastal Storm, Drought and Winter
+  Storm. The earliest fiscal year is 1962.
+- `false` on a program flag is FEMA's answer and is kept. A blank end date
+  stays absent.
+- FEMA's notice is shown in the console footer and in API answers.
+- While writing the adapter I asked the endpoint for two rows and the
+  count. Nothing from that was kept.
+- The catalog had one `fema` source for both OpenFEMA and the National
+  Risk Index. The approval is for OpenFEMA, so the index became its own
+  source, `fema-nri`, unreviewed. The catalog now has 58 sources.
+
 ### NRC (`nrc-adams`): ready for a decision; file link to confirm
 
 - **What was read:** the NRC Datasets page lists "Commercial Nuclear Power
@@ -739,6 +761,9 @@ totals serve the same sector without any of this.
 | 2026-12-08 | EPA ECHO (`epa-echo`) | endpoint confirmed (the weekly bulk files on `echo.epa.gov`): verified; the research-use limit stays | project owner |
 | 2026-12-08 | NVD (`nvd`) | approved: verified, rights approved; NVD's notice is displayed | project owner |
 | 2026-12-08 | EPA SDWIS (`epa-sdwis`) | approved for research use only: verified on host `echo.epa.gov` (the SDWIS bulk file), its own source bound by the Water module ("approve SDWIS and build the Water module") | project owner |
+| 2026-12-09 | OpenFEMA (`fema`) | approved for research use only: Disaster Declarations Summaries, verified on host `www.fema.gov` ("approve OpenFEMA, NRC and USAspending totals"). The National Risk Index is a different product and is now its own unreviewed source, `fema-nri` | project owner |
+| 2026-12-09 | NRC (`nrc-adams`) | approved for research use only: the reactor list and datasets on `www.nrc.gov`; no adapter yet, so nothing is fetched | project owner |
+| 2026-12-09 | USAspending (`usaspending`) | approved for research use only, category totals only, never a named recipient: host `api.usaspending.gov`; no adapter yet, so nothing is fetched | project owner |
 | 2026-12-09 | Census County Business Patterns (`census-cbp`) | approved for research use only, bulk file only: verified on host `www2.census.gov` ("approve Census CBP for research use") | project owner |
 | 2026-12-09 | BTS NTAD (`bts`) | a military airfield FAA lists as public-use stays in the pilot as FAA lists it ("keep Dover as FAA lists it") | project owner |
 | 2026-12-08 | BTS NTAD (`bts`) | approved for research use only: verified on host `services.arcgis.com` ("approve BTS for research use") | project owner |
