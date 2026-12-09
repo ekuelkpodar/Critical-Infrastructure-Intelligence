@@ -1,0 +1,68 @@
+{
+ "_note": "Synthetic test data. Describes nothing real. Keyed by the value of returnCountOnly.",
+ "true": {
+  "count": 31
+ },
+ "false": {
+  "objectIdFieldName": "OBJECTID",
+  "fields": [],
+  "features": [
+   {
+    "attributes": {
+     "STATE_CD": "YY",
+     "OWNED_OR_LEASED_INDICATOR": "F",
+     "Real_Property_Asset_type": "BUILDING",
+     "ASSET_COUNT": 7
+    }
+   },
+   {
+    "attributes": {
+     "STATE_CD": "YY",
+     "OWNED_OR_LEASED_INDICATOR": "L",
+     "Real_Property_Asset_type": "BUILDING",
+     "ASSET_COUNT": 12
+    }
+   },
+   {
+    "attributes": {
+     "STATE_CD": "YY",
+     "OWNED_OR_LEASED_INDICATOR": "F",
+     "Real_Property_Asset_type": "LAND",
+     "ASSET_COUNT": 1
+    }
+   },
+   {
+    "attributes": {
+     "STATE_CD": "ZZ",
+     "OWNED_OR_LEASED_INDICATOR": "F",
+     "Real_Property_Asset_type": "BUILDING",
+     "ASSET_COUNT": 3
+    }
+   },
+   {
+    "attributes": {
+     "STATE_CD": "ZZ",
+     "OWNED_OR_LEASED_INDICATOR": "L",
+     "Real_Property_Asset_type": "BUILDING",
+     "ASSET_COUNT": 5
+    }
+   },
+   {
+    "attributes": {
+     "STATE_CD": "ZZ",
+     "OWNED_OR_LEASED_INDICATOR": "F",
+     "Real_Property_Asset_type": "STRUCTURE",
+     "ASSET_COUNT": 2
+    }
+   },
+   {
+    "attributes": {
+     "STATE_CD": null,
+     "OWNED_OR_LEASED_INDICATOR": "L",
+     "Real_Property_Asset_type": "BUILDING",
+     "ASSET_COUNT": 1
+    }
+   }
+  ]
+ }
+}

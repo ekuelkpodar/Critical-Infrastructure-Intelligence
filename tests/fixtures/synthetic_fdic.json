@@ -1,0 +1,110 @@
+{
+ "meta": {
+  "total": 4,
+  "parameters": {},
+  "index": {
+   "name": "synthetic",
+   "createTimestamp": "1999-01-01T00:00:00Z"
+  }
+ },
+ "data": [
+  {
+   "data": {
+    "CERT": "990001",
+    "NAME": "Synthetic National Bank",
+    "ACTIVE": 1,
+    "CITY": "Nowhere",
+    "STALP": "DE",
+    "BKCLASS": "N",
+    "REGAGNT": "OCC",
+    "CHRTAGNT": "OCC",
+    "CHARTER": "99001",
+    "ESTYMD": "01/01/1901",
+    "INSDATE": "01/01/1934",
+    "ENDEFYMD": "12/31/9999",
+    "ASSET": 25000000,
+    "DEP": 18000000,
+    "OFFICES": 12,
+    "REPDTE": "09/30/1999",
+    "DATEUPDT": "11/15/1999",
+    "FED_RSSD": "9900011",
+    "RSSDHCR": "9900100",
+    "NAMEHCR": "SYNTHETIC HOLDINGS",
+    "SPECGRPN": "Commercial Lending Specialization",
+    "CB": "0",
+    "ID": "990001"
+   },
+   "score": 0
+  },
+  {
+   "data": {
+    "CERT": "990002",
+    "NAME": "Synthetic Community Bank",
+    "ACTIVE": 1,
+    "CITY": "Elsewhere",
+    "STALP": "DE",
+    "BKCLASS": "NM",
+    "REGAGNT": "FDIC",
+    "CHRTAGNT": "STATE",
+    "CHARTER": "0",
+    "ESTYMD": "05/05/1955",
+    "INSDATE": "05/05/1955",
+    "ASSET": 400000,
+    "DEP": 350000,
+    "OFFICES": 3,
+    "REPDTE": "09/30/1999",
+    "DATEUPDT": "11/15/1999",
+    "FED_RSSD": "9900022",
+    "RSSDHCR": "0",
+    "NAMEHCR": "",
+    "SPECGRPN": "Agricultural Specialization",
+    "CB": "1"
+   },
+   "score": 0
+  },
+  {
+   "data": {
+    "CERT": "990003",
+    "NAME": "Synthetic Trust Company",
+    "ACTIVE": 1,
+    "CITY": "Nowhere",
+    "STALP": "DE",
+    "BKCLASS": "SM",
+    "REGAGNT": "FED",
+    "CHRTAGNT": "STATE",
+    "ESTYMD": "02/02/1982",
+    "INSDATE": "02/02/1982",
+    "ASSET": null,
+    "DEP": null,
+    "OFFICES": 1,
+    "REPDTE": "09/30/1999",
+    "FED_RSSD": "9900033",
+    "RSSDHCR": "9900100",
+    "NAMEHCR": "SYNTHETIC HOLDINGS",
+    "CB": "0",
+    "WEBADDR": "never.example.invalid",
+    "ADDRESS": "1 NEVER READ RD"
+   },
+   "score": 0
+  },
+  {
+   "data": {
+    "CERT": "990004",
+    "NAME": "Synthetic Closed Savings",
+    "ACTIVE": 0,
+    "CITY": "Elsewhere",
+    "STALP": "DE",
+    "BKCLASS": "SB",
+    "REGAGNT": "FDIC",
+    "CHRTAGNT": "STATE",
+    "ESTYMD": "03/03/1903",
+    "INSDATE": "01/01/1934",
+    "ENDEFYMD": "06/30/1991",
+    "OFFICES": 0,
+    "DATEUPDT": "07/01/1991",
+    "RSSDHCR": "0"
+   },
+   "score": 0
+  }
+ ]
+}

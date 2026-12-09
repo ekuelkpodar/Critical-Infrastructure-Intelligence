@@ -35,6 +35,8 @@ sources:
   role: regulator
 - source_id: fema
   role: funder
+- source_id: fema-nri
+  role: funder
 - source_id: osha
   role: enforcement_authority
 targets:

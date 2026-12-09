@@ -53,6 +53,8 @@ targets:
   priority: 2
 - target_id: ds-usaspending-awards
   priority: 2
+- target_id: ds-usaspending-naics
+  priority: 2
 required_facts:
 - contract and clauses included
 - contractor role and tier

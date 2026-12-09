@@ -83,9 +83,15 @@ These are RegKG's own standing rules and bind anything that shares its store:
 | | |
 | --- | --- |
 | CFR targets here | 45 |
-| Already held by RegKG | 23 |
-| Not held | 22 (listed by `cii regkg-status`); none is in RegKG's catalog, so each would first have to be added there by the owner |
+| Already held by RegKG | 23 at the pin; 44 on RegKG branch `claude/add-cii-targets` (pull request 9, not merged) |
+| Not held | 22 at the pin; 1 on that branch: 41 CFR 102-74, whose hyphenated part number RegKG refuses |
 | Source ids shared with RegKG's registry | 25, all resolve |
 | RegKG industries mapped to sectors | 40 of 50; 10 have no sector candidate; Dams has no industry |
+
+On 2026-12-07 the owner asked for the 22 to be added and loaded. 21 were:
+RegKG's records for them are on that branch (3,355 unreviewed candidates),
+loaded in a temporary store, so their text is not in the owner's main store
+until `add-part` is run there. 15 CFR 7 turned out to be reserved; the
+target here now points at its successor, 15 CFR 791.
 
 Reproduce with `cii regkg-status --regkg <checkout>` and `cii legacy-map --regkg <checkout>`.

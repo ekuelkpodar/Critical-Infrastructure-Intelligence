@@ -21,9 +21,9 @@ def cat():
 def test_baseline_coverage_has_explicit_denominators(cat):
     r = sector_coverage(cat, "chem", "2026-12-06")
     fed = r["layers"]["federal"]
-    assert fed["selected_targets"] == 11
-    assert fed["by_state"]["planned"] == 11 and fed["percent_complete"] == 0.0
-    assert fed["by_maturity"]["L1"] == 11
+    assert fed["selected_targets"] == 12
+    assert fed["by_state"]["planned"] == 12 and fed["percent_complete"] == 0.0
+    assert fed["by_maturity"]["L1"] == 12
     state = r["layers"]["state"]
     assert state["selected_targets"] == 0 and state["percent_complete"] is None
     assert state["scope_status"] == "not_selected"
@@ -37,7 +37,7 @@ def test_recorded_states_change_coverage(cat):
     store.record_target("ds-epa-echo-facilities", "blocked", 1, note="terms not approved")
     fed = sector_coverage(cat, "chem", "2026-12-06", store.target_states())["layers"]["federal"]
     assert fed["by_state"]["complete"] == 1 and fed["by_state"]["blocked"] == 1
-    assert fed["percent_complete"] == round(100 / 11, 1)
+    assert fed["percent_complete"] == round(100 / 12, 1)
     assert fed["by_maturity"]["L2"] == 1
 
 

@@ -1,0 +1,72 @@
+{
+ "results": [
+  {
+   "state": "DE",
+   "citytown": "NOWHERE",
+   "countyparish": "SYNTHETIC",
+   "address": "1 NEVER READ ROAD",
+   "zip_code": "00000",
+   "telephone_number": "(000) 000-0000",
+   "facility_id": "990001",
+   "facility_name": "SYNTHETIC GENERAL HOSPITAL (TEST DATA)",
+   "hospital_type": "Acute Care Hospitals",
+   "hospital_ownership": "Voluntary non-profit - Private",
+   "emergency_services": "Yes",
+   "meets_criteria_for_birthing_friendly_designation": "Y",
+   "hospital_overall_rating": "4",
+   "hospital_overall_rating_footnote": ""
+  },
+  {
+   "state": "DE",
+   "citytown": "NOWHERE",
+   "countyparish": "SYNTHETIC",
+   "address": "1 NEVER READ ROAD",
+   "zip_code": "00000",
+   "telephone_number": "(000) 000-0000",
+   "facility_id": "990002",
+   "facility_name": "SYNTHETIC CHILDRENS HOSPITAL (TEST DATA)",
+   "hospital_type": "Childrens",
+   "hospital_ownership": "Voluntary non-profit - Private",
+   "emergency_services": "Yes",
+   "meets_criteria_for_birthing_friendly_designation": "",
+   "hospital_overall_rating": "Not Available",
+   "hospital_overall_rating_footnote": "5"
+  },
+  {
+   "state": "DE",
+   "citytown": "NOWHERE",
+   "countyparish": "SYNTHETIC",
+   "address": "1 NEVER READ ROAD",
+   "zip_code": "00000",
+   "telephone_number": "(000) 000-0000",
+   "facility_id": "990003",
+   "facility_name": "SYNTHETIC PSYCHIATRIC HOSPITAL (TEST DATA)",
+   "hospital_type": "Psychiatric",
+   "hospital_ownership": "Proprietary",
+   "emergency_services": "No",
+   "meets_criteria_for_birthing_friendly_designation": "",
+   "hospital_overall_rating": "Not Available",
+   "hospital_overall_rating_footnote": "19"
+  },
+  {
+   "state": "DE",
+   "citytown": "NOWHERE",
+   "countyparish": "SYNTHETIC",
+   "address": "1 NEVER READ ROAD",
+   "zip_code": "00000",
+   "telephone_number": "(000) 000-0000",
+   "facility_id": "99000F",
+   "facility_name": "SYNTHETIC VETERANS HOSPITAL (TEST DATA)",
+   "hospital_type": "Acute Care - Veterans Administration",
+   "hospital_ownership": "Veterans Health Administration",
+   "emergency_services": "Yes",
+   "meets_criteria_for_birthing_friendly_designation": "",
+   "hospital_overall_rating": "",
+   "hospital_overall_rating_footnote": ""
+  }
+ ],
+ "count": 4,
+ "query": {
+  "note": "synthetic"
+ }
+}

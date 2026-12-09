@@ -51,27 +51,31 @@ targets:
   - {target_id: cfr-49-1580,      kind: cfr_part,    source_id: ecfr, locator: "title:49/part:1580", label: "Freight rail security"}
   # --- public operational datasets (bounded samples only until terms are approved) ---
   - {target_id: ds-epa-echo-facilities,   kind: dataset, source_id: epa-echo,          locator: "facility-search",         label: "ECHO facility and enforcement records"}
+  - {target_id: ds-epa-echo-cases,        kind: dataset, source_id: epa-echo,          locator: "enforcement-cases",       label: "ECHO federal enforcement cases"}
   - {target_id: ds-epa-frs-facilities,    kind: dataset, source_id: epa-frs,           locator: "facility-registry",       label: "FRS facility identities"}
   - {target_id: ds-epa-tri-releases,      kind: dataset, source_id: epa-tri,           locator: "basic-data-files",        label: "TRI release reports"}
   - {target_id: ds-epa-sdwis-systems,     kind: dataset, source_id: epa-sdwis,         locator: "water-systems",           label: "Public water system inventory and violations"}
   - {target_id: ds-osha-inspections,      kind: dataset, source_id: osha,              locator: "inspections",             label: "OSHA inspection records"}
   - {target_id: ds-phmsa-incidents,       kind: dataset, source_id: phmsa,             locator: "incident-reports",        label: "PHMSA hazmat and pipeline incident reports"}
   - {target_id: ds-eia-open-data,         kind: dataset, source_id: eia,               locator: "v2",                      label: "EIA plant and fuel series"}
-  - {target_id: ds-usace-nid,             kind: dataset, source_id: usace-nid,         locator: "inventory",               label: "National Inventory of Dams"}
-  - {target_id: ds-cms-provider-data,     kind: dataset, source_id: cms-provider-data, locator: "provider-data-catalog",   label: "CMS provider and facility data"}
+  - {target_id: ds-usace-nid,             kind: dataset, source_id: usace-nid,         locator: "context-summaries",       label: "National Inventory of Dams: summary counts (no single dam, position, hazard or condition)"}
+  - {target_id: ds-cms-provider-data,     kind: dataset, source_id: cms-provider-data, locator: "hospital-general-information", label: "CMS Hospital General Information"}
   - {target_id: ds-openfda-enforcement,   kind: dataset, source_id: openfda,           locator: "enforcement",             label: "FDA recall enforcement reports"}
   - {target_id: ds-cisa-kev,              kind: dataset, source_id: cisa-kev,          locator: "kev-catalog",             label: "Known Exploited Vulnerabilities catalog"}
   - {target_id: ds-nvd-cve,               kind: dataset, source_id: nvd,               locator: "cves-2.0",                label: "NVD CVE records"}
   - {target_id: ds-fedramp-marketplace,   kind: dataset, source_id: fedramp,           locator: "marketplace",             label: "FedRAMP authorization listings"}
-  - {target_id: ds-bts-ntad,              kind: dataset, source_id: bts,               locator: "ntad",                    label: "National Transportation Atlas Database"}
+  - {target_id: ds-bts-ntad,              kind: dataset, source_id: bts,               locator: "ntad-aviation-facilities", label: "NTAD Aviation Facilities"}
   - {target_id: ds-fra-safety,            kind: dataset, source_id: fra,               locator: "safety-data",             label: "FRA accident and inspection data"}
+  - {target_id: ds-fcc-area-table-2021,   kind: dataset, source_id: fcc-opendata,      locator: "area-table-june-2021",    label: "FCC fixed broadband area table, June 2021: national and state rows (no smaller area, no provider)"}
   - {target_id: ds-fcc-uls-licenses,      kind: dataset, source_id: fcc-uls,           locator: "license-database",        label: "FCC license records"}
-  - {target_id: ds-usaspending-awards,    kind: dataset, source_id: usaspending,       locator: "awards",                  label: "Federal award records"}
+  - {target_id: ds-usaspending-awards,    kind: dataset, source_id: usaspending,       locator: "agency-obligation-totals", label: "USAspending agency obligation totals (no award, no recipient)"}
+  - {target_id: ds-usaspending-naics,     kind: dataset, source_id: usaspending,       locator: "industry-obligation-totals", label: "USAspending contract totals by industry code for one agency (no award, no recipient)"}
   - {target_id: ds-sam-entities,          kind: dataset, source_id: sam-gov,           locator: "entity-information",      label: "SAM entity registrations"}
   - {target_id: ds-fdic-institutions,     kind: dataset, source_id: fdic-bankfind,     locator: "institutions",            label: "FDIC-insured institutions"}
   - {target_id: ds-sec-submissions,       kind: dataset, source_id: sec-edgar,         locator: "submissions",             label: "EDGAR filer submissions"}
   - {target_id: ds-fsis-establishments,   kind: dataset, source_id: usda-fsis,         locator: "establishment-directory", label: "FSIS-inspected establishments"}
-  - {target_id: ds-nrc-public-records,    kind: dataset, source_id: nrc-adams,         locator: "public-documents",        label: "NRC public licensing and inspection records"}
-  - {target_id: ds-fema-nri,              kind: dataset, source_id: fema,              locator: "national-risk-index",     label: "FEMA National Risk Index"}
+  - {target_id: ds-nrc-public-records,    kind: dataset, source_id: nrc-adams,         locator: "power-reactor-units",     label: "NRC List of Power Reactor Units"}
+  - {target_id: ds-fema-nri,              kind: dataset, source_id: fema-nri,          locator: "national-risk-index",     label: "FEMA National Risk Index"}
   - {target_id: ds-openfema-declarations, kind: dataset, source_id: fema,              locator: "disaster-declarations",   label: "OpenFEMA disaster declarations"}
+  - {target_id: ds-gsa-iolp-counts,       kind: dataset, source_id: gsa-buildings,     locator: "iolp-asset-counts",       label: "GSA inventory: asset counts by state (no building, address or position)"}
   - {target_id: ds-census-cbp,            kind: dataset, source_id: census-cbp,        locator: "cbp",                     label: "County Business Patterns"}

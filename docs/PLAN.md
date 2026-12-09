@@ -11,6 +11,13 @@ The audit of RegKG at a pinned commit is in [REGKG_BASELINE.md](REGKG_BASELINE.m
 Its main finding: the roadmap says 14 CFR parts are held, but RegKG now holds
 all 168 parts its catalog names, with 69,667 unreviewed candidates.
 
+## Architecture
+
+The platform is a modular monorepo: a shared core with sector and engine
+modules ([ADR 0003](adr/0003-modular-monorepo.md), [docs/architecture](architecture/README.md)).
+The backlog and acceptance criteria there take over from the step list below
+for anything architectural.
+
 ## Phase status
 
 | Phase | Roadmap exit gate | Status |
@@ -18,8 +25,8 @@ all 168 parts its catalog names, with 69,667 unreviewed candidates.
 | 0 Audit and pin | Reproducible baseline, limitations, source-rights inventory | Done: commit pinned, tests run, counts reconciled. No source's rights are confirmed in either repository |
 | 1 Sector model | Exactly 16 stable IDs, no alias collisions, deterministic validation, legacy taxonomy compatible | Done. 50 RegKG industries mapped to sectors, unreviewed |
 | 2 Planner and coverage | Shared targets become one job; dry run has no network or writes; explicit denominators | Done. Coverage reads RegKG's committed records |
-| 3 Bounded pilot | Fixtures, hashes, reproducible manifests for six sectors | Legal half exists in RegKG for 23 of 45 CFR targets. Operational datasets: not started |
-| 4 Review and usability | Reviewer gate, citation accuracy, benchmark | Review rules exist in both stores; nothing reviewed; no benchmark |
+| 3 Bounded pilot | Fixtures, hashes, reproducible manifests for six sectors | Partly. Legal half: RegKG's default branch holds 23 of 45 CFR targets (44 on its pull request 9). Datasets: 3 of 25 targets have an adapter (KEV and openFDA fetched live, EIA waiting for a key); 3 of 57 sources approved |
+| 4 Review and usability | Reviewer gate, citation accuracy, benchmark | Review rules exist in both stores; nothing reviewed; `cii evaluate` runs a synthetic gold set and a citation audit, no reviewed benchmark |
 | 5-8 | Expansion, entities, analytics, production | Not started |
 
 ## What was built first, and why
@@ -37,12 +44,12 @@ breadth". That needs no network and no RegKG, so it came first:
 
 ## Next steps, in order
 
-1. **Owner: merge or discard RegKG branch `claude/readme-corpus-refresh`**,
-   which corrects the last four README passages that described 14 parts.
-2. **Owner: decide which of the 22 CFR targets not held by RegKG to ingest**
-   (`cii regkg-status` lists them). None is in RegKG's catalog, so each must
-   be added there before `add-part` can load it. This repository
-   will not fetch law.
+1. **Owner: merge RegKG pull requests 8 and 9** (README corrections, then
+   the 21 added parts). Until 9 is merged, `cii regkg-status` against
+   RegKG's default branch still shows 22 targets not held.
+2. **Owner: run `add-part` in the main RegKG store** for the 21 added parts,
+   so their text is held there, and decide whether RegKG should accept
+   hyphenated part numbers (41 CFR 102-74 is the one target left out).
 3. ~~Make the planner RegKG-aware~~ Done: law jobs are `held`, `regkg_resume`
    or `regkg_ingest`; only dataset jobs count as fetches here.
 4. **Owner: decide on the remaining source review packets** in
@@ -51,7 +58,10 @@ breadth". That needs no network and no RegKG, so it came first:
    day (catalog 2026.12.04, 1,814 entries, one request; the raw file is kept
    locally and not committed). openFDA enforcement was fetched live
    once without a key (300 records, a sample). The EIA adapter is written
-   and waits for a key. The EPA sources have
+   and waits for a key. Both fetched datasets load into the evidence store
+   as unreviewed candidates (`cii load`), and `cii changes --raw` lists their
+   records dated in the window beside the CFR changes. openFDA recall status
+   is deliberately not loaded or compared, following the source's caution. The EPA sources have
    no data licence on the pages read, and EPA's general page speaks of
    non-commercial use: settle that before a paid product. NVD, CMS and BTS
    documentation could not be read automatically.
@@ -60,7 +70,7 @@ breadth". That needs no network and no RegKG, so it came first:
    host allowlist on every hop, size and request caps, hashed raw store,
    manifest, resume. The CISA KEV adapter is written from the published schema and
    tested on a synthetic file. **Still needed:** adapters for the other pilot
-   datasets; EPA FRS and ECHO need one real response or fuller documentation.
+   datasets. EPA FRS now reads EPA's bulk file and has run live; ECHO needs a confirmed endpoint.
 6. ~~Chemical data model~~ Done: `FacilityRecord` is the shape an adapter
    emits; loading creates entities and candidate edges and facts.
    **Still needed:** real records (after step 4), and a person to propose

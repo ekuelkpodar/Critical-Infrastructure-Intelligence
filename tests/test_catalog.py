@@ -37,13 +37,16 @@ def test_sector_catalog_milestone(cat):
         assert p.required_facts and p.known_gaps and p.sources and p.targets
 
 
-APPROVED_SOURCES = {"cisa-kev", "eia", "openfda"}  # docs/source-review, Decisions
+VERIFIED_SOURCES = {"cisa-kev", "eia", "openfda", "epa-frs", "nvd", "epa-echo", "epa-sdwis", "fdic-bankfind", "cms-provider-data", "bts", "census-cbp", "fema", "nrc-adams", "usaspending", "gsa-buildings", "usace-nid", "fcc-opendata"}      # docs/source-review, Decisions
+RESEARCH_ONLY = {"epa-frs", "epa-tri", "epa-echo", "epa-rmp", "epa-sdwis", "fdic-bankfind", "cms-provider-data", "bts", "census-cbp", "fema", "nrc-adams", "usaspending", "gsa-buildings", "usace-nid", "fcc-opendata"}     # rights approved with a use limit
 
 
 def test_only_the_sources_the_owner_approved_have_left_candidate(cat):
     # Each promotion is a recorded decision by a person; the data must not claim more.
-    assert {s.source_id for s in cat.sources.values() if s.status.value != "candidate"} == APPROVED_SOURCES
-    assert {s.source_id for s in cat.sources.values() if s.rights_status != "unreviewed"} == APPROVED_SOURCES
+    assert {s.source_id for s in cat.sources.values() if s.status.value != "candidate"} == VERIFIED_SOURCES
+    assert {s.source_id for s in cat.sources.values() if s.rights_status != "unreviewed"} == VERIFIED_SOURCES | RESEARCH_ONLY
+    assert {s.source_id for s in cat.sources.values() if s.use_limit} == RESEARCH_ONLY
+    assert all("non-commercial" in cat.sources[s].use_limit for s in RESEARCH_ONLY)
     assert all(t.status == "candidate" for t in cat.targets.values())
     assert all(l.relevance == "candidate" for p in cat.profiles.values() for l in p.targets)
 

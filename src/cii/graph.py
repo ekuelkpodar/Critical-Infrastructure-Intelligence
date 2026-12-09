@@ -8,38 +8,13 @@ from __future__ import annotations
 
 import json
 
+from .ontology import ACTIVE, HUMAN_ONLY, REF_KINDS
 from .store import EvidenceStore
 
-ENTITY_KINDS = {
-    "organization", "facility", "asset", "process", "chemical", "product", "service", "technology",
-    "permit", "incident", "inspection", "enforcement_action", "hazard", "control",
-}
-# Things identified elsewhere and referenced by id, not minted here.
-REF_KINDS = {"provision", "activity", "jurisdiction", "literal"}
-
-# predicate -> (allowed subject kinds, allowed object kinds)
-PREDICATES: dict[str, tuple[set[str], set[str]]] = {
-    "OPERATES":             ({"organization"}, {"facility", "asset"}),
-    "LOCATED_IN":           ({"facility", "asset"}, {"jurisdiction"}),
-    "PERFORMS_ACTIVITY":    ({"organization", "facility"}, {"activity"}),
-    "HAS_PROCESS":          ({"facility"}, {"process"}),
-    "HANDLES":              ({"process", "facility"}, {"chemical", "product"}),
-    "USES_TECHNOLOGY":      ({"facility", "process", "asset"}, {"technology"}),
-    "SUPPLIES":             ({"organization", "facility"}, {"organization", "facility"}),
-    "DEPENDS_ON":           ({"facility", "asset", "organization"}, {"facility", "asset", "organization", "service"}),
-    "HOLDS_PERMIT":         ({"facility"}, {"permit"}),
-    "HAD_INCIDENT":         ({"facility", "asset"}, {"incident"}),
-    "INSPECTED_BY":         ({"facility"}, {"inspection"}),
-    "NAMED_IN":             ({"facility", "organization"}, {"enforcement_action"}),  # neutral: says nothing of outcome
-    "ALLEGED_IN":           ({"facility", "organization"}, {"enforcement_action"}),  # an allegation only
-    "FOUND_IN":             ({"facility", "organization"}, {"inspection", "enforcement_action"}),  # a finding
-    "DISPOSED_AS":          ({"enforcement_action"}, {"literal"}),                   # a final outcome
-    "CONTROL_ADDRESSES":    ({"control"}, {"hazard"}),
-    "SAME_AS":              (ENTITY_KINDS, ENTITY_KINDS),                            # an identity claim, reviewed like any other
-    "RELEVANT_TO_ACTIVITY": ({"provision"}, {"activity"}),                           # relevance, never applicability
-}
-# Judgements only a person may propose; software may not generate them.
-HUMAN_ONLY = {"RELEVANT_TO_ACTIVITY", "SAME_AS"}
+# The vocabulary lives in cii.ontology: a shared core plus extensions that sector and engine
+# modules register. These names are the live, combined view and are kept for existing callers.
+ENTITY_KINDS = ACTIVE.kinds          # kind -> owner; membership tests work as before
+PREDICATES = ACTIVE.predicates       # predicate -> (subject kinds, object kinds)
 STATUSES = ("candidate", "reviewed", "approved", "rejected")
 MAX_DEPTH, MAX_EDGES = 3, 500
 
@@ -53,6 +28,11 @@ def ref(kind: str, value: str) -> str:
     if kind not in REF_KINDS:
         raise GraphError(f"unknown reference kind {kind!r}")
     return f"{kind}:{value}"
+
+
+def _modules_loaded() -> None:
+    from . import modules
+    modules.load_all()   # extensions are part of the vocabulary; make sure they are registered
 
 
 def kind_of(store: EvidenceStore, node: str) -> str:
@@ -71,6 +51,7 @@ def propose_edge(store: EvidenceStore, subject: str, predicate: str, object: str
                  artifact_id: str, evidence: str, observed_at: str, jurisdiction: str, method: str,
                  created_by: str, valid_from: str | None = None, valid_to: str | None = None) -> str:
     """Record a candidate edge after checking it against the vocabulary."""
+    _modules_loaded()
     if predicate not in PREDICATES:
         raise GraphError(f"unknown predicate {predicate!r}")
     subjects, objects = PREDICATES[predicate]

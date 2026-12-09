@@ -52,7 +52,9 @@ def test_all_sectors_reverse_mapping_is_complete(cat):
 def test_only_jobs_on_approved_sources_are_ready(cat):
     plan = build_plan(cat, sorted(cat.profiles))
     ready = {j["source_id"] for j in plan["jobs"] if j.get("readiness") == "ready"}
-    assert ready <= {"cisa-kev", "eia", "openfda"} and plan["readiness"]["ready"] == 3
+    # "ready" means the source is verified with rights approved; it does not mean an adapter exists.
+    assert ready == {"cisa-kev", "eia", "openfda", "epa-frs", "nvd", "epa-echo", "epa-sdwis", "fdic-bankfind",
+                     "cms-provider-data", "bts", "census-cbp", "fema", "nrc-adams", "usaspending", "gsa-buildings", "usace-nid", "fcc-opendata"} and plan["readiness"]["ready"] == 19
 
 
 def test_dry_run_makes_no_network_requests_or_writes(monkeypatch, tmp_path, capsys):

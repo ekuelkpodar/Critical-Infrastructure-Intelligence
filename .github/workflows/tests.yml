@@ -18,3 +18,4 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: cii validate
       - run: pytest -q
+      - run: cii evaluate

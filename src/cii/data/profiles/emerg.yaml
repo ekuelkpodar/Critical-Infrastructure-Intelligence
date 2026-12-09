@@ -36,6 +36,8 @@ sources:
   role: registry_operator
 - source_id: fema
   role: funder
+- source_id: fema-nri
+  role: funder
 - source_id: nhtsa
   role: regulator
 - source_id: osha

@@ -1,0 +1,126 @@
+{
+ "_note": "SYNTHETIC TEST FILE - not NVD data",
+ "0": {
+  "resultsPerPage": 2,
+  "startIndex": 0,
+  "totalResults": 2,
+  "format": "NVD_CVE",
+  "version": "2.0",
+  "timestamp": "2026-01-05T00:00:00.000",
+  "vulnerabilities": [
+   {
+    "cve": {
+     "id": "CVE-1999-00001",
+     "sourceIdentifier": "synthetic@example.invalid",
+     "published": "2026-01-01T10:00:00.000",
+     "lastModified": "2026-01-04T12:30:00.000",
+     "vulnStatus": "Analyzed",
+     "descriptions": [
+      {
+       "lang": "en",
+       "value": "Synthetic description that must be dropped."
+      }
+     ],
+     "metrics": {
+      "cvssMetricV31": [
+       {
+        "source": "synthetic@example.invalid",
+        "type": "Primary",
+        "cvssData": {
+         "version": "3.1",
+         "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+         "baseScore": 9.8,
+         "baseSeverity": "CRITICAL"
+        },
+        "exploitabilityScore": 3.9,
+        "impactScore": 5.9
+       }
+      ],
+      "cvssMetricV2": [
+       {
+        "source": "synthetic@example.invalid",
+        "type": "Primary",
+        "cvssData": {
+         "version": "2.0",
+         "vectorString": "AV:N/AC:L/Au:N/C:C/I:C/A:C",
+         "baseScore": 10.0
+        },
+        "baseSeverity": "HIGH"
+       }
+      ]
+     },
+     "weaknesses": [
+      {
+       "source": "synthetic@example.invalid",
+       "type": "Primary",
+       "description": [
+        {
+         "lang": "en",
+         "value": "CWE-000"
+        }
+       ]
+      }
+     ],
+     "configurations": [
+      {
+       "nodes": [
+        {
+         "operator": "OR",
+         "negate": false,
+         "cpeMatch": [
+          {
+           "vulnerable": true,
+           "criteria": "cpe:2.3:h:fictional_vendor:imaginary_router:-:*:*:*:*:*:*:*",
+           "matchCriteriaId": "X"
+          },
+          {
+           "vulnerable": true,
+           "criteria": "cpe:2.3:o:fictional_vendor:imaginary_router_firmware:*:*:*:*:*:*:*:*",
+           "versionEndExcluding": "9.9"
+          },
+          {
+           "vulnerable": false,
+           "criteria": "cpe:2.3:h:fictional_vendor:not_vulnerable:-:*:*:*:*:*:*:*"
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "references": [
+      {
+       "url": "https://example.invalid/must-be-dropped",
+       "source": "synthetic"
+      }
+     ]
+    }
+   },
+   {
+    "cve": {
+     "id": "CVE-1999-00002",
+     "sourceIdentifier": "synthetic@example.invalid",
+     "published": "2026-01-02T10:00:00.000",
+     "lastModified": "2026-01-02T10:00:00.000",
+     "vulnStatus": "Awaiting Analysis",
+     "descriptions": [
+      {
+       "lang": "en",
+       "value": "Synthetic."
+      }
+     ],
+     "metrics": {},
+     "references": []
+    }
+   }
+  ]
+ },
+ "2000": {
+  "resultsPerPage": 0,
+  "startIndex": 2000,
+  "totalResults": 2,
+  "format": "NVD_CVE",
+  "version": "2.0",
+  "timestamp": "2026-01-05T00:00:06.000",
+  "vulnerabilities": []
+ }
+}

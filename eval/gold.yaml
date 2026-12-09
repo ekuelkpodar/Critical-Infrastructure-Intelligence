@@ -1,0 +1,293 @@
+# Gold questions for `cii evaluate`.
+#
+# The corpus is the synthetic fixtures under tests/fixtures: hand-written records
+# that describe nothing real. Answers are known because the fixtures were written
+# by hand. This is a regression check. It is NOT a reviewed benchmark over real
+# data: that needs a reviewer, and the project has none yet.
+#
+# expect: a value, a list of nodes (edge questions), {several: [...]} for a fact
+# with more than one value on record, or "unknown" when the platform must not answer.
+schema: cii.eval/1
+title: Synthetic regression set
+corpus_is: synthetic
+corpus:
+  - {target_id: ds-cisa-kev, file: ../tests/fixtures/synthetic_kev.json}
+  - {target_id: ds-openfda-enforcement, file: ../tests/fixtures/synthetic_openfda.json, split_by_path: true}
+  - {target_id: ds-eia-open-data, file: ../tests/fixtures/synthetic_eia.json}
+  - {target_id: ds-epa-frs-facilities, file: ../tests/fixtures/synthetic_frs.zip}
+  - {target_id: ds-nvd-cve, file: ../tests/fixtures/synthetic_nvd.json, split_by_query: startIndex}
+  - {target_id: ds-epa-echo-facilities, file: ../tests/fixtures/synthetic_echo.zip}
+  - {target_id: ds-epa-echo-cases, file: ../tests/fixtures/synthetic_echo_cases.zip}
+  - {target_id: ds-epa-sdwis-systems, file: ../tests/fixtures/synthetic_sdwis.zip}
+  - {target_id: ds-fdic-institutions, file: ../tests/fixtures/synthetic_fdic.json}
+  - {target_id: ds-cms-provider-data, file: ../tests/fixtures/synthetic_cms_hospitals.json}
+  - {target_id: ds-bts-ntad, file: ../tests/fixtures/synthetic_bts_aviation.json, split_by_query: returnCountOnly}
+  - {target_id: ds-census-cbp, file: ../tests/fixtures/synthetic_cbp.zip}
+  - {target_id: ds-openfema-declarations, file: ../tests/fixtures/synthetic_openfema.json}
+  - {target_id: ds-nrc-public-records, file: ../tests/fixtures/synthetic_nrc_reactors.html}
+  - {target_id: ds-usaspending-awards, file: ../tests/fixtures/synthetic_usaspending.json, split_by_path: true}
+  - {target_id: ds-usace-nid, file: ../tests/fixtures/synthetic_nid_summaries.json, split_by_path: true}
+  - {target_id: ds-fcc-area-table-2021, file: ../tests/fixtures/synthetic_fcc_area.json, split_by_query: "$limit"}
+  - {target_id: ds-gsa-iolp-counts, file: ../tests/fixtures/synthetic_gsa_counts.json, split_by_query: returnCountOnly}
+  - {target_id: ds-usaspending-naics, file: ../tests/fixtures/synthetic_usaspending_naics.json, split_by_body: page}
+questions:
+  # --- cyber engine (CISA KEV) ---
+  - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
+  - {id: kev-due-2, ask: fact, entity: [vulnerability, cve, CVE-1999-00002], key: cisa_due_date, expect: "2026-01-23"}
+  - {id: kev-affects-1, ask: edge, entity: [vulnerability, cve, CVE-1999-00001], predicate: AFFECTS,
+     expect: [[product, cisa-kev-product, Fictional Vendor/Imaginary Router]]}
+  - {id: kev-vendor-products, ask: edge, direction: in, entity: [organization, cisa-kev-vendor, Fictional Vendor], predicate: PRODUCED_BY,
+     expect: [[product, cisa-kev-product, Fictional Vendor/Imaginary Router], [product, cisa-kev-product, Fictional Vendor/Imaginary Switch]]}
+  - {id: kev-ransomware-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: known_ransomware_campaign_use_as_reported, expect: "Unknown",
+     why: "The source's own word is 'Unknown'; that is its answer, not ours."}
+  - {id: kev-ransomware-2-absent, ask: fact, entity: [vulnerability, cve, CVE-1999-00002], key: known_ransomware_campaign_use_as_reported, expect: unknown,
+     why: "The source left the field out for this entry."}
+  - {id: kev-not-listed, ask: fact, entity: [vulnerability, cve, CVE-1999-99999], key: listed_in_cisa_kev_on, expect: unknown,
+     why: "Not in the corpus. Absence from a held copy is not a finding that it is unlisted."}
+  - {id: nvd-status-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: nvd_status_as_published, expect: Analyzed}
+  - {id: nvd-cvss-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: nvd_cvss_as_published,
+     expect: {several: [
+       {version: "3.1", source: synthetic@example.invalid, type: Primary, baseScore: 9.8, baseSeverity: CRITICAL, vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"},
+       {version: "2.0", source: synthetic@example.invalid, type: Primary, baseScore: 10.0, baseSeverity: HIGH, vectorString: "AV:N/AC:L/Au:N/C:C/I:C/A:C"}]},
+     why: "Two scoring versions are published; both are kept, neither is chosen."}
+  - {id: nvd-cvss-2-not-scored, ask: fact, entity: [vulnerability, cve, CVE-1999-00002], key: nvd_cvss_as_published, expect: unknown,
+     why: "NVD has not scored it. No score is not a low score."}
+  - {id: nvd-description-never-loaded, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: nvd_description, expect: unknown,
+     why: "Descriptions and reference links are deliberately not kept."}
+  # --- health sector (openFDA enforcement) ---
+  - {id: fda-class, ask: fact, entity: [recall, openfda-recall, X-DR-0001-1999], key: classification_as_reported, expect: "Class II"}
+  - {id: fda-category, ask: fact, entity: [recall, openfda-recall, X-DE-0002-1999], key: category, expect: device}
+  - {id: fda-report-date, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: report_date, expect: "19990201"}
+  - {id: fda-firm-recalls, ask: edge, entity: [organization, openfda-firm, Synthetic Firm 1 (test data)], predicate: NAMED_IN,
+     expect: [[recall, openfda-recall, X-DR-0001-1999], [recall, openfda-recall, X-DE-0001-1999], [recall, openfda-recall, X-FO-0001-1999]]}
+  - {id: fda-status-never-loaded, ask: fact, entity: [recall, openfda-recall, X-DR-0001-1999], key: status, expect: unknown,
+     why: "Lifecycle fields are deliberately not loaded: the source says its recall data should not drive alerts."}
+  - {id: fda-termination-never-loaded, ask: fact, entity: [recall, openfda-recall, X-DR-0001-1999], key: termination_date, expect: unknown}
+  - {id: fda-no-such-recall, ask: fact, entity: [recall, openfda-recall, X-DR-9999-1999], key: classification_as_reported, expect: unknown}
+  # --- energy sector (EIA) ---
+  - {id: eia-fuel-a, ask: edge, entity: [facility, eia-plant, "99991"], predicate: USES_FUEL, expect: [[fuel, eia-fuel, NG]]}
+  - {id: eia-state-b, ask: edge, entity: [facility, eia-plant, "99992"], predicate: LOCATED_IN, expect: ["jurisdiction:US-ZZ"]}
+  - {id: eia-generation-a, ask: fact, entity: [facility, eia-plant, "99991"], key: net_generation_as_reported,
+     expect: {fuel: NG, period: "1999", units: megawatthours, value: "123.4"}}
+  - {id: eia-generation-b-null, ask: fact, entity: [facility, eia-plant, "99992"], key: net_generation_as_reported, expect: unknown,
+     why: "The source gave null. Null is not zero."}
+  # --- chemical sector (EPA FRS) ---
+  - {id: frs-state, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: LOCATED_IN, expect: ["jurisdiction:US-DE"]}
+  - {id: frs-city-a, ask: fact, entity: [facility, epa-frs, "990000000001"], key: city_as_reported, expect: TESTVILLE}
+  - {id: frs-programs-a, ask: fact, entity: [facility, epa-frs, "990000000001"], key: listed_under_program_id,
+     expect: {several: [{id: DET000000001, program: RCRAINFO}, {id: 00000DETST1, program: TRIS}]}}
+  - {id: frs-naics-a, ask: fact, entity: [facility, epa-frs, "990000000001"], key: naics_code_as_listed,
+     expect: {several: [{code: "999991", program: TRIS, id: 00000DETST1}, {code: "999992", program: RCRAINFO, id: DET000000001}]},
+     why: "Two program systems list different codes; both are kept, neither is chosen."}
+  - {id: frs-naics-b-none, ask: fact, entity: [facility, epa-frs, "990000000002"], key: naics_code_as_listed, expect: unknown,
+     why: "No program system lists an industry code for it."}
+  - {id: frs-city-b-blank, ask: fact, entity: [facility, epa-frs, "990000000002"], key: city_as_reported, expect: unknown,
+     why: "The source left the city blank."}
+  - {id: frs-coordinates-b-blank, ask: fact, entity: [facility, epa-frs, "990000000002"], key: coordinates_as_reported, expect: unknown}
+  - {id: frs-outside-pilot, ask: fact, entity: [facility, epa-frs, "990000000003"], key: city_as_reported, expect: unknown,
+     why: "In the file but outside the pilot scope (no TRI link), so never loaded."}
+  - {id: frs-handles-not-claimed, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: HANDLES, expect: unknown,
+     why: "FRS identifies a facility. It says nothing about what the facility handles."}
+  - {id: frs-same-as-not-claimed, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: SAME_AS, expect: unknown,
+     why: "Identity across systems is a person's judgement; no loader may propose it."}
+  - {id: frs-relevance-not-claimed, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: RELEVANT_TO_ACTIVITY, expect: unknown,
+     why: "No loader may say a rule is relevant to a facility."}
+  - {id: echo-status-a, ask: fact, entity: [facility, epa-frs, "990000000001"], key: echo_compliance_status_as_reported, expect: Violation Identified,
+     why: "EPA's own status word, repeated as reported; not a finding by the platform."}
+  - {id: echo-formal-a-zero, ask: fact, entity: [facility, epa-frs, "990000000001"], key: echo_formal_enforcement_actions_last_5_years_as_reported, expect: "0",
+     why: "The source gives zero. A zero the source states is a value."}
+  - {id: echo-inspections-b-blank, ask: fact, entity: [facility, epa-frs, "990000000002"], key: echo_inspections_last_5_years_as_reported, expect: unknown,
+     why: "The source left it blank. Blank is not zero."}
+  - {id: case-names-facility, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: NAMED_IN,
+     expect: [[enforcement_action, epa-icis-case, 99-1999-0001]],
+     why: "Neutral: the case names the facility. It says nothing of fault or outcome."}
+  - {id: case-outcome-on-the-case, ask: edge, entity: [enforcement_action, epa-icis-case, 99-1999-0001], predicate: DISPOSED_AS,
+     expect: ["literal:Final Order With Penalty"]}
+  - {id: case-open-has-no-outcome, ask: edge, entity: [enforcement_action, epa-icis-case, 99-1999-0002], predicate: DISPOSED_AS, expect: unknown,
+     why: "EPA records no outcome yet. An open case is not a lost one."}
+  - {id: case-nothing-alleged-against-facility, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: ALLEGED_IN, expect: unknown,
+     why: "The file does not say what was alleged against which facility, so no allegation is asserted."}
+  - {id: case-nothing-found-against-facility, ask: edge, entity: [facility, epa-frs, "990000000001"], predicate: FOUND_IN, expect: unknown}
+  - {id: case-status, ask: fact, entity: [enforcement_action, epa-icis-case, 99-1999-0002], key: case_status_as_reported, expect: Complaint Filed/AO Issued}
+  - {id: case-name-never-loaded, ask: fact, entity: [enforcement_action, epa-icis-case, 99-1999-0001], key: case_name, expect: unknown,
+     why: "A case name can be a person's name; it is not read."}
+  - {id: case-outside-pilot, ask: fact, entity: [enforcement_action, epa-icis-case, 99-1999-0003], key: case_status_as_reported, expect: unknown}
+  # --- across sectors ---
+  - {id: cross-eia-plant-is-not-an-frs-facility, ask: fact, entity: [facility, epa-frs, "99991"], key: city_as_reported, expect: unknown,
+     why: "An EIA plant code is not an FRS registry id; namespaces are never mixed."}
+  # --- water sector (EPA SDWIS inventory) ---
+  - {id: sdwis-type-1, ask: fact, entity: [water_system, epa-pwsid, DE9990001], key: pws_type_code_as_reported, expect: CWS}
+  - {id: sdwis-population-1-latest-quarter, ask: fact, entity: [water_system, epa-pwsid, DE9990001], key: population_served_as_reported, expect: "25000",
+     why: "Two quarters are in the file. Only the newest is read; the older figure is not merged in."}
+  - {id: sdwis-source-2, ask: fact, entity: [water_system, epa-pwsid, DE9990002], key: primary_source_code_as_reported, expect: GW}
+  - {id: sdwis-population-3-blank, ask: fact, entity: [water_system, epa-pwsid, DE9990003], key: population_served_as_reported, expect: unknown,
+     why: "The source left it blank. Blank is not zero."}
+  - {id: sdwis-source-4-blank, ask: fact, entity: [water_system, epa-pwsid, DE9990004], key: primary_source_code_as_reported, expect: unknown}
+  - {id: sdwis-contact-never-loaded, ask: fact, entity: [water_system, epa-pwsid, DE9990001], key: admin_name, expect: unknown,
+     why: "The administrative contact is a person. It is never read."}
+  - {id: sdwis-other-state-not-in-pilot, ask: fact, entity: [water_system, epa-pwsid, PA9990005], key: pws_type_code_as_reported, expect: unknown,
+     why: "Outside the pilot. Not held is not the same as not existing."}
+  - {id: sdwis-older-quarter-only, ask: fact, entity: [water_system, epa-pwsid, DE9990009], key: pws_type_code_as_reported, expect: unknown,
+     why: "Listed only in an older quarter; the newest snapshot does not list it, and nothing is inferred about why."}
+  # --- financial services sector (FDIC BankFind) ---
+  - {id: fdic-class-1, ask: fact, entity: [organization, fdic-cert, "990001"], key: institution_class_code_as_reported, expect: "N"}
+  - {id: fdic-regulator-2, ask: fact, entity: [organization, fdic-cert, "990002"], key: primary_federal_regulator_code_as_reported, expect: FDIC}
+  - {id: fdic-assets-1, ask: fact, entity: [organization, fdic-cert, "990001"], key: total_assets_thousand_usd_as_reported,
+     expect: {value: 25000000, report_date: "09/30/1999"}, why: "An amount is kept with its report date and unit, never alone."}
+  - {id: fdic-assets-3-not-reported, ask: fact, entity: [organization, fdic-cert, "990003"], key: total_assets_thousand_usd_as_reported, expect: unknown,
+     why: "The source gave no figure. No figure is not zero."}
+  - {id: fdic-holder-1, ask: edge, entity: [organization, fdic-cert, "990001"], predicate: HELD_BY, expect: [[organization, fed-rssd, "9900100"]]}
+  - {id: fdic-holder-2-none, ask: edge, entity: [organization, fdic-cert, "990002"], predicate: HELD_BY, expect: unknown,
+     why: "The FDIC writes 0 where it records no top holder. No holder on record is not proof of independence."}
+  - {id: fdic-address-never-loaded, ask: fact, entity: [organization, fdic-cert, "990003"], key: street_address, expect: unknown,
+     why: "Street and web addresses are not requested or kept."}
+  - {id: fdic-closed-4, ask: fact, entity: [organization, fdic-cert, "990004"], key: fdic_active_flag_as_reported, expect: 0}
+  # --- health sector (CMS Hospital General Information) ---
+  - {id: cms-type-1, ask: fact, entity: [facility, cms-ccn, "990001"], key: hospital_type_as_reported, expect: Acute Care Hospitals}
+  - {id: cms-ownership-3, ask: fact, entity: [facility, cms-ccn, "990003"], key: hospital_ownership_as_reported, expect: Proprietary}
+  - {id: cms-rating-1, ask: fact, entity: [facility, cms-ccn, "990001"], key: cms_overall_rating_as_reported, expect: "4"}
+  - {id: cms-rating-2-not-available, ask: fact, entity: [facility, cms-ccn, "990002"], key: cms_overall_rating_as_reported, expect: Not Available,
+     why: "CMS's own words for a hospital it does not rate; that is its answer, not ours."}
+  - {id: cms-rating-4-blank, ask: fact, entity: [facility, cms-ccn, "99000F"], key: cms_overall_rating_as_reported, expect: unknown,
+     why: "The source left the field blank. Blank is not a rating."}
+  - {id: cms-birthing-2-blank, ask: fact, entity: [facility, cms-ccn, "990002"], key: birthing_friendly_designation_as_reported, expect: unknown,
+     why: "Blank is not 'no'."}
+  - {id: cms-address-never-loaded, ask: fact, entity: [facility, cms-ccn, "990001"], key: address, expect: unknown,
+     why: "Street address and telephone number are deliberately not requested or kept."}
+  - {id: cms-not-in-pilot, ask: fact, entity: [facility, cms-ccn, "390001"], key: hospital_type_as_reported, expect: unknown,
+     why: "Not in the corpus. Absence from a held copy is not a finding that there is no such hospital."}
+  # --- transportation sector (BTS NTAD Aviation Facilities) ---
+  - {id: bts-site-type-3, ask: fact, entity: [facility, faa-site, "99002."], key: site_type_code_as_reported, expect: H}
+  - {id: bts-tower-1, ask: fact, entity: [facility, faa-site, "99001."], key: tower_type_code_as_reported, expect: ATCT}
+  - {id: bts-part139-1, ask: fact, entity: [facility, faa-site, "99001."], key: part_139_type_code_as_reported, expect: "I A"}
+  - {id: bts-part139-2-blank, ask: fact, entity: [facility, faa-site, "99001.1"], key: part_139_type_code_as_reported, expect: unknown,
+     why: "FAA's record is blank. Blank is not a finding that Part 139 does not apply."}
+  - {id: bts-status-4, ask: fact, entity: [facility, faa-site, "99003."], key: facility_status_code_as_reported, expect: CI}
+  - {id: bts-tower-4-blank, ask: fact, entity: [facility, faa-site, "99003."], key: tower_type_code_as_reported, expect: unknown}
+  - {id: bts-position-never-loaded, ask: fact, entity: [facility, faa-site, "99001."], key: LAT_DECIMAL, expect: unknown,
+     why: "Positions and telephone numbers are deliberately not requested or kept."}
+  - {id: bts-not-in-pilot, ask: fact, entity: [facility, faa-site, "12345."], key: site_type_code_as_reported, expect: unknown,
+     why: "Not in the corpus. Absence from a held copy is not a finding that there is no such facility."}
+  # --- economic engine (Census County Business Patterns), read by critical manufacturing ---
+  - {id: cbp-est-machinery, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/333///"], key: establishments_as_reported, expect: 40}
+  - {id: cbp-emp-machinery, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/333///"], key: employment_mid_march_as_reported, expect: 1500}
+  - {id: cbp-flag-electrical, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/335///"], key: employment_noise_flag_as_reported, expect: J}
+  - {id: cbp-emp-metals-not-available, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/331///"], key: employment_mid_march_as_reported, expect: unknown,
+     why: "The Bureau flags it N and writes a zero as a placeholder. That zero is not a figure."}
+  - {id: cbp-flag-metals, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/331///"], key: employment_noise_flag_as_reported, expect: "N"}
+  - {id: cbp-est-metals-still-reported, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/331///"], key: establishments_as_reported, expect: 7}
+  - {id: cbp-four-digit-not-held, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/3361//"], key: establishments_as_reported, expect: unknown,
+     why: "The pilot keeps the total, two-digit and three-digit levels only."}
+  - {id: cbp-other-state-not-in-pilot, ask: fact, entity: [industry_statistic, census-cbp, "2023/42/336///"], key: establishments_as_reported, expect: unknown,
+     why: "Not in the pilot. Absence from a held copy is not a finding."}
+  # --- commercial facilities, read from the economic engine's cells ---
+  - {id: cbp-est-retail, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/44----"], key: establishments_as_reported, expect: 3700}
+  - {id: cbp-emp-accommodation, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/721///"], key: employment_mid_march_as_reported, expect: 4800}
+  - {id: cbp-flag-real-estate, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/531///"], key: annual_payroll_noise_flag_as_reported, expect: H}
+  - {id: cbp-payroll-arts-not-available, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/711///"], key: annual_payroll_thousand_usd_as_reported, expect: unknown,
+     why: "Flagged N by the Bureau; the zero in the file is a placeholder."}
+  - {id: cbp-casinos-not-held, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/7132//"], key: establishments_as_reported, expect: unknown,
+     why: "Gambling alone is a four-digit industry, which the pilot does not hold. The three-digit group is broader."}
+  # --- food and agriculture, read from the economic engine's cells ---
+  - {id: cbp-est-food-manufacturing, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/311///"], key: establishments_as_reported, expect: 80}
+  - {id: cbp-emp-food-stores, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/445///"], key: employment_mid_march_as_reported, expect: 13000}
+  - {id: cbp-flag-beverage-and-tobacco, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/312///"], key: employment_noise_flag_as_reported, expect: H}
+  - {id: cbp-emp-warehousing-not-available, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/493///"], key: employment_mid_march_as_reported, expect: unknown,
+     why: "Flagged N by the Bureau; the zero in the file is a placeholder."}
+  - {id: cbp-est-warehousing-still-reported, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/493///"], key: establishments_as_reported, expect: 95}
+  - {id: cbp-crop-production-not-in-source, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/111///"], key: establishments_as_reported, expect: unknown,
+     why: "County Business Patterns leaves crop production out. No cell is not a count of zero farms."}
+  - {id: cbp-animal-production-not-in-source, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/112///"], key: establishments_as_reported, expect: unknown,
+     why: "County Business Patterns leaves animal production out. No cell is not a count of zero farms."}
+  # --- communications, read from the economic engine's cells ---
+  - {id: cbp-est-telecommunications, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/517///"], key: establishments_as_reported, expect: 260}
+  - {id: cbp-flag-telecommunications, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/517///"], key: annual_payroll_noise_flag_as_reported, expect: H}
+  - {id: cbp-est-information-sector, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/51----"], key: establishments_as_reported, expect: 1100}
+  - {id: cbp-emp-broadcasting-not-available, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/515///"], key: employment_mid_march_as_reported, expect: unknown,
+     why: "Flagged N by the Bureau; the zero in the file is a placeholder."}
+  - {id: cbp-satellite-not-held, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/5174//"], key: establishments_as_reported, expect: unknown,
+     why: "Satellite carriers alone are a four-digit industry, which the pilot does not hold. The three-digit group is broader."}
+  - {id: cbp-wireless-not-held, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/5173//"], key: establishments_as_reported, expect: unknown,
+     why: "A four-digit row is in the file and is deliberately not loaded."}
+  # --- communications: FCC fixed broadband area table, June 2021 (national and state rows only) ---
+  - {id: fcc-nation-none-rural, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/nation/0/acfosw/R/N/25"], key: population_with_0_providers_as_reported, expect: 900}
+  - {id: fcc-nation-three-or-more-urban, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/nation/0/acfosw/U/N/25"], key: population_with_3_or_more_providers_as_reported, expect: 2600000}
+  - {id: fcc-state-one-provider, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/state/98/acfosw/R/N/25"], key: population_with_1_provider_as_reported, expect: 34}
+  - {id: fcc-state-zero-is-a-reported-zero, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/state/98/acfosw/U/N/25"], key: population_with_0_providers_as_reported, expect: 0}
+  - {id: fcc-as-of-kept, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/state/99/acfosw/R/T/100"], key: data_as_of_as_reported, expect: "2021-06"}
+  - {id: fcc-blank-is-not-zero, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/state/98/acfow/R/N/25"], key: population_with_1_provider_as_reported, expect: unknown,
+     why: "The row has no figure for one provider. A blank is not a zero."}
+  - {id: fcc-county-never-requested, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/county/98001/acfosw/R/N/25"], key: population_with_0_providers_as_reported, expect: unknown,
+     why: "County rows are deliberately never requested: small-area counts of people with one provider or none are not held."}
+  - {id: fcc-other-technology-not-held, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/nation/0/f/R/N/25"], key: population_with_0_providers_as_reported, expect: unknown,
+     why: "Only two technology groupings are read. Absence from a held copy is not a finding."}
+  - {id: fcc-provider-never-held, ask: fact, entity: [coverage_count, fcc-area-2021, "2021-06/nation/0/acfosw/R/N/25"], key: provider_name, expect: unknown,
+     why: "The table names no provider, and none is held."}
+  # --- emergency services sector (OpenFEMA disaster declarations) ---
+  - {id: fema-incident-1, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9901-DE], key: incident_type_as_reported, expect: Flood}
+  - {id: fema-type-2, ask: fact, entity: [disaster_declaration, fema-declaration, EM-9902-DE], key: declaration_type_as_reported, expect: EM}
+  - {id: fema-areas-1, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9901-DE], key: designated_areas_as_reported,
+     expect: [{fipsCountyCode: "001", placeCode: "99001", designatedArea: Synthetic A (County)}, {fipsCountyCode: "003", placeCode: "99003", designatedArea: Synthetic B (County)}], why: "Two rows in the source, one declaration here."}
+  - {id: fema-pa-3-false-is-an-answer, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9903-DE], key: public_assistance_program_declared_as_reported, expect: false,
+     why: "FEMA says the program was not declared. That is its answer, not a blank."}
+  - {id: fema-end-date-1-blank, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9901-DE], key: incident_end_date_as_reported, expect: unknown,
+     why: "The source gives no end date. That does not mean the incident is ongoing."}
+  - {id: fema-hash-never-loaded, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9901-DE], key: hash, expect: unknown}
+  - {id: fema-not-in-pilot, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9999-PA], key: incident_type_as_reported, expect: unknown,
+     why: "Not in the corpus. Absence from a held copy is not a finding that nothing was declared."}
+  # --- nuclear sector (NRC List of Power Reactor Units) ---
+  - {id: nrc-type-3, ask: fact, entity: [reactor_unit, nrc-docket, "05009903"], key: reactor_type_as_reported, expect: BWR}
+  - {id: nrc-licence-1, ask: fact, entity: [reactor_unit, nrc-docket, "05009901"], key: license_number_as_reported, expect: XX-1}
+  - {id: nrc-state-4, ask: fact, entity: [reactor_unit, nrc-docket, "05209904"], key: reference_town_state_as_reported, expect: YY}
+  - {id: nrc-operator-2, ask: fact, entity: [reactor_unit, nrc-docket, "05009902"], key: owner_or_operator_as_reported, expect: Synthetic Power Co. (test data)}
+  - {id: nrc-location-never-loaded, ask: fact, entity: [reactor_unit, nrc-docket, "05009901"], key: location, expect: unknown,
+     why: "The distance and town in the NRC's location text are deliberately dropped; only the state of the reference town is kept, which is not necessarily the unit's state."}
+  - {id: nrc-condition-never-held, ask: fact, entity: [reactor_unit, nrc-docket, "05009901"], key: operating_status, expect: unknown,
+     why: "The list is a list of licences. Nothing about a unit's condition is held."}
+  - {id: nrc-not-on-the-list, ask: fact, entity: [reactor_unit, nrc-docket, "05000001"], key: reactor_type_as_reported, expect: unknown,
+     why: "Not in the corpus. Absence from a held copy is not a finding about any unit."}
+  # --- economic engine (USAspending agency totals), asked by the defense industrial base sector ---
+  - {id: usa-contracts-amount, ask: fact, entity: [spending_total, usaspending, "2025/097/award-category/contracts"], key: obligated_amount_as_reported, expect: 900.25}
+  - {id: usa-idvs-reported-zero, ask: fact, entity: [spending_total, usaspending, "2025/097/award-category/idvs"], key: obligated_amount_as_reported, expect: 0.0}
+  - {id: usa-agency-transactions, ask: fact, entity: [spending_total, usaspending, "2025/097/agency"], key: transaction_count_as_reported, expect: 1234}
+  - {id: usa-sub-agency-amount, ask: fact, entity: [spending_total, usaspending, "2025/097/sub-agency/Fictional Logistics Agency (test data)"], key: obligated_amount_as_reported, expect: 300.25}
+  - {id: usa-blank-abbreviation, ask: fact, entity: [spending_total, usaspending, "2025/097/sub-agency/Example Field Activity (test data)"], key: sub_agency_abbreviation_as_reported, expect: unknown,
+     why: "The source gives a blank abbreviation. A blank is not loaded."}
+  - {id: usa-recipient-never-read, ask: fact, entity: [spending_total, usaspending, "2025/097/award-category/contracts"], key: recipient, expect: unknown,
+     why: "Totals only. No award and no recipient is ever read."}
+  - {id: usa-office-never-kept, ask: fact, entity: [spending_total, usaspending, "2025/097/sub-agency/NEVER READ OFFICE"], key: obligated_amount_as_reported, expect: unknown,
+     why: "The offices the source lists under a sub-agency are dropped."}
+  - {id: usa-outlays-not-held, ask: fact, entity: [spending_total, usaspending, "2025/097/agency"], key: outlays, expect: unknown,
+     why: "An obligation is a commitment to pay. What was paid is not held."}
+  # --- economic engine (USAspending contract totals by industry code; asked with a request body) ---
+  - {id: usa-naics-amount, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/339999"], key: obligated_amount_as_reported, expect: 5000.5}
+  - {id: usa-naics-title, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/541999"], key: naics_title_as_reported, expect: Imaginary Technical Services (test data)}
+  - {id: usa-naics-negative-kept, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/519999"], key: obligated_amount_as_reported, expect: -2.5}
+  - {id: usa-naics-second-page, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/311999"], key: obligated_amount_as_reported, expect: 7.0}
+  - {id: usa-naics-no-code-has-no-code, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/no-code-given"], key: naics_code_as_reported, expect: unknown,
+     why: "The source gave an amount with no code. Nothing identifies it, so it is not loaded and no code is made up."}
+  - {id: usa-naics-recipient-never-read, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/339999"], key: recipient, expect: unknown,
+     why: "Totals only. No award and no recipient is ever read."}
+  - {id: usa-naics-code-not-held, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/111111"], key: obligated_amount_as_reported, expect: unknown,
+     why: "Not in the corpus. A code without a total is not a total of zero."}
+  # --- government facilities sector (GSA inventory: counts only) ---
+  - {id: gsa-owned-buildings-yy, ask: fact, entity: [property_count, gsa-iolp, "YY/F/BUILDING"], key: asset_count_as_reported, expect: 7}
+  - {id: gsa-leased-buildings-zz, ask: fact, entity: [property_count, gsa-iolp, "ZZ/L/BUILDING"], key: asset_count_as_reported, expect: 5}
+  - {id: gsa-indicator-kept, ask: fact, entity: [property_count, gsa-iolp, "ZZ/F/STRUCTURE"], key: owned_or_leased_indicator_as_reported, expect: F}
+  - {id: gsa-no-state-has-no-state, ask: fact, entity: [property_count, gsa-iolp, "-/L/BUILDING"], key: state_code_as_reported, expect: unknown,
+     why: "The source counted one asset with no state recorded. The count is kept; no state is made up."}
+  - {id: gsa-address-never-requested, ask: fact, entity: [property_count, gsa-iolp, "YY/F/BUILDING"], key: street_address, expect: unknown,
+     why: "Counts only. No building, address or position is requested or held."}
+  - {id: gsa-group-not-held, ask: fact, entity: [property_count, gsa-iolp, "YY/L/LAND"], key: asset_count_as_reported, expect: unknown,
+     why: "The source returned no such group. A group that is absent is not a count of zero in this store."}
+  # --- dams sector (National Inventory of Dams: summary counts only) ---
+  - {id: nid-state-total, ask: fact, entity: [dam_count, usace-nid, "STATE/DE/total"], key: count_as_reported, expect: 5}
+  - {id: nid-nation-owner-state, ask: fact, entity: [dam_count, usace-nid, "NATION/USA/owner/state"], key: count_as_reported, expect: 8}
+  - {id: nid-reported-zero-kept, ask: fact, entity: [dam_count, usace-nid, "STATE/DE/purpose/hydro"], key: count_as_reported, expect: 0}
+  - {id: nid-category-kept, ask: fact, entity: [dam_count, usace-nid, "STATE/DE/year/undetermined"], key: category_as_reported, expect: undetermined}
+  - {id: nid-hazard-never-read, ask: fact, entity: [dam_count, usace-nid, "STATE/DE/hazard/high"], key: count_as_reported, expect: unknown,
+     why: "The summary carries counts by hazard class. They are deliberately never read."}
+  - {id: nid-emergency-plan-never-read, ask: fact, entity: [dam_count, usace-nid, "STATE/DE/eap/yes"], key: count_as_reported, expect: unknown,
+     why: "The summary carries emergency-plan counts. They are deliberately never read."}
+  - {id: nid-other-state-not-held, ask: fact, entity: [dam_count, usace-nid, "STATE/ZZ/total"], key: count_as_reported, expect: unknown,
+     why: "Only the nation and one pilot state are asked for. A state not held is not a state without dams."}

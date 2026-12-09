@@ -42,6 +42,8 @@ targets:
   priority: 2
 - target_id: ds-usaspending-awards
   priority: 2
+- target_id: ds-gsa-iolp-counts
+  priority: 2
 - target_id: ds-sam-entities
   priority: 3
 - target_id: ds-openfema-declarations

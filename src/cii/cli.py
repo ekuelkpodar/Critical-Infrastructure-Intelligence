@@ -36,8 +36,24 @@ def _select(cat, args) -> list[str]:
 
 
 def cmd_validate(cat, args):
+    from . import modules
+    problems = modules.check(cat)
+    if problems:
+        raise SystemExit("modules do not match the catalog:\n  " + "\n  ".join(problems))
     print(f"OK: taxonomy {cat.taxonomy.version}: {len(cat.sectors)} sectors, {len(cat.profiles)} profiles, "
-          f"{len(cat.sources)} sources, {len(cat.targets)} targets")
+          f"{len(cat.sources)} sources, {len(cat.targets)} targets, {len(modules.load_all())} modules")
+
+
+def cmd_modules(cat, args):
+    from . import modules
+    mods = [m.describe() for m in modules.load_all().values()]
+    if args.json:
+        return print(json.dumps({"interface": modules.INTERFACE_VERSION, "modules": mods}, indent=2))
+    print(_table([[m["module_id"], m["kind"], ",".join(m["sector_ids"]) or "all", ",".join(m["adds_kinds"]) or "-",
+                   ",".join(m["adds_predicates"] + m["widens"]) or "-", ",".join(m["datasets"]) or "-"] for m in mods],
+                 ["module", "kind", "sectors", "adds kinds", "adds or widens predicates", "datasets bound"]))
+    served = {s for m in mods for s in m["sector_ids"]}
+    print(f"\n{len(served)} of {len(cat.sectors)} sectors have a module. The rest have a profile only.")
 
 
 def cmd_list_sectors(cat, args):
@@ -53,14 +69,16 @@ def cmd_sources(cat, args):
     srcs = sorted(cat.sources.values(), key=lambda s: s.source_id)
     if args.json:
         return print(json.dumps([s.model_dump(mode="json") for s in srcs], indent=2))
-    rows = [[s.source_id, s.status.value, s.access, s.rights_status, s.adapter_status,
+    rows = [[s.source_id, s.status.value, s.access, s.rights_status + ("*" if s.use_limit else ""), s.adapter_status,
              ",".join(s.hosts) or "-", s.owner] for s in srcs]
     print(_table(rows, ["source_id", "status", "access", "rights", "adapter", "hosts", "owner"]))
+    for limit in sorted({s.use_limit for s in srcs if s.use_limit}):
+        print(f"* use limit: {limit} ({', '.join(s.source_id for s in srcs if s.use_limit == limit)})")
 
 
 def cmd_plan(cat, args):
     if not args.dry_run:
-        raise SystemExit("only --dry-run is available: collection adapters are not implemented yet")
+        raise SystemExit("only --dry-run is available here; fetch an approved dataset with: cii collect <target> --live")
     checkout = _checkout(args, required=False)
     plan = build_plan(cat, _select(cat, args), regkg.target_states(cat, checkout) if checkout else None)
     if args.json:
@@ -152,8 +170,12 @@ def cmd_changes(cat, args):
     from . import changes
     sel = _select(cat, args) if (args.sectors or args.pilot) else sorted(cat.profiles)
     try:
+        raw = None
+        if args.raw:
+            from .raw import RawStore
+            raw = RawStore(args.raw)
         rep = changes.report(cat, _checkout(args), args.since, args.until, sel,
-                             EvidenceStore(args.db) if args.db else None)
+                             EvidenceStore(args.db) if args.db else None, raw)
     except ValueError as e:
         raise SystemExit(str(e))
     if args.packet:
@@ -178,6 +200,36 @@ def cmd_changes(cat, args):
         print(_table([[p["publication_date"], p["citation"], p["part_id"], p["comments_close_on"] or "-",
                        ",".join(p["sectors"])] for p in rep["proposed_rules"]],
                      ["published", "citation", "part", "comments close", "sectors"]))
+    if rep["datasets"] is None:
+        print("\nDatasets: not looked at (pass --raw).")
+    else:
+        for t in rep["datasets"]["targets"]:
+            print(f"\n{t['label']} ({t['source_id']}), fetched {t['retrieved_at']}: {t['records_in_window']} of "
+                  f"{t['records_held']} held records dated in the window; sectors to look: {','.join(t['sectors'])}")
+            cmp = t["compared_with_the_previous_fetch"]
+            if cmp is None:
+                print("  Not compared with an earlier fetch: only one copy read by this adapter is held.")
+            else:
+                print(f"  Against the fetch of {cmp['previous_retrieved_at']}: {cmp['added']['count']} added, "
+                      f"{cmp['no_longer_listed']['count']} no longer listed, {cmp['changed']['count']} changed, "
+                      f"{cmp['unchanged']} unchanged.")
+                for label, ids in (("added", cmp["added"]["ids"]), ("no longer listed", cmp["no_longer_listed"]["ids"])):
+                    if ids:
+                        print(f"    {label}: {', '.join(ids[:10])}" + (" ..." if len(ids) > 10 else ""))
+                for item in cmp["changed"]["items"][:10]:
+                    print(f"    changed: {item['id']} ({', '.join(item['fields'])})")
+                if cmp["no_longer_listed"]["count"]:
+                    print("    No longer listed means absent from the copy fetched; it is not a finding that anything ended.")
+            cols = [k for k in ("vendorProject", "product", "category", "recalling_firm", "classification")
+                    if any(k in i for i in t["items"])]
+            if t["items"]:
+                print(_table([[i["date"], i["id"]] + [str(i.get(k, "-"))[:40] for k in cols] for i in t["items"][:15]],
+                             ["date", "id"] + cols))
+                if len(t["items"]) > 15:
+                    print(f"  ... and {t['records_in_window'] - 15} more (--json for all)")
+            print(f"  * {t['caveat']}")
+        if rep["datasets"]["not_held"]:
+            print(f"\nDatasets not fetched, so absent: {', '.join(rep['datasets']['not_held'])}")
     print()
     for c in rep["caveats"]:
         print("* " + c)
@@ -226,11 +278,78 @@ def cmd_collect(cat, args):
     return 0 if result["state"] == "complete" else 2
 
 
+def cmd_load(cat, args):
+    from . import datasets
+    from .adapters import ADAPTERS
+    from .raw import RawStore
+    try:
+        result = datasets.load(EvidenceStore(args.db), cat, RawStore(args.raw), ADAPTERS, args.target,
+                               created_by=args.actor)
+    except LookupError as e:
+        raise SystemExit(str(e))
+    print(json.dumps(result, indent=2))
+
+
+def cmd_evaluate(cat, args):
+    import tempfile
+    from . import evaluate
+    from .adapters import ADAPTERS
+    from .raw import RawStore
+    if args.audit:
+        if not (args.db and args.raw):
+            raise SystemExit("--audit needs --db and --raw")
+        out = evaluate.audit(EvidenceStore(args.db), cat, RawStore(args.raw), ADAPTERS)
+        if args.json:
+            print(json.dumps(out, indent=2))
+        else:
+            print(f"{out['assertions']} assertions re-checked against the artifacts they cite")
+            print(_table([[src, c["matches"], c["mismatch"], c["unresolved"], c["not_checkable"]]
+                          for src, c in sorted(out["by_source"].items())],
+                         ["source", "match the record", "mismatch", "artifact missing", "not checkable"]))
+            for e in out["examples"]:
+                print(f"  {e['problem']}: {e['assertion_id']} ({e['source_id']})")
+            print("\n" + ("PASS" if out["passed"] else "FAIL") + ". " + out["note"])
+        return 0 if out["passed"] else 1
+    try:
+        gold = evaluate.load_gold(args.gold)
+        with tempfile.TemporaryDirectory() as tmp:
+            store, raw = evaluate.build_corpus(gold, cat, ADAPTERS, tmp)
+            out = evaluate.run(gold, store, cat, raw, ADAPTERS)
+    except (OSError, evaluate.GoldError) as e:
+        raise SystemExit(str(e))
+    if args.json:
+        print(json.dumps(out, indent=2))
+        return 0 if out["passed"] else 1
+    o, c, d = out["outcomes"], out["citations"], out["default_view"]
+    print(f"{out['gold']} ({out['corpus_is']} corpus): {out['questions']} questions")
+    print(f"  answered correctly        {out['accuracy']['correct']} of {out['accuracy']['of']}"
+          f"  (wrong {o['wrong']}, wrongly said unknown {o['missed']})")
+    print(f"  said unknown when it must {out['abstention']['abstained']} of {out['abstention']['of']}"
+          f"  (answered without evidence {o['unsupported']})")
+    print(f"  citations                 {c['given']} given; {c['artifact_found_and_hash_verified']} artifacts verified; "
+          f"{c['match_the_source_record']} match the record; {c['carry_the_answer']} carry the answer")
+    print(f"  default view              {d['answers']} answers; {d['resting_on_unreviewed_evidence']} resting on "
+          f"unreviewed evidence")
+    for r in out["rows"]:
+        if r["outcome"] in ("wrong", "missed", "unsupported") or r["citation_problems"]:
+            print(f"  ! {r['id']}: {r['outcome']}; expected {json.dumps(r['expected'])}, got {json.dumps(r['answer'])}"
+                  + "".join(f"\n      {p}" for p in r["citation_problems"]))
+    print("\n" + ("PASS" if out["passed"] else "FAIL") + ". " + out["note"])
+    return 0 if out["passed"] else 1
+
+
 def cmd_dashboard(cat, args):
     from pathlib import Path
     from . import dashboard
-    states = EvidenceStore(args.db).target_states() if args.db else {}
-    html = dashboard.render(cat, args.as_of or date.today().isoformat(), _checkout(args, required=False), states)
+    store = EvidenceStore(args.db) if args.db else None
+    states = store.target_states() if store else {}
+    only = [cat.resolve_sector(s) for s in args.sector] if args.sector else None
+    raw = None
+    if args.raw:
+        from .raw import RawStore
+        raw = RawStore(args.raw)
+    html = dashboard.render(cat, args.as_of or date.today().isoformat(), _checkout(args, required=False), states, only,
+                            raw=raw, store=store, fixture_sources=_fixture_sources(cat, "eval/gold.yaml"))
     Path(args.out).write_text(html, encoding="utf-8")
     print(f"wrote {args.out} ({len(html)} bytes)")
 
@@ -239,7 +358,14 @@ def cmd_serve(cat, args):
     from . import api
     store = EvidenceStore(args.db) if args.db else None
     try:
-        server = api.make_server(api.Context(cat, store, _checkout(args, required=False)), args.host, args.port)
+        raw = None
+        if args.raw:
+            from .raw import RawStore
+            raw = RawStore(args.raw)
+        only = [cat.resolve_sector(s) for s in args.sector] if args.sector else None
+        server = api.make_server(api.Context(cat, store, _checkout(args, required=False), raw, only,
+                                             _fixture_sources(cat, "eval/gold.yaml")),
+                                 args.host, args.port)
     except ValueError as e:
         raise SystemExit(str(e))
     print(f"read-only API on http://{args.host}:{args.port}/v2/sectors (loopback only, Ctrl-C to stop)")
@@ -247,6 +373,104 @@ def cmd_serve(cat, args):
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+
+
+def _fixture_sources(cat, path):
+    """Which adapters the gold set runs on fixtures; None when there is no gold set to read."""
+    from . import evaluate, status
+    if not path or not os.path.exists(path):
+        return None
+    return status.fixture_sources(cat, evaluate.load_gold(path))
+
+
+def cmd_status(cat, args):
+    from . import status
+    from .adapters import ADAPTERS
+    raw = None
+    if args.raw:
+        from .raw import RawStore
+        raw = RawStore(args.raw)
+    rep = status.report(cat, ADAPTERS, _select(cat, args) if (args.sectors or args.pilot) else None,
+                        fixture_sources=_fixture_sources(cat, args.gold), raw=raw,
+                        store=EvidenceStore(args.db) if args.db else None)
+    if args.json:
+        return print(json.dumps(rep, indent=2))
+    if args.markdown:
+        return print(status.markdown(rep), end="")
+    print(_table([[s["sector_id"], s["mvp_rank"], s["module"] or "-", s["maturity"],
+                   next((l["level"] + ": " + l["evidence"] for l in s["levels"] if l["state"] != "met"), "")[:88]]
+                  for s in rep["sectors"]], ["sector", "rank", "module", "maturity", "next level, and why it is not met"]))
+    if args.verbose:
+        for s in rep["sectors"]:
+            print(f"\n{s['sector_id']}  {s['maturity']}")
+            for l in s["levels"]:
+                print(f"  {l['level']}  {l['state']:<12} {l['evidence']}")
+            print("  capabilities: " + ", ".join(f"{c['capability']}={'on' if c['enabled'] else 'off'}" for c in s["capabilities"]))
+    print("\n" + rep["note"])
+
+
+def cmd_analytics(cat, args):
+    from . import graph, modules, query
+    sid = cat.resolve_sector(args.sector)
+    mod = modules.for_sector(sid)
+    if mod is None or not mod.analytics:
+        raise SystemExit(f"sector {sid} has no analytics: " + ("its module declares none" if mod else "it has no module"))
+    if not args.analytic:
+        if args.json:
+            return print(json.dumps([a.describe() for a in mod.analytics], indent=2))
+        return print(_table([[a.analytic_id, a.title, ",".join(a.sources)] for a in mod.analytics],
+                            ["analytic", "question", "rests on"]))
+    one = next((a for a in mod.analytics if a.analytic_id == args.analytic), None)
+    if one is None:
+        raise SystemExit(f"no analytic {args.analytic!r} in sector {sid}")
+    if not args.db:
+        raise SystemExit("--db is required to answer")
+    statuses = graph.STATUSES if args.include_candidates else ("reviewed", "approved")
+    out = query.find(EvidenceStore(args.db), one.kind, one.where, one.follow, statuses, args.limit, one.count_by,
+                     sources=one.sources)
+    if args.json:
+        return print(json.dumps({"analytic": one.describe(), "answer": out}, indent=2))
+    print(one.title)
+    _print_find(out, args.limit)
+    print("\nRead this as: " + one.caveat)
+
+
+def cmd_find(cat, args):
+    from . import graph, query
+    if not args.db:
+        raise SystemExit("--db is required")
+    statuses = graph.STATUSES if args.include_candidates else ("reviewed", "approved")
+    try:
+        out = query.find(EvidenceStore(args.db), args.kind, args.where, args.follow, statuses, args.limit, args.count_by)
+    except query.QueryError as e:
+        raise SystemExit(str(e))
+    if args.json:
+        return print(json.dumps(out, indent=2))
+    _print_find(out, args.limit)
+
+
+def _print_find(out, limit):
+    def short(v):
+        return (json.dumps(v) if isinstance(v, (dict, list)) else str(v))[:70]
+    print(f"{out['matched']} {out['kind']} entities match" + (f" ({out['returned']} shown)" if out["truncated"] else "")
+          + (": " + " and ".join(out["where"]) if out["where"] else ""))
+    if out["counts"] is not None:
+        if out["count_by"] == "related":
+            print(_table([[c["entities"], c["kind"], c["label"] or c["external_id"] or c["id"]] for c in out["counts"][:limit]],
+                         ["entities", "kind", "reached by " + " then ".join(out["follow"])]))
+        else:
+            print(_table([[c["entities"], "(nothing recorded)" if c["value"] is None else c["value"]]
+                          for c in out["counts"][:limit]], ["entities", out["count_by"]]))
+    else:
+        rows = []
+        for r in out["results"]:
+            e = r["entity"]
+            rows.append([e["external_id"] or e["id"], (e["label"] or "")[:40],
+                         "; ".join(short(v) for v in {m["fact"]: m["value"] for m in reversed(r["matched"])}.values()),
+                         ", ".join((x["label"] or x["external_id"] or x["id"])[:30] for x in r.get("related", [])[:3]),
+                         ",".join(sorted({m["status"] for m in r["matched"]}))])
+        print(_table(rows, ["entity", "label", "matched value", "related", "status"]))
+    print("\n" + out["note"])
 
 
 def cmd_neighborhood(cat, args):
@@ -281,6 +505,7 @@ def main(argv: list[str] | None = None) -> int:
         return p
 
     add("validate", cmd_validate, "validate the catalog")
+    add("modules", cmd_modules, "sector and engine modules and what each adds")
     add("list-sectors", cmd_list_sectors, "show the 16-sector taxonomy")
     add("sources", cmd_sources, "show the source and rights registry")
     add("sector-plan", cmd_plan, "deduplicated collection plan", sectors=True).add_argument(
@@ -296,6 +521,7 @@ def main(argv: list[str] | None = None) -> int:
     ch.add_argument("--since", required=True, help="YYYY-MM-DD")
     ch.add_argument("--until", help="YYYY-MM-DD")
     ch.add_argument("--db", help="evidence store, to show reviewed activity links")
+    ch.add_argument("--raw", help="raw artifact store, to include what is new in fetched datasets")
     ch.add_argument("--packet", help="also write the report as a hash-stamped JSON evidence packet")
     rq = add("review-queue", cmd_review_queue, "assertions waiting for a decision")
     rq.add_argument("--db", required=True)
@@ -316,14 +542,52 @@ def main(argv: list[str] | None = None) -> int:
     col.add_argument("--max-requests", type=int, default=20)
     col.add_argument("--min-age-minutes", type=int, default=60,
                      help="do not ask a source again while the held copy is younger than this (0: always ask)")
+    ld = add("load", cmd_load, "write a fetched dataset into the evidence store as unreviewed candidates (no network)")
+    ld.add_argument("target")
+    ld.add_argument("--raw", required=True, help="raw artifact store written by collect")
+    ld.add_argument("--db", required=True, help="evidence store")
+    ld.add_argument("--actor", default="cii-loader", help="recorded as the proposer")
+    ev = add("evaluate", cmd_evaluate, "score the gold questions, or re-check a store's citations (no network)")
+    ev.add_argument("--gold", default="eval/gold.yaml", help="gold set to score (default: eval/gold.yaml)")
+    ev.add_argument("--audit", action="store_true", help="instead, re-check every assertion in --db against --raw")
+    ev.add_argument("--db", help="evidence store to audit")
+    ev.add_argument("--raw", help="raw artifact store the evidence cites")
     dash = add("dashboard", cmd_dashboard, "write a self-contained offline coverage page")
     dash.add_argument("--out", required=True)
+    dash.add_argument("--sector", action="append", help="only this sector (repeatable)")
+    dash.add_argument("--raw", help="raw artifact store, to show which datasets have been fetched")
     dash.add_argument("--db", help="evidence store with recorded target states")
     dash.add_argument("--as-of")
     srv = add("serve", cmd_serve, "local read-only /v2 API")
     srv.add_argument("--db", help="evidence store")
+    srv.add_argument("--raw", help="raw artifact store, so /v2/changes includes datasets")
+    srv.add_argument("--sector", action="append", help="serve only this sector (repeatable): one sector application")
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8765)
+    fd = add("find", cmd_find, "entities whose recorded facts meet conditions, with citations (no network)")
+    fd.add_argument("kind", help="entity kind, e.g. facility, vulnerability, enforcement_action")
+    fd.add_argument("--where", action="append", default=[], metavar="FACT[.FIELD]OP VALUE",
+                    help="e.g. 'nvd_cvss_as_published.baseScore>=9'; operators = != ^= (starts with) ~= (contains) >= <= > <")
+    fd.add_argument("--follow", action="append", default=[], metavar="PREDICATE",
+                    help="walk an edge from each match; put ~ in front to walk it backwards; repeatable")
+    fd.add_argument("--count-by", help="a fact[.field] to count matches by, or 'related' for what --follow reaches")
+    fd.add_argument("--db", help="evidence store")
+    fd.add_argument("--limit", type=int, default=25)
+    fd.add_argument("--include-candidates", action="store_true", help="also search unreviewed evidence, labelled")
+
+    st = add("status", cmd_status, "each sector's product maturity and capabilities, worked out from code and data",
+             sectors=True)
+    st.add_argument("--raw", help="raw artifact store, to measure what has been collected")
+    st.add_argument("--db", help="evidence store, to measure what has been loaded and reviewed")
+    st.add_argument("--gold", default="eval/gold.yaml", help="gold set that says which adapters run on fixtures")
+    st.add_argument("--verbose", action="store_true", help="every level with its evidence")
+    st.add_argument("--markdown", action="store_true", help="the sector matrix as a Markdown table")
+    an = add("analytics", cmd_analytics, "a sector's stored questions, answered from evidence with citations")
+    an.add_argument("sector")
+    an.add_argument("analytic", nargs="?", help="which one to answer; omit to list them")
+    an.add_argument("--db", help="evidence store")
+    an.add_argument("--limit", type=int, default=15)
+    an.add_argument("--include-candidates", action="store_true", help="also count unreviewed evidence, labelled")
     nb = add("neighborhood", cmd_neighborhood, "edges around one entity, with citations")
     nb.add_argument("entity")
     nb.add_argument("--db", help="evidence store")
