@@ -165,7 +165,7 @@ def test_three_sectors_and_one_engine_share_the_core():
     assert modules.check(load_catalog()) == []
     assert all(m.interface == modules.INTERFACE_VERSION for m in mods.values())
     # each extension term has exactly one owner, and the core is untouched
-    assert ontology.ACTIVE.kinds["recall"] == "health" and ontology.ACTIVE.kinds["fuel"] == "energy"
+    assert ontology.ACTIVE.kinds["recall"] == "recalls" and ontology.ACTIVE.kinds["fuel"] == "energy"
     assert ontology.ACTIVE.kinds["vulnerability"] == "cyber" and ontology.ACTIVE.kinds["facility"] == "core"
     assert ontology.ACTIVE.predicate_owner["NAMED_IN"] == "core" and "recall" in ontology.ACTIVE.predicates["NAMED_IN"][1]
     assert set(ontology.CORE_PREDICATES) <= set(ontology.ACTIVE.predicates)
@@ -226,7 +226,7 @@ def test_a_sector_application_serves_only_its_own_sector():
     assert api.handle(chem, "GET", "/v2/plan?sector=health")[0] == 404
     assert data(chem, "/v2/plan")["sectors"] == ["chem"]
     mods = {m["module_id"] for m in data(chem, "/v2/modules")["items"]}
-    assert mods == {"chem", "cyber", "economic"}                                       # its own module, plus shared engines
+    assert mods == {"chem", "cyber", "economic", "recalls"}                                       # its own module, plus shared engines
     sources = {s["source_id"] for s in data(chem, "/v2/sources?limit=100")["items"]}
     assert "epa-tri" in sources and "openfda" not in sources
     assert len(data(api.Context(cat), "/v2/sectors?limit=100")["items"]) == 16
@@ -237,7 +237,7 @@ def test_a_sector_application_serves_only_its_own_sector():
 def test_the_ontology_endpoint_names_each_terms_owner():
     status, body = api.handle(api.Context(load_catalog()), "GET", "/v2/ontology")
     body = body["data"]
-    assert status == 200 and body["kinds"]["recall"] == "health" and body["predicates"]["USES_FUEL"]["owner"] == "energy"
+    assert status == 200 and body["kinds"]["recall"] == "recalls" and body["predicates"]["USES_FUEL"]["owner"] == "energy"
     assert body["predicates"]["SAME_AS"]["human_only"] and json.dumps(body)
 
 

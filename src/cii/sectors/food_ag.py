@@ -16,6 +16,13 @@ facilities. The reading is this module's; it is not a classification by
 CISA, USDA, FDA or the Census Bureau, and it says nothing about whether
 any business belongs to the sector or any rule applies to it.
 
+The module also reads the recall engine's FDA enforcement reports for food:
+a bounded sample of the most recently reported, counted by FDA's
+classification, by voluntary or mandated, and by the state FDA records for
+the firm. It is not the recall list, not an alert and not a recall's
+current status. Meat, poultry and egg products are recalled by the USDA
+and are not in it.
+
 The module binds no source and names no farm, plant, store or owner.
 """
 from __future__ import annotations
@@ -70,6 +77,13 @@ GROUPS = (
 )
 
 _SRC = ("census-cbp",)
+_FDA = ("openfda",)
+_FOOD = ("category=food",)
+_RECALLS = ("Counts of the FDA food recall reports held: a bounded sample of the most recently reported, not the "
+            "recall list, so a count says nothing about how common anything is. Not an alert and not a recall's "
+            "current status; status is never loaded. Being named in a report says nothing about fault, and nothing "
+            "here says any product on a shelf is affected. FDA's reports leave out meat, poultry and egg products, "
+            "which the USDA recalls. ")
 _READ = ("County Business Patterns cells as held: a pilot of one state and one year. Counts by industry group; no "
          "business is named and none may be identified from them. The source leaves crop and animal production "
          "out, so nothing here is about farms. Matching the sector's stages to these groups is this module's own "
@@ -78,14 +92,26 @@ _READ = ("County Business Patterns cells as held: a pilot of one state and one y
 MODULE = register(Module(
     module_id="food-ag", kind="sector", version="1", sector_ids=("food-ag",),
     summary="The industry groups nearest the sector's stages (food and beverage manufacturing, wholesale, storage, "
-            "stores, food service, farm support) looked up in the economic engine's statistics. No farm counts: the "
-            "source leaves farms out. Binds no source.",
+            "stores, food service, farm support) looked up in the economic engine's statistics, with no farm counts "
+            "because the source leaves farms out; and counts over the recall engine's FDA food recall reports. "
+            "Binds no source.",
     schemas={"industry_group": IndustryGroup},
-    consumes=_SRC,
+    consumes=_SRC + _FDA,
     analytics=tuple(
         Analytic(f"{g.slug}-statistics", f"Statistics held for {g.group}, read for {' / '.join(g.stages)}",
                  kind="industry_statistic", where=(f"naics_code_as_reported={g.cbp_code}",), sources=_SRC,
                  caveat=_READ + f"This group is not the sector: it holds {g.broader_because}. Open the cell for "
                         "establishments, employment and payroll with their noise flags.")
-        for g in GROUPS),
+        for g in GROUPS) + (
+        Analytic("food-recall-reports-by-classification", "Food recall reports held, counted by FDA's classification",
+                 kind="recall", where=_FOOD, count_by="classification_as_reported", sources=_FDA,
+                 caveat=_RECALLS + "The class is FDA's, copied; it describes the report, not any firm."),
+        Analytic("food-recall-reports-by-voluntary-or-mandated", "Food recall reports held, counted by voluntary or mandated as FDA records it",
+                 kind="recall", where=_FOOD, count_by="voluntary_or_mandated_as_reported", sources=_FDA,
+                 caveat=_RECALLS + "FDA's own wording, copied. A report without it is counted apart, under no wording."),
+        Analytic("food-recall-reports-by-firm-state", "Food recall reports held, counted by the state FDA records for the firm",
+                 kind="recall", where=_FOOD, count_by="firm_state_as_reported", sources=_FDA,
+                 caveat=_RECALLS + "The state is the recalling firm's address as FDA records it, not where a product "
+                        "was made or sold. A report with no state recorded is counted apart, under no state."),
+    ),
 ))

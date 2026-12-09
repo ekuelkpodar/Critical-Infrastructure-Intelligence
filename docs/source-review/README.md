@@ -889,7 +889,7 @@ nothing, consume `census-cbp`, and say that its reading of the sector as
 those industries is its own. It would describe industries in one state and
 never a business. It needs `census-cbp` added to each sector's profile.
 
-### openFDA food recalls (`openfda`): held already; a design question
+### openFDA food recalls (`openfda`): moved to a shared recall engine 2026-12-09
 
 The approved openFDA adapter reads recall enforcement reports for drugs,
 devices and food, and 100 food records are held as a sample. The
@@ -993,6 +993,8 @@ the sector's services, not the sector.
    and every smaller area are never asked for.
 3. If the owner wants the farm side: register a NASS key.
 4. Decide separately whether `openfda` should move to a shared engine.
+   **Decided and done 2026-12-09:** the `recalls` engine owns it;
+   Healthcare and Food and Agriculture consume it.
 
 ## Decisions
 
@@ -1015,6 +1017,7 @@ the sector's services, not the sector.
 | 2026-12-09 | Census County Business Patterns (`census-cbp`) | approved for research use only, bulk file only: verified on host `www2.census.gov` ("approve Census CBP for research use") | project owner |
 | 2026-12-09 | BTS NTAD (`bts`) | a military airfield FAA lists as public-use stays in the pilot as FAA lists it ("keep Dover as FAA lists it") | project owner |
 | 2026-12-09 | FCC open data portal (`fcc-opendata`) | approved for research use only ("approve the FCC 2021 coverage table"): host `opendata.fcc.gov`, one table (`xvwq-qtaj`, June 2021), national and state rows only; no county, place, district or tribal-area row, and no complaint or licence dataset | project owner |
+| 2026-12-09 | openFDA (`openfda`) | ownership moved from the Healthcare module to a shared `recalls` engine so Food and Agriculture can read food recall reports ("move openFDA to a shared engine and add food recalls"); rights, fields and limits unchanged | project owner |
 | 2026-12-08 | BTS NTAD (`bts`) | approved for research use only: verified on host `services.arcgis.com` ("approve BTS for research use") | project owner |
 | 2026-12-08 | FDIC BankFind (`fdic-bankfind`) | approved for research use only (no reuse statement was found): verified on host `api.fdic.gov` ("approve FDIC and CMS for research use") | project owner |
 | 2026-12-08 | CMS Provider Data (`cms-provider-data`) | approved for research use only (no reuse statement was found): verified on host `data.cms.gov`; no adapter yet, so nothing is fetched | project owner |

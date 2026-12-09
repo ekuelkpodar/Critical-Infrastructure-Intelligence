@@ -1,6 +1,8 @@
 # Engine matrix
 
-The eight shared capabilities, and what exists for each. "Exists" means code
+The eight shared capabilities, and what exists for each. One more engine,
+`recalls`, is shared by two sectors and is not one of the eight; it is
+described after the table. "Exists" means code
 with tests in this repository; a plan is not listed as a capability.
 
 | # | Capability | Where it lives | What works | Real data | Not built |
@@ -13,6 +15,19 @@ with tests in this repository; a plan is not listed as a capability.
 | 6 | Scientific and technology | none | nothing | none | everything |
 | 7 | Network science and systemic risk | none | nothing | none | everything |
 | 8 | Governed agentic intelligence | none | nothing. The rule an agent would run under exists: software may propose candidates, never decide, and may not propose the two human-only judgements | none | everything |
+
+## The recall engine
+
+`engines/recalls.py` owns `openfda` and the `recall` kind: FDA recall
+enforcement reports for drugs, devices and food, and the firm each names.
+It was the Healthcare module's source until the owner decided on
+2026-12-09 to move it, so that Food and Agriculture could read the food
+reports; a sector may consume an engine's source, never another sector's.
+Healthcare and Food and Agriculture both consume it. Nothing about the
+records changed: the same 300-record sample, the same ids, no recall
+status, and never an alert. It has no capability flag of its own, because
+it is not one of the eight capabilities; a sector that consumes it shows
+`knowledge_graph` only.
 
 ## Which sector uses which
 

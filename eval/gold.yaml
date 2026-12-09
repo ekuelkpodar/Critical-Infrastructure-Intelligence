@@ -199,6 +199,14 @@ questions:
      why: "County Business Patterns leaves crop production out. No cell is not a count of zero farms."}
   - {id: cbp-animal-production-not-in-source, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/112///"], key: establishments_as_reported, expect: unknown,
      why: "County Business Patterns leaves animal production out. No cell is not a count of zero farms."}
+  # --- food and agriculture: FDA food recall reports, read from the recall engine ---
+  - {id: fda-food-class, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: classification_as_reported, expect: "Class II"}
+  - {id: fda-food-category, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: category, expect: food}
+  - {id: fda-food-voluntary, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: voluntary_or_mandated_as_reported, expect: "Voluntary: Firm initiated"}
+  - {id: fda-food-status-never-loaded, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: status, expect: unknown,
+     why: "Recall status is deliberately not loaded, so nothing here can say whether a food recall is still open."}
+  - {id: fda-food-no-such-recall, ask: fact, entity: [recall, openfda-recall, X-FO-9999-1999], key: classification_as_reported, expect: unknown,
+     why: "A bounded sample is held. Absence from it is not a finding that no such recall exists."}
   # --- communications, read from the economic engine's cells ---
   - {id: cbp-est-telecommunications, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/517///"], key: establishments_as_reported, expect: 260}
   - {id: cbp-flag-telecommunications, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/517///"], key: annual_payroll_noise_flag_as_reported, expect: H}

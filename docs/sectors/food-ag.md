@@ -59,7 +59,31 @@ H medium, J high.
 | support activities for agriculture and forestry | 27 | 147 | 11,078 | H, H |
 | agriculture, forestry, fishing and hunting (covered part) | 38 | 164 | 11,879 | H, H |
 
+## FDA food recall reports
+
+Read from the **recall engine**, which holds openFDA's enforcement reports
+(moved there from the Healthcare module by the owner's decision,
+2026-12-09). Three questions count the food reports held:
+`food-recall-reports-by-classification`,
+`food-recall-reports-by-voluntary-or-mandated`,
+`food-recall-reports-by-firm-state`.
+
+- **A sample, not the recall list.** 100 of the most recently reported
+  food records are held. A count says nothing about how common anything is.
+- **Not an alert, and not a recall's status.** The source says its data
+  must not be used for alerts; status and termination are never loaded.
+- **FDA only.** Meat, poultry and egg products are recalled by the USDA
+  and are not in it.
+- No question counts by named firm. The state is the firm's address as
+  FDA records it, not where a product was made or sold.
+
+On the build machine's candidates (fetched 2026-12-07; 100 reports):
+Class II 42, Class I 39, Class III 18, not yet classified 1. Voluntary,
+firm initiated 99; FDA mandated 1.
+
 ## Read with care
+
+- The recall counts are of a 100-report sample and are unreviewed.
 
 - Counts by industry group in one state for one year. No farm, plant,
   store or owner is named, and the Bureau's terms forbid using the data to
@@ -76,8 +100,7 @@ H medium, J high.
 
 Farm counts or production (USDA NASS needs a key the owner registers);
 named plants or establishments (the FSIS directory refuses automated
-reading); food recalls for this sector (held by the Healthcare module's
-source; moving it to a shared engine is the owner's decision); four-digit
+reading); USDA recalls of meat, poultry and egg products; four-digit
 industries; county-level cells; any time series.
 
 ## Acceptance for the next level (M6)
