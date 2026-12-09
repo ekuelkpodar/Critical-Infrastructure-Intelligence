@@ -80,9 +80,11 @@ a module because none has a source that is both approved and confirmed:
 
 | Sector | Nearest source | What blocks it |
 |---|---|---|
-| `comms` | FCC ULS | not reviewed |
-| `food-ag` | USDA NASS, FSIS | not reviewed; NASS needs a key |
-| `crit-mfg`, `comm-fac`, `dams`, `dib`, `emerg`, `gov-fac`, `nuclear` | see each profile | no source reviewed |
+| `crit-mfg`, `comm-fac` | Census County Business Patterns | reviewed 2026-12-09; waits for the owner's decision |
+| `dams` | USACE National Inventory of Dams | no reuse statement found; the owner decides whether a narrow inventory is worth having |
+| `comms` | FCC ULS | the FCC site refuses automated reading |
+| `food-ag` | USDA NASS, FSIS | the FSIS site refuses automated reading; NASS needs a key |
+| `dib`, `emerg`, `gov-fac`, `nuclear` | see each profile | no source reviewed |
 
 A module with no data would be a file that makes the matrix look fuller. The
 order of work is in `docs/architecture/BACKLOG.md`.

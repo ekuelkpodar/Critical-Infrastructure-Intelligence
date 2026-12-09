@@ -295,7 +295,8 @@ collection. **Nothing here is a decision.**
   inspection details, military landing flags, geometry. Private-use sites
   are left out because many carry a private person's name.
 - One of the 11 is a military airfield that FAA lists as public-use. It is
-  kept as FAA lists it, with its ownership code and nothing more.
+  kept as FAA lists it, with its ownership code and nothing more. The owner
+  confirmed this on 2026-12-09 ("keep Dover as FAA lists it").
 - While writing the adapter I read the catalogue entry and the layer's
   field list, and asked for the count and two rows. Nothing was kept.
 
@@ -506,6 +507,87 @@ update_cadence: "documented: quarterly"
 - **Decision needed from you:** read the fair-access page yourself, and if
   you want EDGAR, say which contact address a client may send.
 
+## Fourth round (2026-12-09): the rank-2 sectors
+
+Asked to build the next sector. Every remaining sector is blocked on a
+source decision, so this round reads the nearest source of each rank-2
+sector. **Nothing here is a decision**, and none of the four is changed in
+`sources.yaml`. Pages were read with a browser; nothing was fetched from
+any data endpoint.
+
+| Source | Sector it would serve | Could be read? | Ready for a decision? |
+|---|---|---|---|
+| Census County Business Patterns | Critical Manufacturing, Commercial Facilities | yes | yes |
+| USACE National Inventory of Dams | Dams | partly | no: no reuse statement found, and the field choice needs the owner |
+| USDA FSIS inspection directory | Food and Agriculture | no (HTTP 403) | no |
+| FCC licence downloads | Communications | no (HTTP 403) | no |
+
+### Census County Business Patterns (`census-cbp`): ready for a decision
+
+- **What it is:** "annual statistics for businesses with paid employees
+  ... at a detailed geography and 2- through 6-digit NAICS industry level":
+  "the number of establishments, employment during the week of March 12,
+  first quarter payroll, and annual payroll"
+  (https://www.census.gov/data/developers/data-sets/cbp-zbp/cbp-api.html).
+  These are counts by industry and place. No establishment is named:
+  "Precautions are taken to avoid disclosing the operations of an
+  individual employer."
+- **Two ways in.** The API: "All data queries to the Census Data API now
+  require an API key." The bulk files: "To download full datasets, visit
+  our FTP Server"; the 2023 state file answered a header request at
+  `https://www2.census.gov/programs-surveys/cbp/datasets/2023/cbp23st.zip`
+  (11.1 MB, last modified 2025-06-26). No key. I did not download it.
+- **Terms** (API terms of service,
+  https://www.census.gov/data/developers/about/terms-of-service.html):
+  - "users will not use these data, alone or in combination with any other
+    Census or non-Census data, to identify any individual person,
+    household, business or other entity".
+  - API users "should display the following notice prominently": "This
+    product uses the Census Bureau Data API but is not endorsed or
+    certified by the Census Bureau." This is written for the API; the bulk
+    file is not the API.
+  - Citation page: users "should cite the Census Bureau as the source of
+    the original data only."
+- **Not found:** a plain statement that the bulk files may be reused
+  without restriction; any rate limit for `www2.census.gov`. The record
+  layout page refused the reader, so column names are not yet confirmed.
+- **What this project would have to hold to:** state-level counts only in a
+  pilot; never joined to a named facility or firm; suppressed or flagged
+  cells kept as the Bureau marks them, never filled in.
+- **Shape if approved.** Two sectors list this source and a source has one
+  owner, so it would be bound once, in an economic engine (one of the
+  planned engines), and Critical Manufacturing would consume it. Commercial
+  Facilities could follow on the same data.
+- **If you approve:** host `www2.census.gov`, bulk file only, research use.
+
+### USACE National Inventory of Dams (`usace-nid`): not ready
+
+- **Access:** a documented public API ("Base URL:
+  nid.sec.usace.army.mil/api"; "Currently, you can develop your application
+  with the public API") and a downloads page. No key mentioned.
+- **Not found:** any statement on reuse; any rate limit. The "about" page
+  did not load in the reader.
+- **Why the field choice is yours, not mine.** The inventory is known to
+  carry, per dam, a hazard potential classification, a condition
+  assessment and emergency-plan status, with positions. Loading those would
+  put facility-level weakness into the store, which this project's rules
+  forbid. A dams module could only ever hold a plain inventory (type,
+  purpose, owner category, year completed, state). Many dams are privately
+  owned and named after a person, so the pilot would also have to leave
+  private owners out, as Transportation leaves out private airstrips.
+- **Decision needed from you:** whether a Dams inventory that narrow is
+  worth having. If yes, I would read the field list and come back with the
+  exact columns before anything is approved.
+
+### USDA FSIS (`usda-fsis`) and FCC (`fcc-uls`): could not be read
+
+`www.fsis.usda.gov` and `www.fcc.gov` answered HTTP 403 to a browser, as
+`www.bts.gov` and `www.sec.gov` did earlier. Nothing is known about their
+terms from here. If you can read either page yourself and tell me what it
+says about reuse and where the file is, I can write the packet from that.
+FCC licence data also names licensees, many of them private persons, so
+any pilot would need a licence class that only organizations hold.
+
 ## Decisions
 
 | Date | Source | Decision | By |
@@ -519,6 +601,7 @@ update_cadence: "documented: quarterly"
 | 2026-12-08 | EPA ECHO (`epa-echo`) | endpoint confirmed (the weekly bulk files on `echo.epa.gov`): verified; the research-use limit stays | project owner |
 | 2026-12-08 | NVD (`nvd`) | approved: verified, rights approved; NVD's notice is displayed | project owner |
 | 2026-12-08 | EPA SDWIS (`epa-sdwis`) | approved for research use only: verified on host `echo.epa.gov` (the SDWIS bulk file), its own source bound by the Water module ("approve SDWIS and build the Water module") | project owner |
+| 2026-12-09 | BTS NTAD (`bts`) | a military airfield FAA lists as public-use stays in the pilot as FAA lists it ("keep Dover as FAA lists it") | project owner |
 | 2026-12-08 | BTS NTAD (`bts`) | approved for research use only: verified on host `services.arcgis.com` ("approve BTS for research use") | project owner |
 | 2026-12-08 | FDIC BankFind (`fdic-bankfind`) | approved for research use only (no reuse statement was found): verified on host `api.fdic.gov` ("approve FDIC and CMS for research use") | project owner |
 | 2026-12-08 | CMS Provider Data (`cms-provider-data`) | approved for research use only (no reuse statement was found): verified on host `data.cms.gov`; no adapter yet, so nothing is fetched | project owner |
