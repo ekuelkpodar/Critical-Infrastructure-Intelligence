@@ -9,6 +9,7 @@ from .epa_echo import EpaEchoAdapter
 from .epa_frs import EpaFrsAdapter
 from .epa_sdwis import EpaSdwisAdapter
 from .fdic import FdicAdapter
+from .gsa_iolp import GsaInventoryCountsAdapter
 from .nrc_reactors import NrcReactorListAdapter
 from .nvd import NvdAdapter
 from .openfema import OpenFemaDeclarationsAdapter
@@ -19,4 +20,4 @@ ADAPTERS = {a.source_id: a for a in (CisaKevAdapter(), OpenFdaEnforcementAdapter
                                      NvdAdapter(), EpaEchoAdapter(), EpaSdwisAdapter(), FdicAdapter(), CmsHospitalAdapter(),
                                      BtsAviationAdapter(), CensusCbpAdapter(),
                                      OpenFemaDeclarationsAdapter(), NrcReactorListAdapter(),
-                                     UsaspendingAgencyTotalsAdapter())}
+                                     UsaspendingAgencyTotalsAdapter(), GsaInventoryCountsAdapter())}

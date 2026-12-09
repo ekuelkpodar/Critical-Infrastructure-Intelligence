@@ -38,7 +38,7 @@ here and the sector stays at M3.
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
 | Financial Services (`fin`) | 2 | fin | M3 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |
 | Food and Agriculture (`food-ag`) | 2 | - | M0 | - | - | 0 | regulatory |
-| Government Facilities (`gov-fac`) | 3 | - | M0 | - | - | 0 | regulatory |
+| Government Facilities (`gov-fac`) | 3 | gov-fac | M3 | gsa-buildings | - | 4 | knowledge_graph, regulatory |
 | Healthcare and Public Health (`health`) | 1 | health | M3 | cms-provider-data, openfda | - | 7 | knowledge_graph, regulatory |
 | Information Technology (`it`) | 1 | it | M3 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | nuclear | M3 | nrc-adams | - | 4 | knowledge_graph, regulatory |
@@ -62,18 +62,18 @@ machine; a new container has neither and would report the table above.
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
 | Financial Services (`fin`) | 2 | fin | M5 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |
 | Food and Agriculture (`food-ag`) | 2 | - | M0 | - | - | 0 | regulatory |
-| Government Facilities (`gov-fac`) | 3 | - | M0 | - | - | 0 | regulatory |
+| Government Facilities (`gov-fac`) | 3 | gov-fac | M5 | gsa-buildings | - | 4 | knowledge_graph, regulatory |
 | Healthcare and Public Health (`health`) | 1 | health | M5 | cms-provider-data, openfda | - | 7 | knowledge_graph, regulatory |
 | Information Technology (`it`) | 1 | it | M5 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | nuclear | M5 | nrc-adams | - | 4 | knowledge_graph, regulatory |
 | Transportation Systems (`trans`) | 1 | trans | M5 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 What the M5 rows rest on: every assertion is an unreviewed candidate, the
-Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Healthcare is a
+Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Government Facilities is counts only from one agency's inventory, Healthcare is a
 300-record sample, and the default API serves none of it until someone reviews it.
 Energy stops at M3 because no EIA key has been provided.
 
-## The four sectors at M0
+## The three sectors at M0
 
 They have a taxonomy entry and a discovery profile, nothing more. None has
 a module because none has a source that is both approved and confirmed:
@@ -83,7 +83,6 @@ a module because none has a source that is both approved and confirmed:
 | `dams` | USACE National Inventory of Dams | no reuse statement found; the owner decides whether a narrow inventory is worth having |
 | `comms` | FCC ULS | the FCC site refuses automated reading |
 | `food-ag` | USDA NASS, FSIS | the FSIS site refuses automated reading; NASS needs a key |
-| `gov-fac` | GSA owned and leased properties | the owner decides whether counts by state are worth having; the files name real sites |
 
 A module with no data would be a file that makes the matrix look fuller. The
 order of work is in `docs/architecture/BACKLOG.md`.

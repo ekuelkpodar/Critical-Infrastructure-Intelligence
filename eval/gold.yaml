@@ -26,6 +26,7 @@ corpus:
   - {target_id: ds-openfema-declarations, file: ../tests/fixtures/synthetic_openfema.json}
   - {target_id: ds-nrc-public-records, file: ../tests/fixtures/synthetic_nrc_reactors.html}
   - {target_id: ds-usaspending-awards, file: ../tests/fixtures/synthetic_usaspending.json, split_by_path: true}
+  - {target_id: ds-gsa-iolp-counts, file: ../tests/fixtures/synthetic_gsa_counts.json, split_by_query: returnCountOnly}
   - {target_id: ds-usaspending-naics, file: ../tests/fixtures/synthetic_usaspending_naics.json, split_by_body: page}
 questions:
   # --- cyber engine (CISA KEV) ---
@@ -232,3 +233,13 @@ questions:
      why: "Totals only. No award and no recipient is ever read."}
   - {id: usa-naics-code-not-held, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/111111"], key: obligated_amount_as_reported, expect: unknown,
      why: "Not in the corpus. A code without a total is not a total of zero."}
+  # --- government facilities sector (GSA inventory: counts only) ---
+  - {id: gsa-owned-buildings-yy, ask: fact, entity: [property_count, gsa-iolp, "YY/F/BUILDING"], key: asset_count_as_reported, expect: 7}
+  - {id: gsa-leased-buildings-zz, ask: fact, entity: [property_count, gsa-iolp, "ZZ/L/BUILDING"], key: asset_count_as_reported, expect: 5}
+  - {id: gsa-indicator-kept, ask: fact, entity: [property_count, gsa-iolp, "ZZ/F/STRUCTURE"], key: owned_or_leased_indicator_as_reported, expect: F}
+  - {id: gsa-no-state-has-no-state, ask: fact, entity: [property_count, gsa-iolp, "-/L/BUILDING"], key: state_code_as_reported, expect: unknown,
+     why: "The source counted one asset with no state recorded. The count is kept; no state is made up."}
+  - {id: gsa-address-never-requested, ask: fact, entity: [property_count, gsa-iolp, "YY/F/BUILDING"], key: street_address, expect: unknown,
+     why: "Counts only. No building, address or position is requested or held."}
+  - {id: gsa-group-not-held, ask: fact, entity: [property_count, gsa-iolp, "YY/L/LAND"], key: asset_count_as_reported, expect: unknown,
+     why: "The source returned no such group. A group that is absent is not a count of zero in this store."}

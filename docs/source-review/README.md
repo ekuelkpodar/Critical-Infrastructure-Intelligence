@@ -622,7 +622,7 @@ with a browser; no data endpoint was called.
 | OpenFEMA disaster declarations | Emergency Services | yes | conditions stated | none | yes |
 | NRC datasets and reactor list | Nuclear | yes | yes, no restrictions | none | approved; adapter built and run 2026-12-09 |
 | USAspending | Defense Industrial Base | yes | yes; the D&B limit read 2026-12-09 covers recipient data, which is not read | none mentioned | approved for totals only; adapter built and run 2026-12-09 |
-| GSA owned and leased properties | Government Facilities | catalogue entry only | yes (CC0) | none | no: the field choice is the owner's |
+| GSA owned and leased properties | Government Facilities | catalogue entry and GSA's own app | yes (CC0, on the catalogue entry) | none | approved for counts by state only; adapter built and run 2026-12-09 |
 | SAM.gov entity data | Defense Industrial Base | yes | not found | personal account key | no; not recommended |
 
 ### OpenFEMA (`fema`): ready for a decision
@@ -776,7 +776,7 @@ with a browser; no data endpoint was called.
   because nothing identifies them. They remain in the stored copy. National
   only: in a small state one industry cell can be one company.
 
-### GSA Inventory of Owned and Leased Properties (`gsa-buildings`): not ready
+### GSA Inventory of Owned and Leased Properties (`gsa-buildings`): approved for counts only
 
 - **What was read:** the data.gov entry: two spreadsheets (buildings,
   leases) updated 2026-12-04, licence
@@ -791,6 +791,28 @@ with a browser; no data endpoint was called.
 - **Also:** the files are spreadsheets, which the project cannot read
   today without a new dependency or its own reader.
 - **Decision needed from you:** whether counts by state are worth having.
+- **Decision, 2026-12-09:** "approve GSA counts by state and build
+  Government Facilities".
+- **Where the data is read, confirmed 2026-12-09.** The catalogue's
+  spreadsheets download from `inventory.data.gov`, which redirects to a
+  shared Amazon storage host, under an address that carries the week's
+  date. Reading them would put every address and position in the local
+  copy and would need a spreadsheet reader. They are not used. GSA's own
+  web app (https://www.iolp.gsa.gov/iolp/) reads a public data service,
+  described there as "IOLP Data Service for production viewer. This
+  service is updated weekly". That service can count for itself, so the
+  adapter asks it for two things only: the number of assets, and that
+  number grouped by state, owned-or-leased indicator and asset type. No
+  row about a single asset is requested or received.
+- **What to weigh.** The service is on `services1.arcgis.com`, Esri's
+  shared host, as the BTS data is. The CC0 licence is stated on the
+  catalogue entry; the service states no licence of its own. The layer
+  also carries contact names and emails; they are never asked for.
+- **Run, 2026-12-09:** two requests. The service counts 14,827 assets in
+  109 groups across 56 states and territories; every group's asset type is
+  "BUILDING". 545 candidates, all unreviewed. An answer that carries
+  anything beyond the three grouping values and a count, or whose groups
+  do not add up to the service's own total, is refused.
 
 ### SAM.gov (`sam-gov`): not recommended
 
@@ -816,6 +838,7 @@ totals serve the same sector without any of this.
 | 2026-12-09 | OpenFEMA (`fema`) | approved for research use only: Disaster Declarations Summaries, verified on host `www.fema.gov` ("approve OpenFEMA, NRC and USAspending totals"). The National Risk Index is a different product and is now its own unreviewed source, `fema-nri` | project owner |
 | 2026-12-09 | NRC (`nrc-adams`) | approved for research use only: the reactor list and datasets on `www.nrc.gov`. Adapter built and run the same day for the list of power reactor units only | project owner |
 | 2026-12-09 | USAspending (`usaspending`) | approved for research use only, category totals only, never a named recipient: host `api.usaspending.gov`. Adapter built and run the same day: Department of Defense totals for one fiscal year, no award and no recipient | project owner |
+| 2026-12-09 | GSA inventory (`gsa-buildings`) | approved for research use only, counts by state only, never a building, address or position ("approve GSA counts by state"): host `services1.arcgis.com`, the service GSA's own app reads. Adapter built and run the same day | project owner |
 | 2026-12-09 | Census County Business Patterns (`census-cbp`) | approved for research use only, bulk file only: verified on host `www2.census.gov` ("approve Census CBP for research use") | project owner |
 | 2026-12-09 | BTS NTAD (`bts`) | a military airfield FAA lists as public-use stays in the pilot as FAA lists it ("keep Dover as FAA lists it") | project owner |
 | 2026-12-08 | BTS NTAD (`bts`) | approved for research use only: verified on host `services.arcgis.com` ("approve BTS for research use") | project owner |
