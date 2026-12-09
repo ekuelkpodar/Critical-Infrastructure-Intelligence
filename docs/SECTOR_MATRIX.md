@@ -31,7 +31,7 @@ here and the sector stays at M3.
 | Chemical (`chem`) | 1 | chem | M3 | epa-echo, epa-frs | - | 5 | knowledge_graph, regulatory |
 | Commercial Facilities (`comm-fac`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Communications (`comms`) | 2 | - | M0 | - | - | 0 | regulatory |
-| Critical Manufacturing (`crit-mfg`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Critical Manufacturing (`crit-mfg`) | 2 | crit-mfg | M3 | - | census-cbp | 5 | knowledge_graph, regulatory, economic |
 | Dams (`dams`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Defense Industrial Base (`dib`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Emergency Services (`emerg`) | 3 | - | M0 | - | - | 0 | regulatory |
@@ -55,7 +55,7 @@ machine; a new container has neither and would report the table above.
 | Chemical (`chem`) | 1 | chem | M5 | epa-echo, epa-frs | - | 5 | knowledge_graph, regulatory |
 | Commercial Facilities (`comm-fac`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Communications (`comms`) | 2 | - | M0 | - | - | 0 | regulatory |
-| Critical Manufacturing (`crit-mfg`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Critical Manufacturing (`crit-mfg`) | 2 | crit-mfg | M5 | - | census-cbp | 5 | knowledge_graph, regulatory, economic |
 | Dams (`dams`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Defense Industrial Base (`dib`) | 3 | - | M0 | - | - | 0 | regulatory |
 | Emergency Services (`emerg`) | 3 | - | M0 | - | - | 0 | regulatory |
@@ -69,18 +69,18 @@ machine; a new container has neither and would report the table above.
 | Transportation Systems (`trans`) | 1 | trans | M5 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 What the M5 rows rest on: every assertion is an unreviewed candidate, the
-Chemical, Water, Financial Services, Transportation and the hospital list are one-state pilot samples, Healthcare is a
+Chemical, Water, Financial Services, Transportation, Critical Manufacturing and the hospital list are one-state pilot samples, Healthcare is a
 300-record sample, and the default API serves none of it until someone reviews it.
 Energy stops at M3 because no EIA key has been provided.
 
-## The nine sectors at M0
+## The eight sectors at M0
 
 They have a taxonomy entry and a discovery profile, nothing more. None has
 a module because none has a source that is both approved and confirmed:
 
 | Sector | Nearest source | What blocks it |
 |---|---|---|
-| `crit-mfg`, `comm-fac` | Census County Business Patterns | reviewed 2026-12-09; waits for the owner's decision |
+| `comm-fac` | Census County Business Patterns | the source is approved and held by the economic engine; the module is not built |
 | `dams` | USACE National Inventory of Dams | no reuse statement found; the owner decides whether a narrow inventory is worth having |
 | `comms` | FCC ULS | the FCC site refuses automated reading |
 | `food-ag` | USDA NASS, FSIS | the FSIS site refuses automated reading; NASS needs a key |

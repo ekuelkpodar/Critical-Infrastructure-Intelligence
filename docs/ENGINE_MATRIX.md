@@ -5,11 +5,11 @@ with tests in this repository; a plan is not listed as a capability.
 
 | # | Capability | Where it lives | What works | Real data | Not built |
 |---|---|---|---|---|---|
-| 1 | Knowledge graph and ontology | core: `ontology`, `graph`, `query`, `store` | owned ontology extensions; cited edges and facts; bounded traversal; `find` across sources with conditions, follow and counts; sector analytics | 67,862 candidates from nine sources on the build machine | entity resolution (a `SAME_AS` claim can only be proposed by a person), semantic search, as-of queries, GraphRAG, RDF/OWL/SHACL export |
+| 1 | Knowledge graph and ontology | core: `ontology`, `graph`, `query`, `store` | owned ontology extensions; cited edges and facts; bounded traversal; `find` across sources with conditions, follow and counts; sector analytics | 68,995 candidates from ten sources on the build machine | entity resolution (a `SAME_AS` claim can only be proposed by a person), semantic search, as-of queries, GraphRAG, RDF/OWL/SHACL export |
 | 2 | Regulatory intelligence | core: `regkg`, `changes`, `assess`; law itself in RegKG | read-only reader pinned to a RegKG commit; observed CFR changes per sector; candidate relevance; an assessment engine with no real rule | RegKG holds 23 of 45 CFR targets on its default branch, 44 on its unmerged pull request 9 | proposed-rule tracking, obligation extraction, agency intelligence; nothing in RegKG is reviewed |
 | 3 | Defensive cybersecurity | engine module `cyber` | CISA KEV and NVD ingestion; one vulnerability entity across both; severity, weakness and product identifiers as published | 1,814 KEV entries and 1,815 NVD records | STIX/TAXII, asset inventory, control mapping, remediation workflow; no scanning of anything, by design |
 | 4 | Supply chain | none | nothing. `SUPPLIES` and `DEPENDS_ON` exist in the core vocabulary and no source feeds them | none | everything |
-| 5 | Economic and market | none | nothing | none | everything |
+| 5 | Economic and market | engine module `economic` | Census County Business Patterns: one cell per year, state and industry with establishments, employment and payroll, and the Bureau's noise flag beside each figure; a figure flagged not available is absent, never zero | 103 Delaware cells for 2023 | BLS, BEA and other series; county level; time series; any estimate, index or forecast |
 | 6 | Scientific and technology | none | nothing | none | everything |
 | 7 | Network science and systemic risk | none | nothing | none | everything |
 | 8 | Governed agentic intelligence | none | nothing. The rule an agent would run under exists: software may propose candidates, never decide, and may not propose the two human-only judgements | none | everything |
@@ -25,7 +25,9 @@ use it with:
   16 and means "there is a discovery scope", never "these rules apply".
 - **cyber**: the sector's module consumes a source the cyber engine owns.
   Today that is Information Technology only.
-- The other five are off everywhere because the engine does not exist.
+- **economic**: the sector's module consumes a source the economic engine
+  owns. Today that is Critical Manufacturing only.
+- The other four are off everywhere because the engine does not exist.
 
 ## Rules every engine follows
 

@@ -560,6 +560,28 @@ any data endpoint.
   Facilities could follow on the same data.
 - **If you approve:** host `www2.census.gov`, bulk file only, research use.
 
+**Approved by the owner 2026-12-09 and run live once:**
+
+- One request for `cbp23st.zip`, stored whole under its hash. No key.
+- **Layout.** The Bureau's newest published state layout is for 2020
+  (`.../records-layouts/2020_record_layouts/state-layout-2020.txt`); none
+  was found for 2023. The adapter checks the file's own header for the
+  columns it reads and would have refused the file without them. It did
+  not refuse. The layout's meaning of each column is therefore the 2020
+  one, assumed unchanged.
+- **Pilot:** Delaware (FIPS 10), all legal forms together, at the total,
+  two-digit and three-digit industry levels: 103 cells, 1,133 candidates.
+  Size-class columns are not read.
+- **Noise flags.** The layout says flag N means "Not available or not
+  comparable. Employment or payroll field set to zero." The adapter drops
+  that zero and keeps the flag. No Delaware cell at these levels carries N
+  for employment; among the 20 manufacturing subsectors held, 11 are
+  flagged G, 7 H and 2 J.
+- **Small cells.** Primary metals in Delaware is 4 establishments. The
+  figure is the Bureau's published one. It is still a count, never joined
+  to a named site, and the caveats say it must not be used to identify one.
+- The Bureau is named as the source in the console footer and API answers.
+
 ### USACE National Inventory of Dams (`usace-nid`): not ready
 
 - **Access:** a documented public API ("Base URL:
@@ -601,6 +623,7 @@ any pilot would need a licence class that only organizations hold.
 | 2026-12-08 | EPA ECHO (`epa-echo`) | endpoint confirmed (the weekly bulk files on `echo.epa.gov`): verified; the research-use limit stays | project owner |
 | 2026-12-08 | NVD (`nvd`) | approved: verified, rights approved; NVD's notice is displayed | project owner |
 | 2026-12-08 | EPA SDWIS (`epa-sdwis`) | approved for research use only: verified on host `echo.epa.gov` (the SDWIS bulk file), its own source bound by the Water module ("approve SDWIS and build the Water module") | project owner |
+| 2026-12-09 | Census County Business Patterns (`census-cbp`) | approved for research use only, bulk file only: verified on host `www2.census.gov` ("approve Census CBP for research use") | project owner |
 | 2026-12-09 | BTS NTAD (`bts`) | a military airfield FAA lists as public-use stays in the pilot as FAA lists it ("keep Dover as FAA lists it") | project owner |
 | 2026-12-08 | BTS NTAD (`bts`) | approved for research use only: verified on host `services.arcgis.com` ("approve BTS for research use") | project owner |
 | 2026-12-08 | FDIC BankFind (`fdic-bankfind`) | approved for research use only (no reuse statement was found): verified on host `api.fdic.gov` ("approve FDIC and CMS for research use") | project owner |

@@ -15,7 +15,7 @@ from cii.sectors.it import CpeName, parse_cpe
 ROOT = Path(__file__).parent.parent
 GOLD = ROOT / "eval" / "gold.yaml"
 ALL = graph.STATUSES
-MODULES = ("chem", "energy", "fin", "health", "it", "trans", "water")
+MODULES = ("chem", "crit-mfg", "energy", "fin", "health", "it", "trans", "water")
 NOTHING_IN_FIXTURES = {"exploited-ransomware-by-vendor", "chemical-manufacturing-with-violation-status"}
 
 
@@ -131,6 +131,8 @@ def test_maturity_is_worked_out_never_declared(corpus):
     assert caps == {"knowledge_graph": True, "regulatory": True, "cyber": True, "supply_chain": False,
                     "economic": False, "scientific": False, "systemic_risk": False, "agentic": False}
     assert not {c["capability"]: c["enabled"] for c in full["health"]["capabilities"]}["cyber"]
+    mfg = {c["capability"]: c["enabled"] for c in full["crit-mfg"]["capabilities"]}
+    assert mfg["economic"] and not mfg["cyber"]                                    # on only where the engine is consumed
     assert not any(c["enabled"] for c in full["dams"]["capabilities"] if c["capability"] != "regulatory")
 
 

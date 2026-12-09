@@ -101,7 +101,7 @@ def test_nvd_facts_attach_to_the_same_vulnerability_kev_lists(tmp_path):
 def test_the_notice_nvd_asks_for_is_shown_by_the_api_and_the_page():
     cat = load_catalog()
     status, body = api.handle(api.Context(cat), "GET", "/v2/sectors")
-    assert status == 200 and body["notices"] == [NOTICE]
+    assert status == 200 and NOTICE in body["notices"] and any("Census Bureau" in n for n in body["notices"])
     assert NOTICE in dashboard.render(cat, "2026-12-08")
 
 

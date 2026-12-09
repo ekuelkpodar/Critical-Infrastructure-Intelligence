@@ -226,7 +226,7 @@ def test_a_sector_application_serves_only_its_own_sector():
     assert api.handle(chem, "GET", "/v2/plan?sector=health")[0] == 404
     assert data(chem, "/v2/plan")["sectors"] == ["chem"]
     mods = {m["module_id"] for m in data(chem, "/v2/modules")["items"]}
-    assert mods == {"chem", "cyber"}                                       # its own module, plus shared engines
+    assert mods == {"chem", "cyber", "economic"}                                       # its own module, plus shared engines
     sources = {s["source_id"] for s in data(chem, "/v2/sources?limit=100")["items"]}
     assert "epa-tri" in sources and "openfda" not in sources
     assert len(data(api.Context(cat), "/v2/sectors?limit=100")["items"]) == 16

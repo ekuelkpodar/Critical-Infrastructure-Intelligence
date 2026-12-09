@@ -24,17 +24,18 @@ Early prototype. What exists today:
 | Append-only evidence store with three-actor review | done; holds only unreviewed candidates where datasets have been loaded locally (no store is committed) |
 | Three-valued assessment engine | done, ships with no real rules |
 | RegKG bridge: shared IDs, read-only corpus and store reader, 50-industry map | done |
-| Dataset collector: allowlist, caps, hashed raw store, manifest, resume, refresh | done; adapters for CISA KEV and openFDA enforcement (both run live), EPA FRS, EPA ECHO and NVD (all five run live; FRS and ECHO read EPA's national bulk files) EPA SDWIS, FDIC BankFind, CMS hospitals and BTS aviation facilities (all four run live) and EIA (waiting for a key); ten sources verified, the rest blocked |
+| Dataset collector: allowlist, caps, hashed raw store, manifest, resume, refresh | done; adapters for CISA KEV and openFDA enforcement (both run live), EPA FRS, EPA ECHO and NVD (all five run live; FRS and ECHO read EPA's national bulk files) EPA SDWIS, FDIC BankFind, CMS hospitals and BTS aviation facilities and Census County Business Patterns (all five run live) and EIA (waiting for a key); eleven sources verified, the rest blocked |
 | Source review packets with quoted terms | written for 6 sources; 3 unreadable; [docs/source-review](docs/source-review/README.md) |
 | Graph vocabulary, entity registry, bounded neighbourhood query | done |
 | Chemical module loader (facility, process, chemical, permit, enforcement, release, supplier) | done; EPA FRS is fetched and loaded as a pilot sample (196 Delaware facilities the TRI system links to: identity plus the NAICS and SIC codes EPA program systems list for them); EPA ECHO adds EPA's inspection and enforcement summary figures for 52 of them, and 722 federal enforcement cases naming Delaware facilities, each with its stages and EPA's recorded outcome; process, chemical, permit, enforcement and release records are still synthetic only |
-| Universal ontology with module-owned extensions; standard sector/engine module interface | done; modules for chem, health, energy, it, water, fin and trans, and a cyber engine ([docs/architecture](docs/architecture/README.md)) |
+| Universal ontology with module-owned extensions; standard sector/engine module interface | done; modules for chem, health, energy, it, water, fin, trans and crit-mfg, and cyber and economic engines ([docs/architecture](docs/architecture/README.md)) |
 | Information Technology sector | done on the cyber engine's data: it binds no source, consumes KEV and NVD, adds a CPE name schema and five analytics ([docs/sectors/it.md](docs/sectors/it.md)) |
 | Water and Wastewater sector | done for the drinking-water inventory: EPA SDWIS fetched and loaded as a pilot (1,362 Delaware systems, newest quarter); contacts, violations and system-to-system links are not read ([docs/sectors/water.md](docs/sectors/water.md)) |
 | Financial Services sector | done for FDIC-insured institutions: FDIC BankFind fetched and loaded as a pilot (99 institutions with a Delaware main office); reported figures only, never a rating or advice ([docs/sectors/fin.md](docs/sectors/fin.md)) |
 | Transportation sector | done for public-use aviation facilities: BTS NTAD fetched and loaded as a pilot (11 Delaware facilities); FAA's codes only, no positions or contacts ([docs/sectors/trans.md](docs/sectors/trans.md)) |
-| Sector analytics: each module's own questions as stored queries (`cii analytics`, `/v2/sectors/{id}/analytics`) | done for chem (5), health (7), it (5), water (5), fin (5), trans (5), energy (1); answered from reviewed evidence only by default |
-| Product maturity M0 to M7 and capability flags per sector, worked out from code and data (`cii status`, `/v2/capabilities`) | done; 7 sectors at M3 from the code alone, 9 at M0 ([docs/SECTOR_MATRIX.md](docs/SECTOR_MATRIX.md)) |
+| Economic engine and Critical Manufacturing sector | done as a pilot: Census County Business Patterns fetched (103 Delaware industry cells); the sector reads its four industries from the engine and binds no source ([docs/sectors/crit-mfg.md](docs/sectors/crit-mfg.md)) |
+| Sector analytics: each module's own questions as stored queries (`cii analytics`, `/v2/sectors/{id}/analytics`) | done for chem (5), health (7), it (5), water (5), fin (5), trans (5), crit-mfg (5), energy (1); answered from reviewed evidence only by default |
+| Product maturity M0 to M7 and capability flags per sector, worked out from code and data (`cii status`, `/v2/capabilities`) | done; 8 sectors at M3 from the code alone, 8 at M0 ([docs/SECTOR_MATRIX.md](docs/SECTOR_MATRIX.md)) |
 | One-sector deployments (`cii serve --sector`, `cii dashboard --sector`) | done for the read-only API and coverage page; no auth, loopback only |
 | Changes report: observed CFR changes, candidate documents, sectors to look, evidence packet | done; runs on RegKG's committed records, and with `--raw` on fetched datasets (KEV entries and openFDA recall reports dated in the window) |
 | Dataset loader: fetched records become entities and candidate assertions citing the raw artifact | done for CISA KEV and openFDA; nothing loaded is reviewed |
@@ -44,8 +45,8 @@ Early prototype. What exists today:
 | Local read-only `/v2` API (loopback, no auth) | done |
 | Evidence console: one offline page (no scripts) with sectors, datasets, evidence counts, modules, law and sources; one-sector view | done (`cii dashboard`) |
 | Search, product API with authentication and tenant isolation, analyst UI, evaluation benchmark | **not started** |
-| Nine of the 16 sector modules | **not started**: none has a reviewed source; see [docs/SECTOR_MATRIX.md](docs/SECTOR_MATRIX.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) |
-| Supply-chain, economics, scientific, systemic-risk and agent engines | **not started**; planned in [docs/architecture/BACKLOG.md](docs/architecture/BACKLOG.md) |
+| Eight of the 16 sector modules | **not started**: none has a reviewed source; see [docs/SECTOR_MATRIX.md](docs/SECTOR_MATRIX.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) |
+| Supply-chain, scientific, systemic-risk and agent engines | **not started**; planned in [docs/architecture/BACKLOG.md](docs/architecture/BACKLOG.md) |
 
 Legal text lives in [RegKG](https://github.com/ekuelkpodar/Regulatory-Intelligence-Knowledge-Graph),
 which this platform reads and never writes (ADR 0002). RegKG's default

@@ -22,6 +22,7 @@ corpus:
   - {target_id: ds-fdic-institutions, file: ../tests/fixtures/synthetic_fdic.json}
   - {target_id: ds-cms-provider-data, file: ../tests/fixtures/synthetic_cms_hospitals.json}
   - {target_id: ds-bts-ntad, file: ../tests/fixtures/synthetic_bts_aviation.json, split_by_query: returnCountOnly}
+  - {target_id: ds-census-cbp, file: ../tests/fixtures/synthetic_cbp.zip}
 questions:
   # --- cyber engine (CISA KEV) ---
   - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
@@ -160,3 +161,15 @@ questions:
      why: "Positions and telephone numbers are deliberately not requested or kept."}
   - {id: bts-not-in-pilot, ask: fact, entity: [facility, faa-site, "12345."], key: site_type_code_as_reported, expect: unknown,
      why: "Not in the corpus. Absence from a held copy is not a finding that there is no such facility."}
+  # --- economic engine (Census County Business Patterns), read by critical manufacturing ---
+  - {id: cbp-est-machinery, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/333///"], key: establishments_as_reported, expect: 40}
+  - {id: cbp-emp-machinery, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/333///"], key: employment_mid_march_as_reported, expect: 1500}
+  - {id: cbp-flag-electrical, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/335///"], key: employment_noise_flag_as_reported, expect: J}
+  - {id: cbp-emp-metals-not-available, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/331///"], key: employment_mid_march_as_reported, expect: unknown,
+     why: "The Bureau flags it N and writes a zero as a placeholder. That zero is not a figure."}
+  - {id: cbp-flag-metals, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/331///"], key: employment_noise_flag_as_reported, expect: "N"}
+  - {id: cbp-est-metals-still-reported, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/331///"], key: establishments_as_reported, expect: 7}
+  - {id: cbp-four-digit-not-held, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/3361//"], key: establishments_as_reported, expect: unknown,
+     why: "The pilot keeps the total, two-digit and three-digit levels only."}
+  - {id: cbp-other-state-not-in-pilot, ask: fact, entity: [industry_statistic, census-cbp, "2023/42/336///"], key: establishments_as_reported, expect: unknown,
+     why: "Not in the pilot. Absence from a held copy is not a finding."}

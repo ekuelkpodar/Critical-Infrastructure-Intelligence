@@ -36,7 +36,7 @@ In priority order. "Accept when" is the test that closes the item.
 | E1 | Cyber: match KEV products to technologies a tenant declares | matches are candidates with the matching rule recorded; no match is ever presented as "affected" without review |
 | E2 | Supply chain: SUPPLIES / DEPENDS_ON from approved public sources; bounded upstream and downstream queries | traversal returns cited edges only; depth and size capped |
 | E3 | Systemic risk: cross-sector dependency views built only from reviewed edges | a report lists which sectors share a dependency, with every edge cited; unreviewed edges excluded and counted |
-| E4 | Economics: public statistical series (e.g. BLS, BEA, Census) as dated facts | each series has an approved source, an adapter and a loader test |
+| E4 | Economics: public statistical series as dated facts. Started 2026-12-09: the `economic` engine holds Census County Business Patterns cells. Next: BLS and BEA, each after its own source review | each series has an approved source, an adapter and a loader test |
 | E5 | Scientific intelligence: integrate an existing knowledge-graph repository after audit | the repository is pinned and read through one reader module; nothing is copied in |
 | E6 | Temporal analytics: as-of queries over facts (`valid_from`, `valid_to`, `observed_at`) | a query for a past date returns what was known then, and says when it was observed |
 | E7 | Agent assistance | every agent output is either a cited retrieval or a candidate in the review queue; an agent cannot decide, approve or fetch from an unapproved source; evaluated by P6 |
@@ -61,7 +61,7 @@ In priority order. "Accept when" is the test that closes the item.
 
 | # | Item | Accept when |
 | --- | --- | --- |
-| S1 | Modules for the other 9 sectors, in `mvp_rank` order. Done: IT, Water, Financial Services, Transportation. **Blocked on the owner:** every rank-2 sector waits for a source decision (reviewed 2026-12-09, `docs/source-review`). Nearest: Critical Manufacturing on Census County Business Patterns, through an economic engine | each passes the module contract tests, reaches M3 from the code alone, and adds no core change specific to it |
+| S1 | Modules for the other 8 sectors, in `mvp_rank` order. Done: IT, Water, Financial Services, Transportation, Critical Manufacturing. Next: Commercial Facilities on the economic engine's cells (no new source needed); Dams, Food and Agriculture and Communications wait for source decisions (`docs/source-review`) | each passes the module contract tests, reaches M3 from the code alone, and adds no core change specific to it |
 | S3 | IT beyond vulnerabilities. FedRAMP and SEC EDGAR reviewed 2026-12-08: FedRAMP publishes no data file or API that was found; SEC refuses automated reading. NIST still to review | a source with a documented data file; the owner decides |
 | S4 | ~~Water module on EPA SDWIS~~ Done 2026-12-08: approved, fetched, 1,362 pilot systems loaded as candidates, five analytics. Next for Water: violations with stages kept distinct; wastewater (NPDES) | a design note for violations that keeps reported, corrected and resolved apart; a source review for the NPDES files |
 | S5 | ~~Financial Services on FDIC BankFind~~ Done 2026-12-08: approved for research use, fetched, 99 pilot institutions loaded as candidates, five analytics | n/a |

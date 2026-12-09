@@ -38,7 +38,7 @@ CAPABILITIES = (
     ("regulatory", "Regulatory intelligence", "core (RegKG reader)"),
     ("cyber", "Defensive cybersecurity", "cyber"),
     ("supply_chain", "Supply chain intelligence", None),
-    ("economic", "Economic and market intelligence", None),
+    ("economic", "Economic and market intelligence", "economic"),
     ("scientific", "Scientific and technology intelligence", None),
     ("systemic_risk", "Network science and systemic risk", None),
     ("agentic", "Governed agentic intelligence", None),

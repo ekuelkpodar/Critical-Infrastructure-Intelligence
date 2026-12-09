@@ -72,7 +72,7 @@ def test_the_audit_catches_a_fragment_the_record_does_not_say_and_a_missing_arti
     cat, _, store, raw = corpus
     clean = evaluate.audit(store, cat, raw, ADAPTERS)
     assert clean["passed"] and clean["matches"] == clean["assertions"] > 50
-    assert set(clean["by_source"]) == {"cisa-kev", "openfda", "eia", "epa-frs", "nvd", "epa-echo", "epa-sdwis", "fdic-bankfind", "cms-provider-data", "bts"}
+    assert set(clean["by_source"]) == {"cisa-kev", "openfda", "eia", "epa-frs", "nvd", "epa-echo", "epa-sdwis", "fdic-bankfind", "cms-provider-data", "bts", "census-cbp"}
     vuln = store.mint_entity("vulnerability", "cve", "CVE-1999-00001")
     lie = graph.propose_fact(store, vuln, "cisa_due_date", "2030-01-01", **prov(
         store, raw, evidence=json.dumps({"record_index": 0, "fragment": {"cveID": "CVE-1999-00001", "dueDate": "2030-01-01"}})))
