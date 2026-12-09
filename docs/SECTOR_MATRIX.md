@@ -76,12 +76,13 @@ Energy stops at M3 because no EIA key has been provided.
 ## The two sectors at M0
 
 They have a taxonomy entry and a discovery profile, nothing more. None has
-a module because none has a source that is both approved and confirmed:
+a module yet. Both could be built on the economic engine's Census cells
+without a new approval (`docs/source-review`, sixth round):
 
 | Sector | Nearest source | What blocks it |
 |---|---|---|
-| `comms` | FCC ULS | the FCC site refuses automated reading |
-| `food-ag` | USDA NASS, FSIS | the FSIS site refuses automated reading; NASS needs a key |
+| `comms` | Census County Business Patterns (held); FCC open data portal | nothing blocks the Census route; the FCC portal's 2021 coverage table waits for the owner; `www.fcc.gov` refuses automated reading |
+| `food-ag` | Census County Business Patterns (held); USDA NASS | nothing blocks the Census route, which has no farm cells; NASS needs a key the owner registers; the FSIS site refuses automated reading |
 
 A module with no data would be a file that makes the matrix look fuller. The
 order of work is in `docs/architecture/BACKLOG.md`.

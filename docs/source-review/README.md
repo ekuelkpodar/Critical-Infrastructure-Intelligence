@@ -848,6 +848,145 @@ a one-time password sent to that account's email, and serves three tiers
 Entity records name registrants, some of them individuals. USAspending
 totals serve the same sector without any of this.
 
+## Sixth round (2026-12-09): other sources for Food and Agriculture and Communications
+
+Asked to find different sources, because the FSIS and FCC sites refuse
+automated reading. **Nothing here is a decision**, and nothing is changed
+in `sources.yaml`. Pages were read with a browser; for two catalogues the
+dataset's own description was read. No data row was requested.
+
+| Source | Sector | Could be read? | Reuse stated? | Key | Ready? |
+|---|---|---|---|---|---|
+| Census County Business Patterns (already held) | both | already approved | yes (approved 2026-12-09) | none | yes: no new decision needed |
+| openFDA food recalls (already held) | Food and Agriculture | already approved | yes | none | needs a design decision, not a rights decision |
+| USDA NASS Quick Stats | Food and Agriculture | yes | yes, public domain | a key, by email registration | yes, if the owner registers a key |
+| FCC open data portal: fixed broadband coverage by area | Communications | yes | yes, public domain | none seen | yes, with one caution |
+| USAC open data | Communications | yes | yes | none seen | only as totals; not recommended first |
+| Census American Community Survey | Communications | yes | terms read | a key | marginal |
+| FDA data dashboard | Food and Agriculture | yes | not found | credentials | no; not recommended |
+| USDA Economic Research Service | Food and Agriculture | yes | not found on the page read | n/a | no |
+| FCC National Broadband Map | Communications | no (HTTP 403) | n/a | n/a | no |
+
+### Census County Business Patterns, through the economic engine: ready now
+
+The economic engine already holds the Delaware 2023 copy. It has cells for
+industries both sectors could ask about, exactly as Critical Manufacturing
+and Commercial Facilities do:
+
+- **Food and Agriculture:** food manufacturing (NAICS 311), beverage and
+  tobacco product manufacturing (312), grocery and related wholesalers
+  (424, which is broader), food and beverage stores (445), food services
+  and drinking places (722), support activities for agriculture (115), and
+  the sector total for agriculture, forestry, fishing and hunting (11).
+  **The held copy has no cell for crop production (111) or animal
+  production (112)**, so this says nothing about farms.
+- **Communications:** telecommunications (517), broadcasting (515), data
+  processing and hosting (518), other information services (519), and the
+  information sector total (51). No cell for 516 is held.
+
+No new source, no new fetch and no new approval. Each module would bind
+nothing, consume `census-cbp`, and say that its reading of the sector as
+those industries is its own. It would describe industries in one state and
+never a business. It needs `census-cbp` added to each sector's profile.
+
+### openFDA food recalls (`openfda`): held already; a design question
+
+The approved openFDA adapter reads recall enforcement reports for drugs,
+devices and food, and 100 food records are held as a sample. The
+Healthcare module owns the source, and a sector may consume only an
+engine's source, never another sector's. Letting Food and Agriculture ask
+about food recalls means moving `openfda` from the Healthcare module to a
+shared engine. That changes who owns a source, so it is the owner's call.
+The source's own caution stays: recall data should not drive public
+alerts.
+
+### USDA NASS Quick Stats (`usda-nass`): ready if a key is registered
+
+- **What it is** (https://quickstats.nass.usda.gov/api): "official
+  published aggregate estimates related to U.S. agricultural production",
+  from sample surveys and the Census of Agriculture, with "state- and
+  county-level aggregates". This is the farm side that County Business
+  Patterns lacks. An estimate names no farm.
+- **Reuse** (https://www.nass.usda.gov/data-and-statistics/citation-request):
+  "Most of the information available from this site is within the public
+  domain. Public domain information on the National Agricultural
+  Statistics Service (NASS) Web pages may be freely downloaded and
+  reproduced. However, it is requested that in any subsequent use of this
+  work, USDA-NASS be given appropriate acknowledgment."
+- **Key:** "you must first agree to the NASS Terms of Service and obtain
+  an API key. In registering for the key, you must provide a valid email
+  address." I have not read the Terms of Service text itself. Registering
+  is something only the owner can do; the key would go into the
+  environment's secrets, never into a file.
+- **A pilot would hold:** a handful of state-level estimates for one
+  state and year (for example farms, land in farms, and sales by
+  commodity group), as published, with the source's own suppression codes
+  kept as given.
+
+### FCC open data portal (`opendata.fcc.gov`): ready, with one caution
+
+- **Readable.** Unlike `www.fcc.gov`, the portal answered. It is a
+  catalogue of about 100 datasets.
+- **The dataset:** "Area Table June 2021 Status V1" (id `xvwq-qtaj`):
+  "Summary data of fixed broadband coverage by geographic area". Columns:
+  type of area (national, state, county and others), area id, technology,
+  urban or rural, tribal or not, speed, and the population with zero, one,
+  two, or three or more providers. No provider is named.
+- **Reuse:** the catalogue gives the licence as "Public Domain U.S.
+  Government". A sister dataset says: "Broadband data from FCC Form 477,
+  and data from the U.S. Census Bureau that are presented on this site are
+  offered free and not subject to copyright restriction ... While not
+  required, when using content, data, documentation, code and related
+  materials from fcc.gov or broadbandmap.fcc.gov in your own work, we ask
+  that proper credit be given."
+- **It is old.** The dataset's own note: "The data collected to create
+  this dataset was in place through data as of June, 2021. For more recent
+  broadband availability data, please see https://broadbandmap.fcc.gov".
+  That newer site refused reading (HTTP 403). Anything built on this would
+  be labelled as June 2021 figures.
+- **The caution.** A count of people with one provider or none, for a
+  small area, starts to describe where service depends on a single
+  company. I would read national and state rows only, never county or
+  place.
+- **Not from the same portal:** the consumer complaint datasets are
+  individual complaints from people and would not be read. Licence
+  (ULS) extracts on the portal name licensees.
+
+### USAC open data (`opendata.usac.org`): possible later, totals only
+
+"Anyone is free to use, re-use, and redistribute the data in our
+datasets." The datasets are the universal service programs (E-Rate, Rural
+Health Care, Lifeline, High Cost) and their rows name schools, libraries,
+clinics and providers. Only totals by state and program could be held, as
+with USAspending. It describes subsidy programs more than the sector, so I
+would not start here.
+
+### Census American Community Survey (`api.census.gov`): marginal
+
+Household internet subscription estimates by state. The API's terms were
+read; they match the County Business Patterns terms already recorded (no
+identifying anyone; the Bureau's notice shown). "All data queries to the
+Census Data API now require an API key." It describes households that use
+the sector's services, not the sector.
+
+### Not recommended
+
+- **FDA data dashboard:** needs an account ("Authorization-User",
+  "Authorization-Key"); inspection and compliance records name firms. No
+  reuse statement found.
+- **USDA Economic Research Service:** the policies page read says nothing
+  about reuse.
+- **FCC National Broadband Map:** HTTP 403 to a browser.
+
+### What I would do, in order
+
+1. Build both sectors on County Business Patterns now. Nothing new to
+   approve.
+2. If the owner wants more for Communications: approve the FCC portal's
+   2021 coverage table, national and state rows only.
+3. If the owner wants the farm side: register a NASS key.
+4. Decide separately whether `openfda` should move to a shared engine.
+
 ## Decisions
 
 | Date | Source | Decision | By |
