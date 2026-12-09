@@ -37,8 +37,8 @@ def test_sector_catalog_milestone(cat):
         assert p.required_facts and p.known_gaps and p.sources and p.targets
 
 
-VERIFIED_SOURCES = {"cisa-kev", "eia", "openfda", "epa-frs", "nvd", "epa-echo", "epa-sdwis", "fdic-bankfind", "cms-provider-data", "bts", "census-cbp", "fema", "nrc-adams", "usaspending", "gsa-buildings"}      # docs/source-review, Decisions
-RESEARCH_ONLY = {"epa-frs", "epa-tri", "epa-echo", "epa-rmp", "epa-sdwis", "fdic-bankfind", "cms-provider-data", "bts", "census-cbp", "fema", "nrc-adams", "usaspending", "gsa-buildings"}     # rights approved with a use limit
+VERIFIED_SOURCES = {"cisa-kev", "eia", "openfda", "epa-frs", "nvd", "epa-echo", "epa-sdwis", "fdic-bankfind", "cms-provider-data", "bts", "census-cbp", "fema", "nrc-adams", "usaspending", "gsa-buildings", "usace-nid"}      # docs/source-review, Decisions
+RESEARCH_ONLY = {"epa-frs", "epa-tri", "epa-echo", "epa-rmp", "epa-sdwis", "fdic-bankfind", "cms-provider-data", "bts", "census-cbp", "fema", "nrc-adams", "usaspending", "gsa-buildings", "usace-nid"}     # rights approved with a use limit
 
 
 def test_only_the_sources_the_owner_approved_have_left_candidate(cat):

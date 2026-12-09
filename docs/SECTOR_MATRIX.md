@@ -32,7 +32,7 @@ here and the sector stays at M3.
 | Commercial Facilities (`comm-fac`) | 2 | comm-fac | M3 | - | census-cbp | 6 | knowledge_graph, regulatory, economic |
 | Communications (`comms`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Critical Manufacturing (`crit-mfg`) | 2 | crit-mfg | M3 | - | census-cbp | 5 | knowledge_graph, regulatory, economic |
-| Dams (`dams`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Dams (`dams`) | 2 | dams | M3 | usace-nid | - | 5 | knowledge_graph, regulatory |
 | Defense Industrial Base (`dib`) | 3 | dib | M3 | - | usaspending | 10 | knowledge_graph, regulatory, economic |
 | Emergency Services (`emerg`) | 3 | emerg | M3 | fema | - | 5 | knowledge_graph, regulatory |
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
@@ -56,7 +56,7 @@ machine; a new container has neither and would report the table above.
 | Commercial Facilities (`comm-fac`) | 2 | comm-fac | M5 | - | census-cbp | 6 | knowledge_graph, regulatory, economic |
 | Communications (`comms`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Critical Manufacturing (`crit-mfg`) | 2 | crit-mfg | M5 | - | census-cbp | 5 | knowledge_graph, regulatory, economic |
-| Dams (`dams`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Dams (`dams`) | 2 | dams | M5 | usace-nid | - | 5 | knowledge_graph, regulatory |
 | Defense Industrial Base (`dib`) | 3 | dib | M5 | - | usaspending | 10 | knowledge_graph, regulatory, economic |
 | Emergency Services (`emerg`) | 3 | emerg | M5 | fema | - | 5 | knowledge_graph, regulatory |
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
@@ -69,18 +69,17 @@ machine; a new container has neither and would report the table above.
 | Transportation Systems (`trans`) | 1 | trans | M5 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 What the M5 rows rest on: every assertion is an unreviewed candidate, the
-Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Government Facilities is counts only from one agency's inventory, Healthcare is a
+Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Government Facilities is counts only from one agency's inventory, Dams is summary counts for the nation and one state, Healthcare is a
 300-record sample, and the default API serves none of it until someone reviews it.
 Energy stops at M3 because no EIA key has been provided.
 
-## The three sectors at M0
+## The two sectors at M0
 
 They have a taxonomy entry and a discovery profile, nothing more. None has
 a module because none has a source that is both approved and confirmed:
 
 | Sector | Nearest source | What blocks it |
 |---|---|---|
-| `dams` | USACE National Inventory of Dams | no reuse statement found; the owner decides whether a narrow inventory is worth having |
 | `comms` | FCC ULS | the FCC site refuses automated reading |
 | `food-ag` | USDA NASS, FSIS | the FSIS site refuses automated reading; NASS needs a key |
 

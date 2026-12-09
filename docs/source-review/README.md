@@ -518,7 +518,7 @@ any data endpoint.
 | Source | Sector it would serve | Could be read? | Ready for a decision? |
 |---|---|---|---|
 | Census County Business Patterns | Critical Manufacturing, Commercial Facilities | yes | yes |
-| USACE National Inventory of Dams | Dams | partly | no: no reuse statement found, and the field choice needs the owner |
+| USACE National Inventory of Dams | Dams | partly | approved for a narrow inventory (no reuse statement found); summary counts only; adapter built and run 2026-12-09 |
 | USDA FSIS inspection directory | Food and Agriculture | no (HTTP 403) | no |
 | FCC licence downloads | Communications | no (HTTP 403) | no |
 
@@ -582,7 +582,7 @@ any data endpoint.
   to a named site, and the caveats say it must not be used to identify one.
 - The Bureau is named as the source in the console footer and API answers.
 
-### USACE National Inventory of Dams (`usace-nid`): not ready
+### USACE National Inventory of Dams (`usace-nid`): approved for summary counts only
 
 - **Access:** a documented public API ("Base URL:
   nid.sec.usace.army.mil/api"; "Currently, you can develop your application
@@ -600,6 +600,32 @@ any data endpoint.
 - **Decision needed from you:** whether a Dams inventory that narrow is
   worth having. If yes, I would read the field list and come back with the
   exact columns before anything is approved.
+- **Decision, 2026-12-09:** "approve a narrow dams inventory and build
+  Dams".
+- **The field list, read 2026-12-09** (the API's own specification). A
+  record about one dam has 90 fields. They include the hazard class,
+  condition assessment, emergency-plan fields, a risk classification, risk
+  notes, the position and owner names. The specification does not say that
+  a request can leave fields out, so asking for one dam's record would
+  bring all of that into the local copy. No such record is requested.
+- **What is read instead.** The inventory's website fills its front page
+  from a summary endpoint, `/api/context-summaries/`. Two requests: the
+  nation and Delaware. From each summary five things are read: the number
+  of dam systems, and that number by primary purpose, owner category, dam
+  type and period completed. That is the inventory described above (type,
+  purpose, owner category, year completed, state) as counts instead of
+  rows, so no dam is named and the question of dams named after their
+  private owners does not arise. The owner category "private" is a count.
+- **What to weigh.** Each summary also carries counts by hazard class and
+  emergency-plan status, an incident count and some percentages. They are
+  state-wide and national figures, not about any one dam; they stay in the
+  stored copy of the answer and are never read into a record. Still no
+  statement on reuse was found.
+- **Run, 2026-12-09:** two requests, 94 counts, 562 candidates, all
+  unreviewed. The inventory lists 92,663 dam systems for the nation and 83
+  for Delaware. For Delaware the source gives 80 under the type label
+  "gravity" and 0 under "earth", while the nation is mostly "earth"; the
+  labels are kept as given and not corrected.
 
 ### USDA FSIS (`usda-fsis`) and FCC (`fcc-uls`): could not be read
 
@@ -839,6 +865,7 @@ totals serve the same sector without any of this.
 | 2026-12-09 | NRC (`nrc-adams`) | approved for research use only: the reactor list and datasets on `www.nrc.gov`. Adapter built and run the same day for the list of power reactor units only | project owner |
 | 2026-12-09 | USAspending (`usaspending`) | approved for research use only, category totals only, never a named recipient: host `api.usaspending.gov`. Adapter built and run the same day: Department of Defense totals for one fiscal year, no award and no recipient | project owner |
 | 2026-12-09 | GSA inventory (`gsa-buildings`) | approved for research use only, counts by state only, never a building, address or position ("approve GSA counts by state"): host `services1.arcgis.com`, the service GSA's own app reads. Adapter built and run the same day | project owner |
+| 2026-12-09 | National Inventory of Dams (`usace-nid`) | approved for research use only, a narrow inventory ("approve a narrow dams inventory"): host `nid.sec.usace.army.mil`, the summary endpoint only; never a single dam, position, hazard class, condition or emergency-plan status. No reuse statement was found on the source. Adapter built and run the same day | project owner |
 | 2026-12-09 | Census County Business Patterns (`census-cbp`) | approved for research use only, bulk file only: verified on host `www2.census.gov` ("approve Census CBP for research use") | project owner |
 | 2026-12-09 | BTS NTAD (`bts`) | a military airfield FAA lists as public-use stays in the pilot as FAA lists it ("keep Dover as FAA lists it") | project owner |
 | 2026-12-08 | BTS NTAD (`bts`) | approved for research use only: verified on host `services.arcgis.com` ("approve BTS for research use") | project owner |

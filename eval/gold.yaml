@@ -26,6 +26,7 @@ corpus:
   - {target_id: ds-openfema-declarations, file: ../tests/fixtures/synthetic_openfema.json}
   - {target_id: ds-nrc-public-records, file: ../tests/fixtures/synthetic_nrc_reactors.html}
   - {target_id: ds-usaspending-awards, file: ../tests/fixtures/synthetic_usaspending.json, split_by_path: true}
+  - {target_id: ds-usace-nid, file: ../tests/fixtures/synthetic_nid_summaries.json, split_by_path: true}
   - {target_id: ds-gsa-iolp-counts, file: ../tests/fixtures/synthetic_gsa_counts.json, split_by_query: returnCountOnly}
   - {target_id: ds-usaspending-naics, file: ../tests/fixtures/synthetic_usaspending_naics.json, split_by_body: page}
 questions:
@@ -243,3 +244,14 @@ questions:
      why: "Counts only. No building, address or position is requested or held."}
   - {id: gsa-group-not-held, ask: fact, entity: [property_count, gsa-iolp, "YY/L/LAND"], key: asset_count_as_reported, expect: unknown,
      why: "The source returned no such group. A group that is absent is not a count of zero in this store."}
+  # --- dams sector (National Inventory of Dams: summary counts only) ---
+  - {id: nid-state-total, ask: fact, entity: [dam_count, usace-nid, "STATE/DE/total"], key: count_as_reported, expect: 5}
+  - {id: nid-nation-owner-state, ask: fact, entity: [dam_count, usace-nid, "NATION/USA/owner/state"], key: count_as_reported, expect: 8}
+  - {id: nid-reported-zero-kept, ask: fact, entity: [dam_count, usace-nid, "STATE/DE/purpose/hydro"], key: count_as_reported, expect: 0}
+  - {id: nid-category-kept, ask: fact, entity: [dam_count, usace-nid, "STATE/DE/year/undetermined"], key: category_as_reported, expect: undetermined}
+  - {id: nid-hazard-never-read, ask: fact, entity: [dam_count, usace-nid, "STATE/DE/hazard/high"], key: count_as_reported, expect: unknown,
+     why: "The summary carries counts by hazard class. They are deliberately never read."}
+  - {id: nid-emergency-plan-never-read, ask: fact, entity: [dam_count, usace-nid, "STATE/DE/eap/yes"], key: count_as_reported, expect: unknown,
+     why: "The summary carries emergency-plan counts. They are deliberately never read."}
+  - {id: nid-other-state-not-held, ask: fact, entity: [dam_count, usace-nid, "STATE/ZZ/total"], key: count_as_reported, expect: unknown,
+     why: "Only the nation and one pilot state are asked for. A state not held is not a state without dams."}

@@ -54,7 +54,7 @@ def test_only_jobs_on_approved_sources_are_ready(cat):
     ready = {j["source_id"] for j in plan["jobs"] if j.get("readiness") == "ready"}
     # "ready" means the source is verified with rights approved; it does not mean an adapter exists.
     assert ready == {"cisa-kev", "eia", "openfda", "epa-frs", "nvd", "epa-echo", "epa-sdwis", "fdic-bankfind",
-                     "cms-provider-data", "bts", "census-cbp", "fema", "nrc-adams", "usaspending", "gsa-buildings"} and plan["readiness"]["ready"] == 17
+                     "cms-provider-data", "bts", "census-cbp", "fema", "nrc-adams", "usaspending", "gsa-buildings", "usace-nid"} and plan["readiness"]["ready"] == 18
 
 
 def test_dry_run_makes_no_network_requests_or_writes(monkeypatch, tmp_path, capsys):
