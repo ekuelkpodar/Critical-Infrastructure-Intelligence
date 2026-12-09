@@ -54,11 +54,12 @@ def test_one_bulk_file_no_key_one_state_three_levels(tmp_path):
     assert "non-commercial" in src.use_limit and "identify" in src.use_limit
     recs = datasets.held_copy(cat, raw, ADAPTERS, TARGET)["records"]
     # Kept: total, sectors, subsectors, all legal forms. Left out: four-digit rows, one legal form, another state.
-    assert [x["NAICS"] for x in recs] == ["------", "31----", "331///", "333///", "335///", "336///", "44----",
-                                         "512///", "531///", "711///", "713///", "72----", "721///"]
-    metals = recs[2]
+    assert [x["NAICS"] for x in recs] == ["------", "11----", "115///", "31----", "311///", "312///", "331///", "333///",
+                                         "335///", "336///", "424///", "44----", "445///", "493///", "51----", "512///",
+                                         "515///", "517///", "531///", "711///", "713///", "72----", "721///", "722///"]
+    metals = recs[6]
     assert metals["EMP_NF"] == "N" and "EMP" not in metals and "AP" not in metals and metals["EST"] == 7
-    assert recs[5]["EMP"] == 2000 and recs[5]["NAICS"] == "336///" and not [k for x in recs for k in x if k.upper().startswith(("N<", "N5", "E<"))]
+    assert recs[9]["EMP"] == 2000 and recs[9]["NAICS"] == "336///" and not [k for x in recs for k in x if k.upper().startswith(("N<", "N5", "E<"))]
 
 
 @pytest.mark.parametrize("body", [
@@ -81,7 +82,7 @@ def test_a_file_that_is_not_as_the_layout_says_is_refused_whole(tmp_path, body):
 
 def test_cells_are_statistics_with_flags_and_a_withheld_figure_is_never_zero(tmp_path):
     cat, raw, store, r = loaded(tmp_path)
-    assert r["records"] == 13 and r["status"] == "candidate"
+    assert r["records"] == 24 and r["status"] == "candidate"
     assert datasets.load(store, cat, raw, ADAPTERS, TARGET, created_by="test-loader")["assertions_proposed"] == 0
     cell = lambda code: store.mint_entity("industry_statistic", "census-cbp", f"2023/10/{code}")
     facts = lambda code: {f.key: f.value for f in graph.facts_for(store, cell(code), statuses=ALL)}
@@ -120,4 +121,4 @@ def test_the_sectors_questions_answer_from_the_engines_cells(tmp_path):
                        ("transportation-equipment", "336")):
         assert [r["entity"]["external_id"] for r in run(f"{slug}-statistics")["results"]] == [f"census-cbp:2023/10/{code}///"]
     flags = run("manufacturing-subsectors-by-employment-noise-flag")
-    assert flags["matched"] == 4 and {c["value"]: c["entities"] for c in flags["counts"]} == {"G": 1, "H": 1, "J": 1, "N": 1}
+    assert flags["matched"] == 6 and {c["value"]: c["entities"] for c in flags["counts"]} == {"G": 2, "H": 2, "J": 1, "N": 1}

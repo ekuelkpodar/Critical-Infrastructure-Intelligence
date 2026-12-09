@@ -36,6 +36,8 @@ sources:
   role: regulator
 - source_id: fcc-ecfs
   role: regulator
+- source_id: census-cbp
+  role: statistical_agency
 targets:
 - target_id: cfr-47-4
   priority: 1
@@ -47,6 +49,8 @@ targets:
   priority: 3
 - target_id: ds-fcc-uls-licenses
   priority: 1
+- target_id: ds-census-cbp
+  priority: 2
 required_facts:
 - carrier or licensee type
 - services offered

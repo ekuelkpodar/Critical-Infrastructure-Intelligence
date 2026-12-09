@@ -32,6 +32,7 @@ INTERFACE_VERSION = "1"
 # Built-in modules. Third-party modules will arrive by entry point; none exist yet.
 BUILTIN = ("cii.sectors.chem", "cii.sectors.health", "cii.sectors.energy", "cii.sectors.it", "cii.sectors.water", "cii.sectors.fin",
            "cii.sectors.trans", "cii.sectors.crit_mfg", "cii.sectors.comm_fac", "cii.sectors.emerg", "cii.sectors.nuclear", "cii.sectors.dib", "cii.sectors.gov_fac", "cii.sectors.dams",
+           "cii.sectors.food_ag", "cii.sectors.comms",
            "cii.engines.cyber", "cii.engines.economic")
 
 

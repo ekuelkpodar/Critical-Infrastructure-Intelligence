@@ -981,7 +981,11 @@ the sector's services, not the sector.
 ### What I would do, in order
 
 1. Build both sectors on County Business Patterns now. Nothing new to
-   approve.
+   approve. **Done 2026-12-09** (`docs/sectors/food-ag.md`,
+   `docs/sectors/comms.md`). Data processing (518) and other information
+   services (519) were left out of Communications: they are nearer the
+   Information Technology sector. Warehousing (493) was added to Food and
+   Agriculture for cold storage, stated to be mostly not food.
 2. If the owner wants more for Communications: approve the FCC portal's
    2021 coverage table, national and state rows only.
 3. If the owner wants the farm side: register a NASS key.

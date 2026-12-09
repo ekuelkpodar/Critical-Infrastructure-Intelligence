@@ -30,14 +30,14 @@ here and the sector stays at M3.
 |---|---|---|---|---|---|---|---|
 | Chemical (`chem`) | 1 | chem | M3 | epa-echo, epa-frs | - | 5 | knowledge_graph, regulatory |
 | Commercial Facilities (`comm-fac`) | 2 | comm-fac | M3 | - | census-cbp | 6 | knowledge_graph, regulatory, economic |
-| Communications (`comms`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Communications (`comms`) | 2 | comms | M3 | - | census-cbp | 3 | knowledge_graph, regulatory, economic |
 | Critical Manufacturing (`crit-mfg`) | 2 | crit-mfg | M3 | - | census-cbp | 5 | knowledge_graph, regulatory, economic |
 | Dams (`dams`) | 2 | dams | M3 | usace-nid | - | 5 | knowledge_graph, regulatory |
 | Defense Industrial Base (`dib`) | 3 | dib | M3 | - | usaspending | 10 | knowledge_graph, regulatory, economic |
 | Emergency Services (`emerg`) | 3 | emerg | M3 | fema | - | 5 | knowledge_graph, regulatory |
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
 | Financial Services (`fin`) | 2 | fin | M3 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |
-| Food and Agriculture (`food-ag`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Food and Agriculture (`food-ag`) | 2 | food-ag | M3 | - | census-cbp | 8 | knowledge_graph, regulatory, economic |
 | Government Facilities (`gov-fac`) | 3 | gov-fac | M3 | gsa-buildings | - | 4 | knowledge_graph, regulatory |
 | Healthcare and Public Health (`health`) | 1 | health | M3 | cms-provider-data, openfda | - | 7 | knowledge_graph, regulatory |
 | Information Technology (`it`) | 1 | it | M3 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
@@ -54,14 +54,14 @@ machine; a new container has neither and would report the table above.
 |---|---|---|---|---|---|---|---|
 | Chemical (`chem`) | 1 | chem | M5 | epa-echo, epa-frs | - | 5 | knowledge_graph, regulatory |
 | Commercial Facilities (`comm-fac`) | 2 | comm-fac | M5 | - | census-cbp | 6 | knowledge_graph, regulatory, economic |
-| Communications (`comms`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Communications (`comms`) | 2 | comms | M5 | - | census-cbp | 3 | knowledge_graph, regulatory, economic |
 | Critical Manufacturing (`crit-mfg`) | 2 | crit-mfg | M5 | - | census-cbp | 5 | knowledge_graph, regulatory, economic |
 | Dams (`dams`) | 2 | dams | M5 | usace-nid | - | 5 | knowledge_graph, regulatory |
 | Defense Industrial Base (`dib`) | 3 | dib | M5 | - | usaspending | 10 | knowledge_graph, regulatory, economic |
 | Emergency Services (`emerg`) | 3 | emerg | M5 | fema | - | 5 | knowledge_graph, regulatory |
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
 | Financial Services (`fin`) | 2 | fin | M5 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |
-| Food and Agriculture (`food-ag`) | 2 | - | M0 | - | - | 0 | regulatory |
+| Food and Agriculture (`food-ag`) | 2 | food-ag | M5 | - | census-cbp | 8 | knowledge_graph, regulatory, economic |
 | Government Facilities (`gov-fac`) | 3 | gov-fac | M5 | gsa-buildings | - | 4 | knowledge_graph, regulatory |
 | Healthcare and Public Health (`health`) | 1 | health | M5 | cms-provider-data, openfda | - | 7 | knowledge_graph, regulatory |
 | Information Technology (`it`) | 1 | it | M5 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
@@ -69,20 +69,22 @@ machine; a new container has neither and would report the table above.
 | Transportation Systems (`trans`) | 1 | trans | M5 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 What the M5 rows rest on: every assertion is an unreviewed candidate, the
-Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Government Facilities is counts only from one agency's inventory, Dams is summary counts for the nation and one state, Healthcare is a
+Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Food and Agriculture, Communications, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Government Facilities is counts only from one agency's inventory, Dams is summary counts for the nation and one state, Healthcare is a
 300-record sample, and the default API serves none of it until someone reviews it.
 Energy stops at M3 because no EIA key has been provided.
 
-## The two sectors at M0
+## No sector is at M0
 
-They have a taxonomy entry and a discovery profile, nothing more. None has
-a module yet. Both could be built on the economic engine's Census cells
-without a new approval (`docs/source-review`, sixth round):
+Every sector has a module. That is a statement about software, not about
+coverage: Food and Agriculture, Communications, Critical Manufacturing and
+Commercial Facilities bind no source of their own and read the economic
+engine's Census cells for one state and one year. Food and Agriculture has
+no farm figures, because the source has none. Communications cannot tell
+wireline, wireless, satellite and cable apart.
 
-| Sector | Nearest source | What blocks it |
-|---|---|---|
-| `comms` | Census County Business Patterns (held); FCC open data portal | nothing blocks the Census route; the FCC portal's 2021 coverage table waits for the owner; `www.fcc.gov` refuses automated reading |
-| `food-ag` | Census County Business Patterns (held); USDA NASS | nothing blocks the Census route, which has no farm cells; NASS needs a key the owner registers; the FSIS site refuses automated reading |
+Further sources for those two wait for the owner (`docs/source-review`,
+sixth round): a USDA NASS key, the FCC portal's 2021 coverage table, and
+whether openFDA moves to a shared engine.
 
 A module with no data would be a file that makes the matrix look fuller. The
 order of work is in `docs/architecture/BACKLOG.md`.

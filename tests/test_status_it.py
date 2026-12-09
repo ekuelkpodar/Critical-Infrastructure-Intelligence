@@ -15,7 +15,7 @@ from cii.sectors.it import CpeName, parse_cpe
 ROOT = Path(__file__).parent.parent
 GOLD = ROOT / "eval" / "gold.yaml"
 ALL = graph.STATUSES
-MODULES = ("chem", "comm-fac", "crit-mfg", "dams", "dib", "emerg", "energy", "fin", "gov-fac", "health", "it", "nuclear", "trans", "water")
+MODULES = ("chem", "comm-fac", "comms", "crit-mfg", "dams", "dib", "emerg", "energy", "fin", "food-ag", "gov-fac", "health", "it", "nuclear", "trans", "water")
 NOTHING_IN_FIXTURES = {"exploited-ransomware-by-vendor", "chemical-manufacturing-with-violation-status"}
 
 
@@ -115,9 +115,8 @@ def test_maturity_is_worked_out_never_declared(corpus):
     assert len(bare) == 16
     # Without a raw store and an evidence store nothing past fixtures is claimed.
     assert {k: v["maturity"] for k, v in bare.items() if v["module"]} == {k: "M3" for k in MODULES}
-    assert all(v["maturity"] == "M0" for v in bare.values() if not v["module"])
+    assert all(v["module"] for v in bare.values())                          # every sector has a module now
     assert [l["state"] for l in bare["it"]["levels"]] == ["met"] * 4 + ["not measured"] * 2 + ["not met"] * 2
-    assert [l["state"] for l in bare["comms"]["levels"]] == ["met"] + ["not met"] * 7
     unmeasured = status.report(cat, ADAPTERS)["sectors"]
     assert {s["maturity"] for s in unmeasured if s["module"]} == {"M2"}       # no gold set: fixtures not measured either
 
@@ -133,7 +132,25 @@ def test_maturity_is_worked_out_never_declared(corpus):
     assert not {c["capability"]: c["enabled"] for c in full["health"]["capabilities"]}["cyber"]
     mfg = {c["capability"]: c["enabled"] for c in full["crit-mfg"]["capabilities"]}
     assert mfg["economic"] and not mfg["cyber"]                                    # on only where the engine is consumed
-    assert not any(c["enabled"] for c in full["comms"]["capabilities"] if c["capability"] != "regulatory")
+    comms = {c["capability"]: c["enabled"] for c in full["comms"]["capabilities"]}
+    assert comms["economic"] and not comms["cyber"]
+
+
+def test_a_sector_with_no_module_claims_nothing_past_its_profile(corpus, monkeypatch, capsys):
+    # Every sector has a module now, so the case is made by hiding one.
+    cat, store, raw, fixtures = corpus
+    real = modules.for_sector
+    monkeypatch.setattr(modules, "for_sector", lambda sid: None if sid == "comms" else real(sid))
+    bare = status.sector_status(cat, "comms", ADAPTERS, fixture_sources=fixtures)
+    assert bare["maturity"] == "M0" and not bare["module"]
+    assert [l["state"] for l in bare["levels"]] == ["met"] + ["not met"] * 7
+    full = status.sector_status(cat, "comms", ADAPTERS, fixture_sources=fixtures, raw=raw, store=store)
+    assert full["maturity"] == "M0"                                         # data held by an engine does not lift it
+    assert not any(c["enabled"] for c in full["capabilities"] if c["capability"] != "regulatory")
+    assert main(["status", "--all", "--gold", str(GOLD)]) == 0
+    assert "no module; profile only" in capsys.readouterr().out
+    with pytest.raises(SystemExit):
+        main(["analytics", "comms"])
 
 
 def test_a_level_cannot_be_skipped(corpus):
@@ -164,7 +181,7 @@ def test_endpoints_for_capabilities_health_and_analytics(corpus):
     assert [s["sector_id"] for s in get(only_it, "/v2/capabilities")[1]["sectors"]] == ["it"]
     code, listed = get(ctx, "/v2/sectors/it/analytics")
     assert code == 200 and len(listed["items"]) == 5 and all(i["caveat"] for i in listed["items"])
-    assert get(ctx, "/v2/sectors/comms/analytics")[1]["items"] == []
+    assert len(get(ctx, "/v2/sectors/comms/analytics")[1]["items"]) == 3
     code, ans = get(ctx, "/v2/sectors/it/analytics/exploited-by-vendor")
     assert code == 200 and ans["answer"]["matched"] == 0 and "does not mean none exist" in ans["answer"]["note"]
     assert get(ctx, "/v2/sectors/it/analytics/nope")[0] == 404
@@ -190,12 +207,12 @@ def test_a_sector_application_finds_only_within_its_own_sources(tmp_path):
 def test_status_and_analytics_commands(capsys, tmp_path, corpus):
     assert main(["status", "--all", "--gold", str(GOLD)]) == 0
     out = capsys.readouterr().out
-    assert "it" in out and "M3" in out and "no module; profile only" in out and "separate from target coverage" in out
+    assert "it" in out and "M3" in out and "no module; profile only" not in out and "separate from target coverage" in out
     assert main(["status", "it", "--gold", str(GOLD), "--verbose"]) == 0
     assert "cyber=on" in capsys.readouterr().out
     assert main(["analytics", "it"]) == 0
     assert "exploited-by-weakness" in capsys.readouterr().out
-    with pytest.raises(SystemExit):
-        main(["analytics", "comms"])
+    assert main(["analytics", "comms"]) == 0
+    assert "telecommunications-statistics" in capsys.readouterr().out
     with pytest.raises(SystemExit):
         main(["analytics", "it", "exploited-by-vendor"])                    # needs a store

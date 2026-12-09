@@ -187,6 +187,27 @@ questions:
      why: "Flagged N by the Bureau; the zero in the file is a placeholder."}
   - {id: cbp-casinos-not-held, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/7132//"], key: establishments_as_reported, expect: unknown,
      why: "Gambling alone is a four-digit industry, which the pilot does not hold. The three-digit group is broader."}
+  # --- food and agriculture, read from the economic engine's cells ---
+  - {id: cbp-est-food-manufacturing, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/311///"], key: establishments_as_reported, expect: 80}
+  - {id: cbp-emp-food-stores, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/445///"], key: employment_mid_march_as_reported, expect: 13000}
+  - {id: cbp-flag-beverage-and-tobacco, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/312///"], key: employment_noise_flag_as_reported, expect: H}
+  - {id: cbp-emp-warehousing-not-available, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/493///"], key: employment_mid_march_as_reported, expect: unknown,
+     why: "Flagged N by the Bureau; the zero in the file is a placeholder."}
+  - {id: cbp-est-warehousing-still-reported, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/493///"], key: establishments_as_reported, expect: 95}
+  - {id: cbp-crop-production-not-in-source, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/111///"], key: establishments_as_reported, expect: unknown,
+     why: "County Business Patterns leaves crop production out. No cell is not a count of zero farms."}
+  - {id: cbp-animal-production-not-in-source, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/112///"], key: establishments_as_reported, expect: unknown,
+     why: "County Business Patterns leaves animal production out. No cell is not a count of zero farms."}
+  # --- communications, read from the economic engine's cells ---
+  - {id: cbp-est-telecommunications, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/517///"], key: establishments_as_reported, expect: 260}
+  - {id: cbp-flag-telecommunications, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/517///"], key: annual_payroll_noise_flag_as_reported, expect: H}
+  - {id: cbp-est-information-sector, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/51----"], key: establishments_as_reported, expect: 1100}
+  - {id: cbp-emp-broadcasting-not-available, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/515///"], key: employment_mid_march_as_reported, expect: unknown,
+     why: "Flagged N by the Bureau; the zero in the file is a placeholder."}
+  - {id: cbp-satellite-not-held, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/5174//"], key: establishments_as_reported, expect: unknown,
+     why: "Satellite carriers alone are a four-digit industry, which the pilot does not hold. The three-digit group is broader."}
+  - {id: cbp-wireless-not-held, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/5173//"], key: establishments_as_reported, expect: unknown,
+     why: "A four-digit row is in the file and is deliberately not loaded."}
   # --- emergency services sector (OpenFEMA disaster declarations) ---
   - {id: fema-incident-1, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9901-DE], key: incident_type_as_reported, expect: Flood}
   - {id: fema-type-2, ask: fact, entity: [disaster_declaration, fema-declaration, EM-9902-DE], key: declaration_type_as_reported, expect: EM}

@@ -39,6 +39,8 @@ sources:
   role: regulator
 - source_id: epa-pesticides
   role: regulator
+- source_id: census-cbp
+  role: statistical_agency
 targets:
 - target_id: cfr-21-117
   priority: 1
@@ -49,6 +51,8 @@ targets:
 - target_id: ds-fsis-establishments
   priority: 1
 - target_id: ds-openfda-enforcement
+  priority: 2
+- target_id: ds-census-cbp
   priority: 2
 required_facts:
 - products handled
