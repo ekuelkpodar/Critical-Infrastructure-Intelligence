@@ -173,3 +173,11 @@ questions:
      why: "The pilot keeps the total, two-digit and three-digit levels only."}
   - {id: cbp-other-state-not-in-pilot, ask: fact, entity: [industry_statistic, census-cbp, "2023/42/336///"], key: establishments_as_reported, expect: unknown,
      why: "Not in the pilot. Absence from a held copy is not a finding."}
+  # --- commercial facilities, read from the economic engine's cells ---
+  - {id: cbp-est-retail, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/44----"], key: establishments_as_reported, expect: 3700}
+  - {id: cbp-emp-accommodation, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/721///"], key: employment_mid_march_as_reported, expect: 4800}
+  - {id: cbp-flag-real-estate, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/531///"], key: annual_payroll_noise_flag_as_reported, expect: H}
+  - {id: cbp-payroll-arts-not-available, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/711///"], key: annual_payroll_thousand_usd_as_reported, expect: unknown,
+     why: "Flagged N by the Bureau; the zero in the file is a placeholder."}
+  - {id: cbp-casinos-not-held, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/7132//"], key: establishments_as_reported, expect: unknown,
+     why: "Gambling alone is a four-digit industry, which the pilot does not hold. The three-digit group is broader."}

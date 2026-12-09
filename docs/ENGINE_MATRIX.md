@@ -26,7 +26,7 @@ use it with:
 - **cyber**: the sector's module consumes a source the cyber engine owns.
   Today that is Information Technology only.
 - **economic**: the sector's module consumes a source the economic engine
-  owns. Today that is Critical Manufacturing only.
+  owns. Today that is Critical Manufacturing and Commercial Facilities.
 - The other four are off everywhere because the engine does not exist.
 
 ## Rules every engine follows

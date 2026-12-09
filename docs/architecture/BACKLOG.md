@@ -61,7 +61,7 @@ In priority order. "Accept when" is the test that closes the item.
 
 | # | Item | Accept when |
 | --- | --- | --- |
-| S1 | Modules for the other 8 sectors, in `mvp_rank` order. Done: IT, Water, Financial Services, Transportation, Critical Manufacturing. Next: Commercial Facilities on the economic engine's cells (no new source needed); Dams, Food and Agriculture and Communications wait for source decisions (`docs/source-review`) | each passes the module contract tests, reaches M3 from the code alone, and adds no core change specific to it |
+| S1 | Modules for the other 7 sectors, in `mvp_rank` order. Done: IT, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities. **Blocked on the owner:** Dams, Food and Agriculture and Communications wait for source decisions (`docs/source-review`); the four rank-3 sectors have no source reviewed | each passes the module contract tests, reaches M3 from the code alone, and adds no core change specific to it |
 | S3 | IT beyond vulnerabilities. FedRAMP and SEC EDGAR reviewed 2026-12-08: FedRAMP publishes no data file or API that was found; SEC refuses automated reading. NIST still to review | a source with a documented data file; the owner decides |
 | S4 | ~~Water module on EPA SDWIS~~ Done 2026-12-08: approved, fetched, 1,362 pilot systems loaded as candidates, five analytics. Next for Water: violations with stages kept distinct; wastewater (NPDES) | a design note for violations that keeps reported, corrected and resolved apart; a source review for the NPDES files |
 | S5 | ~~Financial Services on FDIC BankFind~~ Done 2026-12-08: approved for research use, fetched, 99 pilot institutions loaded as candidates, five analytics | n/a |
