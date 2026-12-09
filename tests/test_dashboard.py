@@ -45,5 +45,5 @@ def test_evidence_counts_and_term_owners_are_shown(tmp_path):
     store = EvidenceStore()
     store.mint_entity("recall", "openfda-recall", "X-1", "<b>synthetic</b>")
     html = dashboard.render(load_catalog(), "2026-12-06", store=store)
-    assert "<td>recall<td>health<td class=n>1" in html and "candidates awaiting review" in html
+    assert "<td>recall<td>recalls<td class=n>1" in html and "candidates awaiting review" in html
     assert "USES_FUEL · energy" in html and "SAME_AS · person only" in html and "<b>synthetic" not in html

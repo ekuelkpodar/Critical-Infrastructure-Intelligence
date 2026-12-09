@@ -54,7 +54,7 @@ functions, so no lower layer depends on a higher one at import time.
 | Source registry and rights decisions | `data/sources.yaml`, decided by the owner | `catalog` |
 | Core vocabulary | `cii.ontology` | import |
 | `vulnerability`, `AFFECTS`; CISA KEV records | `engines/cyber` | registry |
-| `recall`; openFDA records | `sectors/health` | registry |
+| `recall`; openFDA records | `engines/recalls` (moved from `sectors/health` 2026-12-09) | registry |
 | `fuel`, `USES_FUEL`; EIA records | `sectors/energy` | registry |
 | Facility record schema | `sectors/chem` | registry (`schemas`) |
 | Raw fetched bytes | `raw` store (content-addressed, immutable) | sha256 |

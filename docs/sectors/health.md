@@ -10,7 +10,7 @@ product, firm or hospital.** Nothing identifies a patient.
 
 | Source | What is read | State |
 |---|---|---|
-| `openfda` | FDA recall enforcement reports for drugs, devices and food, and the firm each names. A bounded sample of recent reports. Recall status and termination are never loaded | fetched and loaded as candidates |
+| `openfda` (consumed from the recall engine since 2026-12-09; no longer bound here) | FDA recall enforcement reports for drugs, devices and food, and the firm each names. A bounded sample of recent reports. Recall status and termination are never loaded | fetched and loaded as candidates |
 | `cms-provider-data` | CMS's Hospital General Information for one pilot state: hospital type, ownership, emergency services, birthing-friendly designation, city, county, and CMS's overall star rating with its footnote. Research use only | fetched once and loaded as candidates: 13 hospitals with a Delaware address |
 
 Hospitals are `facility` entities identified by CMS's own facility id

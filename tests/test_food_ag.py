@@ -29,10 +29,12 @@ def store(tmp_path):
 
 def test_it_binds_nothing_and_every_caveat_says_farms_are_not_counted():
     mod = modules.load_all()["food-ag"]
-    assert mod.kind == "sector" and mod.sector_ids == ("food-ag",) and mod.consumes == ("census-cbp",) and not mod.datasets
+    assert mod.kind == "sector" and mod.sector_ids == ("food-ag",) and mod.consumes == ("census-cbp", "openfda") and not mod.datasets
     assert not mod.ontology.kinds and modules.owner("census-cbp").module_id == "economic"
-    assert modules.check(load_catalog()) == [] and len(mod.analytics) == 8
-    for a in mod.analytics:
+    assert modules.check(load_catalog()) == [] and len(mod.analytics) == 11
+    industry = [a for a in mod.analytics if a.kind == "industry_statistic"]
+    assert len(industry) == 8
+    for a in industry:
         assert a.sources == ("census-cbp",) and a.kind == "industry_statistic" and not a.count_by
         assert "nothing here is about farms" in a.caveat and "not CISA's" in a.caveat and "no business is named" in a.caveat
         assert "This group is not the sector" in a.caveat
@@ -50,7 +52,7 @@ def test_it_binds_nothing_and_every_caveat_says_farms_are_not_counted():
 def test_each_question_finds_its_one_cell_and_no_farm_cell_exists(store):
     mod = modules.load_all()["food-ag"]
     found = {}
-    for a in mod.analytics:
+    for a in (x for x in mod.analytics if x.kind == "industry_statistic"):
         out = query.find(store, a.kind, a.where, a.follow, ALL, 10, a.count_by, sources=a.sources)
         (row,) = out["results"]
         found[a.analytic_id] = row["entity"]["external_id"]

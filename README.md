@@ -26,7 +26,7 @@ is labelled.
 | | |
 | --- | --- |
 | Sectors with a module | 16 of 16, each at M3 from the code alone ([docs/SECTOR_MATRIX.md](docs/SECTOR_MATRIX.md)) |
-| Engines | 2 of 5 planned: cyber and economic ([docs/ENGINE_MATRIX.md](docs/ENGINE_MATRIX.md)) |
+| Engines | cyber and economic, 2 of the 5 planned, and a recall engine shared by Healthcare and Food and Agriculture ([docs/ENGINE_MATRIX.md](docs/ENGINE_MATRIX.md)) |
 | Sources | 59 listed; 17 verified and approved by the owner, each with an adapter; 16 fetched (EIA waits for a key) |
 | Evidence held locally | 107,592 candidate assertions, each re-checked against the bytes it was read from; none reviewed; none committed |
 | Tests | 359 pass; 154 gold questions on a synthetic corpus, run in CI |
@@ -46,7 +46,7 @@ read, and what is not built.
 | Sector | What it holds | Source |
 | --- | --- | --- |
 | Chemical | 196 facilities with industry codes; EPA inspection and enforcement summaries for 52; 722 federal cases | EPA FRS, EPA ECHO |
-| [Healthcare](docs/sectors/health.md) | a 300-record sample of recall reports; 13 hospitals | openFDA, CMS |
+| [Healthcare](docs/sectors/health.md) | 13 hospitals; a 300-record sample of recall reports, through the recall engine | CMS, openFDA |
 | Energy | module and adapter only; never fetched | EIA (needs a key) |
 | [Information Technology](docs/sectors/it.md) | 1,814 exploited vulnerabilities and 1,815 vulnerability records, through the cyber engine | CISA KEV, NVD |
 | [Water and Wastewater](docs/sectors/water.md) | 1,362 drinking-water systems; no contacts or violations | EPA SDWIS |
@@ -54,7 +54,7 @@ read, and what is not built.
 | [Transportation](docs/sectors/trans.md) | 11 public-use aviation facilities; no positions | BTS |
 | [Critical Manufacturing](docs/sectors/crit-mfg.md) | industry statistics for four industries, through the economic engine | Census County Business Patterns |
 | [Commercial Facilities](docs/sectors/comm-fac.md) | industry statistics for six groups, each broader than the sector | Census County Business Patterns |
-| [Food and Agriculture](docs/sectors/food-ag.md) | industry statistics for eight groups; no farm figures, because the source has none | Census County Business Patterns |
+| [Food and Agriculture](docs/sectors/food-ag.md) | industry statistics for eight groups, with no farm figures because the source has none; counts over 100 sampled FDA food recall reports | Census County Business Patterns, openFDA |
 | [Communications](docs/sectors/comms.md) | industry statistics for three groups; 2,478 national and state coverage rows from June 2021 | Census County Business Patterns, FCC open data |
 | [Emergency Services](docs/sectors/emerg.md) | 26 federal disaster declarations | OpenFEMA |
 | [Nuclear](docs/sectors/nuclear.md) | the list of 95 licensed power reactor units; no findings or security detail | NRC |
@@ -181,7 +181,7 @@ src/cii/changes.py             observed changes, candidate documents and evidenc
 src/cii/assess.py              applicable / not_applicable / unknown with a trace (no real rules)
 src/cii/regkg.py               read-only bridge to RegKG
 src/cii/sectors/               16 sector modules, one file each
-src/cii/engines/               engine modules: cyber, economic
+src/cii/engines/               engine modules: cyber, economic, recalls
 src/cii/adapters/              17 dataset adapters, one per approved source
 src/cii/api.py                 local read-only /v2 API
 src/cii/dashboard.py           the offline evidence console

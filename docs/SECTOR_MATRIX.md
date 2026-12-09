@@ -37,9 +37,9 @@ here and the sector stays at M3.
 | Emergency Services (`emerg`) | 3 | emerg | M3 | fema | - | 5 | knowledge_graph, regulatory |
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
 | Financial Services (`fin`) | 2 | fin | M3 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |
-| Food and Agriculture (`food-ag`) | 2 | food-ag | M3 | - | census-cbp | 8 | knowledge_graph, regulatory, economic |
+| Food and Agriculture (`food-ag`) | 2 | food-ag | M3 | - | census-cbp, openfda | 11 | knowledge_graph, regulatory, economic |
 | Government Facilities (`gov-fac`) | 3 | gov-fac | M3 | gsa-buildings | - | 4 | knowledge_graph, regulatory |
-| Healthcare and Public Health (`health`) | 1 | health | M3 | cms-provider-data, openfda | - | 7 | knowledge_graph, regulatory |
+| Healthcare and Public Health (`health`) | 1 | health | M3 | cms-provider-data | openfda | 7 | knowledge_graph, regulatory |
 | Information Technology (`it`) | 1 | it | M3 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | nuclear | M3 | nrc-adams | - | 4 | knowledge_graph, regulatory |
 | Transportation Systems (`trans`) | 1 | trans | M3 | bts | - | 5 | knowledge_graph, regulatory |
@@ -61,9 +61,9 @@ machine; a new container has neither and would report the table above.
 | Emergency Services (`emerg`) | 3 | emerg | M5 | fema | - | 5 | knowledge_graph, regulatory |
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
 | Financial Services (`fin`) | 2 | fin | M5 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |
-| Food and Agriculture (`food-ag`) | 2 | food-ag | M5 | - | census-cbp | 8 | knowledge_graph, regulatory, economic |
+| Food and Agriculture (`food-ag`) | 2 | food-ag | M5 | - | census-cbp, openfda | 11 | knowledge_graph, regulatory, economic |
 | Government Facilities (`gov-fac`) | 3 | gov-fac | M5 | gsa-buildings | - | 4 | knowledge_graph, regulatory |
-| Healthcare and Public Health (`health`) | 1 | health | M5 | cms-provider-data, openfda | - | 7 | knowledge_graph, regulatory |
+| Healthcare and Public Health (`health`) | 1 | health | M5 | cms-provider-data | openfda | 7 | knowledge_graph, regulatory |
 | Information Technology (`it`) | 1 | it | M5 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | nuclear | M5 | nrc-adams | - | 4 | knowledge_graph, regulatory |
 | Transportation Systems (`trans`) | 1 | trans | M5 | bts | - | 5 | knowledge_graph, regulatory |
@@ -83,8 +83,8 @@ no farm figures, because the source has none. Communications cannot tell
 wireline, wireless, satellite and cable apart.
 
 Further sources for those two wait for the owner (`docs/source-review`,
-sixth round): a USDA NASS key, and whether openFDA moves to a shared
-engine. The FCC portal's 2021 coverage table was approved and is bound by
+sixth round): a USDA NASS key. openFDA was moved to a shared recall
+engine, and Food and Agriculture now counts its food recall reports. The FCC portal's 2021 coverage table was approved and is bound by
 Communications, national and state rows only.
 
 A module with no data would be a file that makes the matrix look fuller. The
