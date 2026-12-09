@@ -24,6 +24,7 @@ corpus:
   - {target_id: ds-bts-ntad, file: ../tests/fixtures/synthetic_bts_aviation.json, split_by_query: returnCountOnly}
   - {target_id: ds-census-cbp, file: ../tests/fixtures/synthetic_cbp.zip}
   - {target_id: ds-openfema-declarations, file: ../tests/fixtures/synthetic_openfema.json}
+  - {target_id: ds-nrc-public-records, file: ../tests/fixtures/synthetic_nrc_reactors.html}
 questions:
   # --- cyber engine (CISA KEV) ---
   - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
@@ -194,3 +195,14 @@ questions:
   - {id: fema-hash-never-loaded, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9901-DE], key: hash, expect: unknown}
   - {id: fema-not-in-pilot, ask: fact, entity: [disaster_declaration, fema-declaration, DR-9999-PA], key: incident_type_as_reported, expect: unknown,
      why: "Not in the corpus. Absence from a held copy is not a finding that nothing was declared."}
+  # --- nuclear sector (NRC List of Power Reactor Units) ---
+  - {id: nrc-type-3, ask: fact, entity: [reactor_unit, nrc-docket, "05009903"], key: reactor_type_as_reported, expect: BWR}
+  - {id: nrc-licence-1, ask: fact, entity: [reactor_unit, nrc-docket, "05009901"], key: license_number_as_reported, expect: XX-1}
+  - {id: nrc-state-4, ask: fact, entity: [reactor_unit, nrc-docket, "05209904"], key: reference_town_state_as_reported, expect: YY}
+  - {id: nrc-operator-2, ask: fact, entity: [reactor_unit, nrc-docket, "05009902"], key: owner_or_operator_as_reported, expect: Synthetic Power Co. (test data)}
+  - {id: nrc-location-never-loaded, ask: fact, entity: [reactor_unit, nrc-docket, "05009901"], key: location, expect: unknown,
+     why: "The distance and town in the NRC's location text are deliberately dropped; only the state of the reference town is kept, which is not necessarily the unit's state."}
+  - {id: nrc-condition-never-held, ask: fact, entity: [reactor_unit, nrc-docket, "05009901"], key: operating_status, expect: unknown,
+     why: "The list is a list of licences. Nothing about a unit's condition is held."}
+  - {id: nrc-not-on-the-list, ask: fact, entity: [reactor_unit, nrc-docket, "05000001"], key: reactor_type_as_reported, expect: unknown,
+     why: "Not in the corpus. Absence from a held copy is not a finding about any unit."}

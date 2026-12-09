@@ -620,7 +620,7 @@ with a browser; no data endpoint was called.
 | Source | Sector | Could be read? | Reuse stated? | Key | Ready for a decision? |
 |---|---|---|---|---|---|
 | OpenFEMA disaster declarations | Emergency Services | yes | conditions stated | none | yes |
-| NRC datasets and reactor list | Nuclear | yes | yes, no restrictions | none | yes; file link to confirm |
+| NRC datasets and reactor list | Nuclear | yes | yes, no restrictions | none | approved; adapter built and run 2026-12-09 |
 | USAspending | Defense Industrial Base | yes | yes, with one limit not yet read | none mentioned | yes, for totals only |
 | GSA owned and leased properties | Government Facilities | catalogue entry only | yes (CC0) | none | no: the field choice is the owner's |
 | SAM.gov entity data | Defense Industrial Base | yes | not found | personal account key | no; not recommended |
@@ -703,6 +703,18 @@ with a browser; no data endpoint was called.
   zones, no inspection findings, no spent-fuel detail.
 - **If you approve:** host `www.nrc.gov`, research use; I confirm the file
   link before writing the adapter, as I did for ECHO.
+- **Run, 2026-12-09:** the link confirmed is the NRC's own page "List of
+  Power Reactor Units" on `www.nrc.gov`, not the 2023 spreadsheet: the page
+  is current and needs no spreadsheet reader. One request, 95 units, 570
+  candidates, all unreviewed. The whole list was read because Delaware has
+  no unit and a one-state pilot would be empty.
+- **A correction made before anything was committed:** the page gives each
+  location as a distance from a named town ("18 miles SE of Wilmington,
+  DE"). The state in that text is the town's, not necessarily the unit's:
+  two plants in New Jersey are measured from Wilmington. The field is
+  therefore named `reference_town_state_as_reported`, and its count says so.
+  The page does not give the unit's own state. The distance and town are
+  not kept.
 
 ### USAspending (`usaspending`): ready for a decision, for totals only
 
@@ -762,7 +774,7 @@ totals serve the same sector without any of this.
 | 2026-12-08 | NVD (`nvd`) | approved: verified, rights approved; NVD's notice is displayed | project owner |
 | 2026-12-08 | EPA SDWIS (`epa-sdwis`) | approved for research use only: verified on host `echo.epa.gov` (the SDWIS bulk file), its own source bound by the Water module ("approve SDWIS and build the Water module") | project owner |
 | 2026-12-09 | OpenFEMA (`fema`) | approved for research use only: Disaster Declarations Summaries, verified on host `www.fema.gov` ("approve OpenFEMA, NRC and USAspending totals"). The National Risk Index is a different product and is now its own unreviewed source, `fema-nri` | project owner |
-| 2026-12-09 | NRC (`nrc-adams`) | approved for research use only: the reactor list and datasets on `www.nrc.gov`; no adapter yet, so nothing is fetched | project owner |
+| 2026-12-09 | NRC (`nrc-adams`) | approved for research use only: the reactor list and datasets on `www.nrc.gov`. Adapter built and run the same day for the list of power reactor units only | project owner |
 | 2026-12-09 | USAspending (`usaspending`) | approved for research use only, category totals only, never a named recipient: host `api.usaspending.gov`; no adapter yet, so nothing is fetched | project owner |
 | 2026-12-09 | Census County Business Patterns (`census-cbp`) | approved for research use only, bulk file only: verified on host `www2.census.gov` ("approve Census CBP for research use") | project owner |
 | 2026-12-09 | BTS NTAD (`bts`) | a military airfield FAA lists as public-use stays in the pilot as FAA lists it ("keep Dover as FAA lists it") | project owner |

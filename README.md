@@ -28,7 +28,7 @@ Early prototype. What exists today:
 | Source review packets with quoted terms | written for 6 sources; 3 unreadable; [docs/source-review](docs/source-review/README.md) |
 | Graph vocabulary, entity registry, bounded neighbourhood query | done |
 | Chemical module loader (facility, process, chemical, permit, enforcement, release, supplier) | done; EPA FRS is fetched and loaded as a pilot sample (196 Delaware facilities the TRI system links to: identity plus the NAICS and SIC codes EPA program systems list for them); EPA ECHO adds EPA's inspection and enforcement summary figures for 52 of them, and 722 federal enforcement cases naming Delaware facilities, each with its stages and EPA's recorded outcome; process, chemical, permit, enforcement and release records are still synthetic only |
-| Universal ontology with module-owned extensions; standard sector/engine module interface | done; modules for chem, health, energy, it, water, fin, trans, crit-mfg, comm-fac and emerg, and cyber and economic engines ([docs/architecture](docs/architecture/README.md)) |
+| Universal ontology with module-owned extensions; standard sector/engine module interface | done; modules for chem, health, energy, it, water, fin, trans, crit-mfg, comm-fac, emerg and nuclear, and cyber and economic engines ([docs/architecture](docs/architecture/README.md)) |
 | Information Technology sector | done on the cyber engine's data: it binds no source, consumes KEV and NVD, adds a CPE name schema and five analytics ([docs/sectors/it.md](docs/sectors/it.md)) |
 | Water and Wastewater sector | done for the drinking-water inventory: EPA SDWIS fetched and loaded as a pilot (1,362 Delaware systems, newest quarter); contacts, violations and system-to-system links are not read ([docs/sectors/water.md](docs/sectors/water.md)) |
 | Financial Services sector | done for FDIC-insured institutions: FDIC BankFind fetched and loaded as a pilot (99 institutions with a Delaware main office); reported figures only, never a rating or advice ([docs/sectors/fin.md](docs/sectors/fin.md)) |
@@ -36,8 +36,9 @@ Early prototype. What exists today:
 | Economic engine and Critical Manufacturing sector | done as a pilot: Census County Business Patterns fetched (103 Delaware industry cells); the sector reads its four industries from the engine and binds no source ([docs/sectors/crit-mfg.md](docs/sectors/crit-mfg.md)) |
 | Commercial Facilities sector | done as a pilot on the economic engine's cells: six industry groups, each stated to be broader than the sector; binds no source ([docs/sectors/comm-fac.md](docs/sectors/comm-fac.md)) |
 | Emergency Services sector | done for federal disaster declarations: OpenFEMA fetched and loaded as a pilot (26 Delaware declarations); describes no responder or service ([docs/sectors/emerg.md](docs/sectors/emerg.md)) |
-| Sector analytics: each module's own questions as stored queries (`cii analytics`, `/v2/sectors/{id}/analytics`) | done for chem (5), health (7), it (5), water (5), fin (5), trans (5), crit-mfg (5), comm-fac (6), emerg (5), energy (1); answered from reviewed evidence only by default |
-| Product maturity M0 to M7 and capability flags per sector, worked out from code and data (`cii status`, `/v2/capabilities`) | done; 10 sectors at M3 from the code alone, 6 at M0 ([docs/SECTOR_MATRIX.md](docs/SECTOR_MATRIX.md)) |
+| Nuclear Reactors, Materials, and Waste sector | done for licensed power reactor units only: the NRC's list fetched and loaded whole (95 units), since Delaware has none; a list of licences, with no positions, findings, fuel or security detail ([docs/sectors/nuclear.md](docs/sectors/nuclear.md)) |
+| Sector analytics: each module's own questions as stored queries (`cii analytics`, `/v2/sectors/{id}/analytics`) | done for chem (5), health (7), it (5), water (5), fin (5), trans (5), crit-mfg (5), comm-fac (6), emerg (5), nuclear (4), energy (1); answered from reviewed evidence only by default |
+| Product maturity M0 to M7 and capability flags per sector, worked out from code and data (`cii status`, `/v2/capabilities`) | done; 11 sectors at M3 from the code alone, 5 at M0 ([docs/SECTOR_MATRIX.md](docs/SECTOR_MATRIX.md)) |
 | One-sector deployments (`cii serve --sector`, `cii dashboard --sector`) | done for the read-only API and coverage page; no auth, loopback only |
 | Changes report: observed CFR changes, candidate documents, sectors to look, evidence packet | done; runs on RegKG's committed records, and with `--raw` on fetched datasets (KEV entries and openFDA recall reports dated in the window) |
 | Dataset loader: fetched records become entities and candidate assertions citing the raw artifact | done for CISA KEV and openFDA; nothing loaded is reviewed |
@@ -47,7 +48,7 @@ Early prototype. What exists today:
 | Local read-only `/v2` API (loopback, no auth) | done |
 | Evidence console: one offline page (no scripts) with sectors, datasets, evidence counts, modules, law and sources; one-sector view | done (`cii dashboard`) |
 | Search, product API with authentication and tenant isolation, analyst UI, evaluation benchmark | **not started** |
-| Six of the 16 sector modules | **not started**: two have an approved source and no adapter yet, four wait for a source decision; see [docs/SECTOR_MATRIX.md](docs/SECTOR_MATRIX.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) |
+| Five of the 16 sector modules | **not started**: one has an approved source and no adapter yet, four wait for a source decision; see [docs/SECTOR_MATRIX.md](docs/SECTOR_MATRIX.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) |
 | Supply-chain, scientific, systemic-risk and agent engines | **not started**; planned in [docs/architecture/BACKLOG.md](docs/architecture/BACKLOG.md) |
 
 Legal text lives in [RegKG](https://github.com/ekuelkpodar/Regulatory-Intelligence-Knowledge-Graph),

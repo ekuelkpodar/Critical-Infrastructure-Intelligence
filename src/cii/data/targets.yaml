@@ -72,7 +72,7 @@ targets:
   - {target_id: ds-fdic-institutions,     kind: dataset, source_id: fdic-bankfind,     locator: "institutions",            label: "FDIC-insured institutions"}
   - {target_id: ds-sec-submissions,       kind: dataset, source_id: sec-edgar,         locator: "submissions",             label: "EDGAR filer submissions"}
   - {target_id: ds-fsis-establishments,   kind: dataset, source_id: usda-fsis,         locator: "establishment-directory", label: "FSIS-inspected establishments"}
-  - {target_id: ds-nrc-public-records,    kind: dataset, source_id: nrc-adams,         locator: "public-documents",        label: "NRC public licensing and inspection records"}
+  - {target_id: ds-nrc-public-records,    kind: dataset, source_id: nrc-adams,         locator: "power-reactor-units",     label: "NRC List of Power Reactor Units"}
   - {target_id: ds-fema-nri,              kind: dataset, source_id: fema-nri,          locator: "national-risk-index",     label: "FEMA National Risk Index"}
   - {target_id: ds-openfema-declarations, kind: dataset, source_id: fema,              locator: "disaster-declarations",   label: "OpenFEMA disaster declarations"}
   - {target_id: ds-census-cbp,            kind: dataset, source_id: census-cbp,        locator: "cbp",                     label: "County Business Patterns"}
