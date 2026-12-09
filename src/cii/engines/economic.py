@@ -13,7 +13,8 @@ is absent here, never zero. Nothing is estimated, ranked or forecast.
 USAspending gives an agency's obligations for a fiscal year in total, by
 award category and by sub-agency. This engine records each total as given.
 A total covers many awards. It names no recipient, and no award or
-recipient is ever read.
+recipient is ever read. The same holds for the Department of Defense's
+contract totals by NAICS industry code, which are national.
 """
 from __future__ import annotations
 
@@ -85,6 +86,19 @@ def _load_total(rec, mint, edge, fact) -> None:
             fact(total, name, rec[column], {**ident, column: rec[column]})
 
 
+def _load_industry_total(rec, mint, edge, fact) -> None:
+    total = mint("spending_total", "usaspending", rec["total_id"],
+                 f"Defense contracts, fiscal year {rec['fiscal_year']}: NAICS {rec['code']}")
+    ident = {"total_id": rec["total_id"]}
+    fact(total, "grouping", rec["grouping"], {**ident, "grouping": rec["grouping"]})
+    fact(total, "fiscal_year", rec["fiscal_year"], {**ident, "fiscal_year": rec["fiscal_year"]})
+    fact(total, "request_scope", rec["scope"], {**ident, "scope": rec["scope"]})        # what was asked for; ours, not the source's
+    fact(total, "obligated_amount_as_reported", rec["amount"], {**ident, "amount": rec["amount"]})
+    for column, name in (("code", "naics_code_as_reported"), ("name", "naics_title_as_reported")):
+        if column in rec:
+            fact(total, name, rec[column], {**ident, column: rec[column]})
+
+
 MODULE = register(Module(
     module_id="economic", kind="engine", version="1",
     summary="Industry statistics from Census County Business Patterns (establishments, employment and payroll by "
@@ -110,5 +124,21 @@ MODULE = register(Module(
                "recipient; no award or recipient is ever read, and no contracting office is kept. Totals are "
                "listed, never ranked. The site presents amounts in US dollars; figures change as agencies "
                "report and correct. Category totals only, by the owner's decision. Research use only.",
+    ), DatasetBinding(
+        source_id="usaspending", locator="industry-obligation-totals", record_id=total_id,
+        subject=lambda rec: ("spending_total", "usaspending", rec["total_id"], rec.get("name", "")),
+        load=_load_industry_total,
+        date_field="", date_means="a total covers actions dated within one fiscal year (October to September)",
+        show=("code", "name", "amount"), artifact_index=lambda rec: rec["page"] - 1,
+        caveat="Department of Defense contract obligations by NAICS industry code, for the whole country and one "
+               "fiscal year, as USAspending gave them on the day read. The source calls the figure \"amount\"; "
+               "it is the obligations on contract actions in the period, a commitment to pay and not a payment, "
+               "and it can be negative. The code is the one recorded on each contract, which describes the "
+               "purchase, not everything the seller does. Amounts the source gives with no code are not loaded, so the "
+               "codes held do not cover every contract. A total names no recipient and no award or recipient "
+               "is ever read; a small total may rest on few awards and must not be used to work out who "
+               "received them. Totals are listed, never ranked. It need not add up to the agency's contracts "
+               "total, which is counted differently. Category totals only, by the owner's decision. Research "
+               "use only.",
     )),
 ))

@@ -68,6 +68,7 @@ targets:
   - {target_id: ds-fra-safety,            kind: dataset, source_id: fra,               locator: "safety-data",             label: "FRA accident and inspection data"}
   - {target_id: ds-fcc-uls-licenses,      kind: dataset, source_id: fcc-uls,           locator: "license-database",        label: "FCC license records"}
   - {target_id: ds-usaspending-awards,    kind: dataset, source_id: usaspending,       locator: "agency-obligation-totals", label: "USAspending agency obligation totals (no award, no recipient)"}
+  - {target_id: ds-usaspending-naics,     kind: dataset, source_id: usaspending,       locator: "industry-obligation-totals", label: "USAspending contract totals by industry code for one agency (no award, no recipient)"}
   - {target_id: ds-sam-entities,          kind: dataset, source_id: sam-gov,           locator: "entity-information",      label: "SAM entity registrations"}
   - {target_id: ds-fdic-institutions,     kind: dataset, source_id: fdic-bankfind,     locator: "institutions",            label: "FDIC-insured institutions"}
   - {target_id: ds-sec-submissions,       kind: dataset, source_id: sec-edgar,         locator: "submissions",             label: "EDGAR filer submissions"}

@@ -57,6 +57,11 @@ class _Files:
             body = json.dumps(json.loads(body)[value]).encode()
         return Response(200, body, url)
 
+    def post(self, url, hosts, max_bytes, body, headers=None):
+        """A request with a body is answered by the fixture member named by one field of that body (a page, say)."""
+        path, split = self.by_host[url.split("/")[2]]
+        return Response(200, json.dumps(json.loads(Path(path).read_bytes())[str(json.loads(body)[split])]).encode(), url)
+
 
 def load_gold(path) -> dict:
     gold = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
@@ -81,7 +86,7 @@ def build_corpus(gold: dict, catalog, adapters, root) -> tuple[EvidenceStore, Ra
         target = catalog.targets[item["target_id"]]
         source = catalog.sources[target.source_id]
         adapter = adapters[target.source_id]
-        files = _Files({h: (gold["_dir"] / item["file"], item.get("split_by_query") or bool(item.get("split_by_path"))) for h in source.hosts})
+        files = _Files({h: (gold["_dir"] / item["file"], item.get("split_by_query") or item.get("split_by_body") or bool(item.get("split_by_path"))) for h in source.hosts})
         env = {adapter.key_env: "synthetic-key"} if getattr(adapter, "key_env", None) else {}
         result = Collector(catalog, raw, files, adapters, live=True, env=env,
                            sleep=lambda seconds: None).collect(item["target_id"])

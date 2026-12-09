@@ -5,6 +5,11 @@ its source has been verified and its rights approved by a person, the caller
 passes live=True, and the URL is https on the source's allowlisted hosts.
 Retrieved bytes are untrusted input: they are stored, hashed and handed to
 the adapter, never executed or followed.
+
+Some sources answer a read-only question only when it is sent as a JSON
+body. An adapter may ask that way with `Post`. Every gate above applies
+unchanged; a body is small, carries no key, is recorded with the response,
+and a redirect of such a request is never followed.
 """
 from __future__ import annotations
 
@@ -25,6 +30,7 @@ from .planner import canonical_json
 from .raw import RawStore
 
 REDIRECTS = (301, 302, 303, 307, 308)
+MAX_BODY_BYTES = 4096                     # a question, not an upload
 
 
 class CollectError(Exception):
@@ -42,6 +48,24 @@ class Response:
     url: str
 
 
+class Post(str):
+    """A request that carries a JSON body: for asking a source a question, never for changing anything there.
+
+    As a string it is the URL followed by a fragment naming the body's hash, so two bodies sent to
+    one URL are two requests wherever a request is recorded or matched. The fragment is never sent.
+    """
+    endpoint: str
+    body: str
+
+    def __new__(cls, url: str, doc: dict):
+        if "#" in url or not isinstance(doc, dict):
+            raise ValueError("a body request needs a URL without a fragment and a JSON object")
+        body = canonical_json(doc)
+        self = super().__new__(cls, f"{url}#body-sha256={hashlib.sha256(body.encode()).hexdigest()}")
+        self.endpoint, self.body = url, body
+        return self
+
+
 def check_url(url: str, hosts) -> None:
     u = urllib.parse.urlsplit(url)
     if u.scheme != "https":
@@ -56,6 +80,7 @@ def check_url(url: str, hosts) -> None:
 
 class Transport(Protocol):
     def get(self, url: str, hosts, max_bytes: int, headers: dict | None = None) -> Response: ...
+    def post(self, url: str, hosts, max_bytes: int, body: bytes, headers: dict | None = None) -> Response: ...
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -64,17 +89,24 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class HttpTransport:
-    """urllib GET with an allowlist check on every hop, a size cap and a timeout."""
+    """urllib GET, or POST of a JSON body, with an allowlist check on every hop, a size cap and a timeout."""
 
     def __init__(self, timeout: float = 30, max_redirects: int = 3, user_agent: str = "cii-collector/0.1"):
         self.timeout, self.max_redirects, self.user_agent = timeout, max_redirects, user_agent
         self._opener = urllib.request.build_opener(_NoRedirect)
 
     def get(self, url: str, hosts, max_bytes: int, headers: dict | None = None) -> Response:
+        return self._send(url, hosts, max_bytes, headers, None)
+
+    def post(self, url: str, hosts, max_bytes: int, body: bytes, headers: dict | None = None) -> Response:
+        return self._send(url, hosts, max_bytes, {**(headers or {}), "Content-Type": "application/json"}, body)
+
+    def _send(self, url: str, hosts, max_bytes: int, headers: dict | None, body: bytes | None) -> Response:
         for _ in range(self.max_redirects + 1):
             check_url(url, hosts)  # every hop is on the source's own allowlist, so a key header goes nowhere else
-            req = urllib.request.Request(url, headers={"User-Agent": self.user_agent, "Accept": "application/json",
-                                                       **(headers or {})})
+            req = urllib.request.Request(url, data=body, method="GET" if body is None else "POST",
+                                         headers={"User-Agent": self.user_agent, "Accept": "application/json",
+                                                  **(headers or {})})
             try:
                 with self._opener.open(req, timeout=self.timeout) as r:
                     body = r.read(max_bytes + 1)
@@ -82,7 +114,7 @@ class HttpTransport:
                         raise CollectError(f"response larger than the {max_bytes}-byte cap")
                     return Response(r.status, body, url)
             except urllib.error.HTTPError as e:
-                if e.code in REDIRECTS and e.headers.get("Location"):
+                if body is None and e.code in REDIRECTS and e.headers.get("Location"):   # a body is never re-sent elsewhere
                     url = urllib.parse.urljoin(url, e.headers["Location"])
                     continue
                 return Response(e.code, b"", url)
@@ -98,7 +130,7 @@ class Adapter(Protocol):
     name: str
     version: str
 
-    def requests(self, target) -> list[str]: ...
+    def requests(self, target) -> list[str]: ...          # URLs to GET; a `Post` where the source needs a body
     def normalize(self, target, bodies: list[bytes]) -> list[dict]: ...
 
 
@@ -224,16 +256,24 @@ class Collector:
                                  "url": url, "adapter": adapter.name, "adapter_version": adapter.version,
                                  "rights_status": source.rights_status, "ok": True, "sha256": held["sha256"],
                                  "bytes": held["bytes"], "status": held["status"], "error": None,
-                                 "retrieved_at": held["retrieved_at"], "reused_from_job": held["job_key"]})
+                                 "retrieved_at": held["retrieved_at"], "reused_from_job": held["job_key"],
+                                 **({"method": "POST", "request_body": url.body} if isinstance(url, Post) else {})})
                 result["artifacts"].append(held["sha256"])
                 result["reason"] = "held bytes fetched earlier for this target were reused; the source was not asked"
                 continue
+            post = url if isinstance(url, Post) else None
             entry = {"job_key": key, "run": run, "source_id": source.source_id, "target_id": target_id, "url": url,
                      "adapter": adapter.name, "adapter_version": adapter.version,
                      "rights_status": source.rights_status, "ok": False, "sha256": None, "bytes": None,
                      "status": None, "error": None}
+            if post:
+                entry.update(method="POST", request_body=post.body)      # what was asked is kept beside the answer
             try:
                 check_url(url, source.hosts)
+                if post and len(post.body.encode()) > MAX_BODY_BYTES:
+                    raise Refused(f"a request body may not exceed {MAX_BODY_BYTES} bytes")
+                if post and api_key:
+                    raise Refused("a request body is not sent together with an API key")
                 # The recorded URL never carries the key; only the request does.
                 signed = getattr(adapter, "signed", None)
                 headers = adapter.headers(api_key) if api_key and hasattr(adapter, "headers") else None
@@ -242,9 +282,9 @@ class Collector:
                     if "cii-collector" not in adapter.user_agent:
                         raise Refused("an adapter's client name must still name cii-collector")
                     headers = {**(headers or {}), "User-Agent": adapter.user_agent}
-                resp = self._fetch(source, signed(url, api_key) if api_key and signed else url, result, headers,
-                                   getattr(adapter, "max_bytes", self.max_bytes),
-                                   getattr(adapter, "min_interval_seconds", 0))
+                resp = self._fetch(source, post.endpoint if post else signed(url, api_key) if api_key and signed else url,
+                                   result, headers, getattr(adapter, "max_bytes", self.max_bytes),
+                                   getattr(adapter, "min_interval_seconds", 0), post.body.encode() if post else None)
             except Refused as e:
                 # Our limit or policy: stop without blaming the source.
                 result.update(state="partial", reason=self._clean(f"refused by policy: {e}", api_key))
@@ -286,7 +326,7 @@ class Collector:
             return None  # a clock we cannot compare never blocks a refresh
 
     def _fetch(self, source, url: str, result: dict, headers: dict | None = None,
-               max_bytes: int | None = None, interval: float = 0) -> Response:
+               max_bytes: int | None = None, interval: float = 0, body: bytes | None = None) -> Response:
         max_bytes = self.max_bytes if max_bytes is None else max_bytes
         last: CollectError | None = None
         for _ in range(self.retries + 1):
@@ -298,8 +338,11 @@ class Collector:
             self.requests_made[source.source_id] = used + 1
             result["requests_made"] += 1
             try:
-                resp = (self.transport.get(url, source.hosts, max_bytes, headers) if headers
-                        else self.transport.get(url, source.hosts, max_bytes))
+                if body is not None:
+                    resp = self.transport.post(url, source.hosts, max_bytes, body, headers)
+                else:
+                    resp = (self.transport.get(url, source.hosts, max_bytes, headers) if headers
+                            else self.transport.get(url, source.hosts, max_bytes))
             except Refused:
                 raise
             except CollectError as e:

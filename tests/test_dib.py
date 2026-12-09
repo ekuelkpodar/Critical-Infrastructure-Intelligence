@@ -126,10 +126,106 @@ def test_the_sector_binds_nothing_and_its_questions_describe_the_buyer_only(tmp_
         assert a.sources == ("usaspending",) and not a.count_by
         assert "never ranked" in a.caveat and "no recipient" in a.caveat and "nothing about any contractor" in a.caveat
         return [r["entity"]["external_id"] for r in query.find(store, a.kind, a.where, a.follow, ALL, 50, None, sources=a.sources)["results"]]
-    assert len(dib.analytics) == 5
+    assert len(dib.analytics) == 10
     assert run("defense-agency-total") == ["usaspending:2025/097/agency"]
     assert len(run("defense-obligations-by-award-category")) == 6
     assert run("defense-contracts-obligations") == ["usaspending:2025/097/award-category/contracts"]
     assert run("defense-idvs-obligations") == ["usaspending:2025/097/award-category/idvs"]
     assert len(run("defense-obligations-by-sub-agency")) == 3
     assert "module's own" in next(a for a in dib.analytics if a.analytic_id == "defense-contracts-obligations").caveat
+
+
+# -- contract totals by industry code: asked with a request body -----------------------------
+from cii.adapters.usaspending_agency import NAICS_PAGES, NAICS_URL  # noqa: E402
+
+PAGES = json.loads((Path(__file__).parent / "fixtures" / "synthetic_usaspending_naics.json").read_text())
+INDUSTRY = "ds-usaspending-naics"
+
+
+class Asked:
+    def __init__(self, pages=PAGES):
+        self.pages, self.bodies = pages, []
+
+    def get(self, url, hosts, max_bytes, headers=None):
+        raise AssertionError("industry totals are asked with a body")
+
+    def post(self, url, hosts, max_bytes, body, headers=None):
+        assert url == NAICS_URL and list(hosts) == ["api.usaspending.gov"]
+        self.bodies.append(json.loads(body))
+        return Response(200, json.dumps(self.pages[str(self.bodies[-1]["page"])]).encode(), url)
+
+
+def industries(tmp_path, site):
+    cat, raw = load_catalog(), RawStore(tmp_path)
+    return cat, raw, Collector(cat, raw, site, ADAPTERS, live=True).collect(INDUSTRY)
+
+
+def test_industry_totals_ask_for_codes_and_amounts_and_nothing_that_names_anyone(tmp_path):
+    site = Asked()
+    cat, raw, r = industries(tmp_path, site)
+    assert r["state"] == "complete" and [b["page"] for b in site.bodies] == list(range(1, NAICS_PAGES + 1))
+    for b in site.bodies:
+        assert b["category"] == "naics" and b["limit"] == 100 and set(b) == {"filters", "category", "limit", "page"}
+        assert set(b["filters"]) == {"time_period", "agencies", "award_type_codes"}       # no recipient, no place, no keyword
+        assert b["filters"]["award_type_codes"] == ["A", "B", "C", "D"]
+    recs = datasets.held_copy(cat, raw, ADAPTERS, INDUSTRY)["records"]
+    assert len(recs) == 100 and [x["total_id"] for x in recs] == sorted(x["total_id"] for x in recs)   # by code, not amount
+    by = {x["total_id"].split("/")[-1]: x for x in recs}
+    assert by["339999"]["amount"] == 5000.5 and by["519999"]["amount"] == -2.5 and by["311999"]["page"] == 2
+    assert "no-code-given" not in by and all(x["code"] for x in recs)                 # an amount with no code is not loaded
+    assert all(set(x) <= {"total_id", "grouping", "fiscal_year", "scope", "amount", "page", "code", "name", "record_index"} for x in recs)
+
+
+def _pages(**changes):
+    doc = json.loads(json.dumps(PAGES))
+    for path, value in changes.items():
+        node, keys = doc, path.split("__")
+        for k in keys[:-1]:
+            node = node[int(k)] if isinstance(node, list) else node[k]
+        node[int(keys[-1]) if isinstance(node, list) else keys[-1]] = value
+    return doc
+
+
+@pytest.mark.parametrize("pages", [
+    _pages(**{f"{NAICS_PAGES}__page_metadata__hasNext": True, "2__page_metadata__hasNext": True, "2__results": PAGES["1"]["results"][5:] + PAGES["1"]["results"][:5]}),
+    _pages(**{"2__category": "recipient"}),                                   # another grouping answered
+    _pages(**{"1__spending_level": "awards"}),
+    _pages(**{"2__page_metadata__page": 3}),
+    _pages(**{"3__results": [{"code": "111111", "name": "x", "amount": 1.0}]}),            # rows after "no more"
+    _pages(**{"1__results__0__amount": None}),
+    _pages(**{"1__results__0__code": "33-99"}),
+    _pages(**{"2__results__0__code": "339999"}),                              # one code twice
+    _pages(**{"1__results": PAGES["1"]["results"][:50]}),                     # short page that says more follow
+])
+def test_an_industry_answer_that_is_incomplete_or_not_what_was_asked_is_refused(tmp_path, pages):
+    try:
+        state = industries(tmp_path, Asked(pages))[2]["state"]
+    except ValueError:
+        state = "refused"
+    assert state != "complete"
+
+
+def test_industry_totals_load_as_candidates_and_the_sector_lists_them_by_code_prefix(tmp_path):
+    cat, raw, _ = industries(tmp_path, Asked())
+    store = EvidenceStore()
+    r = datasets.load(store, cat, raw, ADAPTERS, INDUSTRY, created_by="test-loader")
+    assert r["records"] == 100 and r["status"] == "candidate"
+    ent = store.mint_entity("spending_total", NS, "2025/097/naics/519999")
+    facts = {f.key: f.value for f in graph.facts_for(store, ent, statuses=ALL) if f.key != "source_record_sha256"}
+    assert facts == {"grouping": "naics", "fiscal_year": 2025, "obligated_amount_as_reported": -2.5,
+                     "naics_code_as_reported": "519999", "naics_title_as_reported": "Example Information Services (test data)",
+                     "request_scope": facts["request_scope"]} and "all places" in facts["request_scope"]
+    assert graph.facts_for(store, ent) == []
+    b = modules.binding("usaspending", "industry-obligation-totals")
+    assert b is not modules.binding("usaspending") and "who" in b.caveat and "never ranked" in b.caveat
+    dib = modules.load_all()["dib"]
+    def run(aid):
+        a = next(x for x in dib.analytics if x.analytic_id == aid)
+        assert "never ranked" in a.caveat and "no recipient" in a.caveat and "module's own" in a.caveat and not a.count_by
+        return {r["entity"]["external_id"].split("/")[-1]
+                for r in query.find(store, a.kind, a.where, a.follow, ALL, 500, None, sources=a.sources)["results"]}
+    assert len(run("defense-contract-totals-by-industry")) == 100
+    assert run("defense-contract-totals-manufacturing") == {"339999", "311999"}
+    assert run("defense-contract-totals-professional-and-technical-services") == {"541999"}
+    assert run("defense-contract-totals-construction") == {"236999"}
+    assert run("defense-contract-totals-information") == {"519999"}

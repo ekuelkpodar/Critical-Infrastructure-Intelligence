@@ -1,0 +1,1053 @@
+{
+"_note": "Synthetic test data. Describes nothing real. Keyed by the page asked for in the request body.",
+"1": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 1,
+"next": 2,
+"previous": null,
+"hasNext": true,
+"hasPrevious": false
+},
+"results": [
+{
+"id": null,
+"code": "339999",
+"name": "Synthetic Widget Manufacturing (test data)",
+"amount": 5000.5,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "541999",
+"name": "Imaginary Technical Services (test data)",
+"amount": 400.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "236999",
+"name": "Fictional Building Construction (test data)",
+"amount": 30.25,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "519999",
+"name": "Example Information Services (test data)",
+"amount": -2.5,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": null,
+"name": null,
+"amount": 1.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900000",
+"name": "Synthetic Padding Industry 0 (test data)",
+"amount": 0.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900001",
+"name": "Synthetic Padding Industry 1 (test data)",
+"amount": 1.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900002",
+"name": "Synthetic Padding Industry 2 (test data)",
+"amount": 2.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900003",
+"name": "Synthetic Padding Industry 3 (test data)",
+"amount": 3.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900004",
+"name": "Synthetic Padding Industry 4 (test data)",
+"amount": 4.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900005",
+"name": "Synthetic Padding Industry 5 (test data)",
+"amount": 5.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900006",
+"name": "Synthetic Padding Industry 6 (test data)",
+"amount": 6.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900007",
+"name": "Synthetic Padding Industry 7 (test data)",
+"amount": 7.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900008",
+"name": "Synthetic Padding Industry 8 (test data)",
+"amount": 8.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900009",
+"name": "Synthetic Padding Industry 9 (test data)",
+"amount": 9.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900010",
+"name": "Synthetic Padding Industry 10 (test data)",
+"amount": 10.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900011",
+"name": "Synthetic Padding Industry 11 (test data)",
+"amount": 11.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900012",
+"name": "Synthetic Padding Industry 12 (test data)",
+"amount": 12.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900013",
+"name": "Synthetic Padding Industry 13 (test data)",
+"amount": 13.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900014",
+"name": "Synthetic Padding Industry 14 (test data)",
+"amount": 14.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900015",
+"name": "Synthetic Padding Industry 15 (test data)",
+"amount": 15.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900016",
+"name": "Synthetic Padding Industry 16 (test data)",
+"amount": 16.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900017",
+"name": "Synthetic Padding Industry 17 (test data)",
+"amount": 17.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900018",
+"name": "Synthetic Padding Industry 18 (test data)",
+"amount": 18.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900019",
+"name": "Synthetic Padding Industry 19 (test data)",
+"amount": 19.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900020",
+"name": "Synthetic Padding Industry 20 (test data)",
+"amount": 20.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900021",
+"name": "Synthetic Padding Industry 21 (test data)",
+"amount": 21.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900022",
+"name": "Synthetic Padding Industry 22 (test data)",
+"amount": 22.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900023",
+"name": "Synthetic Padding Industry 23 (test data)",
+"amount": 23.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900024",
+"name": "Synthetic Padding Industry 24 (test data)",
+"amount": 24.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900025",
+"name": "Synthetic Padding Industry 25 (test data)",
+"amount": 25.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900026",
+"name": "Synthetic Padding Industry 26 (test data)",
+"amount": 26.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900027",
+"name": "Synthetic Padding Industry 27 (test data)",
+"amount": 27.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900028",
+"name": "Synthetic Padding Industry 28 (test data)",
+"amount": 28.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900029",
+"name": "Synthetic Padding Industry 29 (test data)",
+"amount": 29.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900030",
+"name": "Synthetic Padding Industry 30 (test data)",
+"amount": 30.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900031",
+"name": "Synthetic Padding Industry 31 (test data)",
+"amount": 31.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900032",
+"name": "Synthetic Padding Industry 32 (test data)",
+"amount": 32.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900033",
+"name": "Synthetic Padding Industry 33 (test data)",
+"amount": 33.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900034",
+"name": "Synthetic Padding Industry 34 (test data)",
+"amount": 34.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900035",
+"name": "Synthetic Padding Industry 35 (test data)",
+"amount": 35.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900036",
+"name": "Synthetic Padding Industry 36 (test data)",
+"amount": 36.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900037",
+"name": "Synthetic Padding Industry 37 (test data)",
+"amount": 37.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900038",
+"name": "Synthetic Padding Industry 38 (test data)",
+"amount": 38.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900039",
+"name": "Synthetic Padding Industry 39 (test data)",
+"amount": 39.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900040",
+"name": "Synthetic Padding Industry 40 (test data)",
+"amount": 40.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900041",
+"name": "Synthetic Padding Industry 41 (test data)",
+"amount": 41.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900042",
+"name": "Synthetic Padding Industry 42 (test data)",
+"amount": 42.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900043",
+"name": "Synthetic Padding Industry 43 (test data)",
+"amount": 43.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900044",
+"name": "Synthetic Padding Industry 44 (test data)",
+"amount": 44.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900045",
+"name": "Synthetic Padding Industry 45 (test data)",
+"amount": 45.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900046",
+"name": "Synthetic Padding Industry 46 (test data)",
+"amount": 46.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900047",
+"name": "Synthetic Padding Industry 47 (test data)",
+"amount": 47.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900048",
+"name": "Synthetic Padding Industry 48 (test data)",
+"amount": 48.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900049",
+"name": "Synthetic Padding Industry 49 (test data)",
+"amount": 49.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900050",
+"name": "Synthetic Padding Industry 50 (test data)",
+"amount": 50.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900051",
+"name": "Synthetic Padding Industry 51 (test data)",
+"amount": 51.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900052",
+"name": "Synthetic Padding Industry 52 (test data)",
+"amount": 52.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900053",
+"name": "Synthetic Padding Industry 53 (test data)",
+"amount": 53.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900054",
+"name": "Synthetic Padding Industry 54 (test data)",
+"amount": 54.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900055",
+"name": "Synthetic Padding Industry 55 (test data)",
+"amount": 55.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900056",
+"name": "Synthetic Padding Industry 56 (test data)",
+"amount": 56.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900057",
+"name": "Synthetic Padding Industry 57 (test data)",
+"amount": 57.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900058",
+"name": "Synthetic Padding Industry 58 (test data)",
+"amount": 58.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900059",
+"name": "Synthetic Padding Industry 59 (test data)",
+"amount": 59.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900060",
+"name": "Synthetic Padding Industry 60 (test data)",
+"amount": 60.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900061",
+"name": "Synthetic Padding Industry 61 (test data)",
+"amount": 61.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900062",
+"name": "Synthetic Padding Industry 62 (test data)",
+"amount": 62.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900063",
+"name": "Synthetic Padding Industry 63 (test data)",
+"amount": 63.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900064",
+"name": "Synthetic Padding Industry 64 (test data)",
+"amount": 64.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900065",
+"name": "Synthetic Padding Industry 65 (test data)",
+"amount": 65.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900066",
+"name": "Synthetic Padding Industry 66 (test data)",
+"amount": 66.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900067",
+"name": "Synthetic Padding Industry 67 (test data)",
+"amount": 67.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900068",
+"name": "Synthetic Padding Industry 68 (test data)",
+"amount": 68.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900069",
+"name": "Synthetic Padding Industry 69 (test data)",
+"amount": 69.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900070",
+"name": "Synthetic Padding Industry 70 (test data)",
+"amount": 70.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900071",
+"name": "Synthetic Padding Industry 71 (test data)",
+"amount": 71.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900072",
+"name": "Synthetic Padding Industry 72 (test data)",
+"amount": 72.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900073",
+"name": "Synthetic Padding Industry 73 (test data)",
+"amount": 73.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900074",
+"name": "Synthetic Padding Industry 74 (test data)",
+"amount": 74.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900075",
+"name": "Synthetic Padding Industry 75 (test data)",
+"amount": 75.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900076",
+"name": "Synthetic Padding Industry 76 (test data)",
+"amount": 76.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900077",
+"name": "Synthetic Padding Industry 77 (test data)",
+"amount": 77.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900078",
+"name": "Synthetic Padding Industry 78 (test data)",
+"amount": 78.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900079",
+"name": "Synthetic Padding Industry 79 (test data)",
+"amount": 79.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900080",
+"name": "Synthetic Padding Industry 80 (test data)",
+"amount": 80.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900081",
+"name": "Synthetic Padding Industry 81 (test data)",
+"amount": 81.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900082",
+"name": "Synthetic Padding Industry 82 (test data)",
+"amount": 82.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900083",
+"name": "Synthetic Padding Industry 83 (test data)",
+"amount": 83.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900084",
+"name": "Synthetic Padding Industry 84 (test data)",
+"amount": 84.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900085",
+"name": "Synthetic Padding Industry 85 (test data)",
+"amount": 85.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900086",
+"name": "Synthetic Padding Industry 86 (test data)",
+"amount": 86.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900087",
+"name": "Synthetic Padding Industry 87 (test data)",
+"amount": 87.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900088",
+"name": "Synthetic Padding Industry 88 (test data)",
+"amount": 88.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900089",
+"name": "Synthetic Padding Industry 89 (test data)",
+"amount": 89.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900090",
+"name": "Synthetic Padding Industry 90 (test data)",
+"amount": 90.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900091",
+"name": "Synthetic Padding Industry 91 (test data)",
+"amount": 91.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900092",
+"name": "Synthetic Padding Industry 92 (test data)",
+"amount": 92.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900093",
+"name": "Synthetic Padding Industry 93 (test data)",
+"amount": 93.0,
+"total_outlays": null,
+"year_retired": null
+},
+{
+"id": null,
+"code": "900094",
+"name": "Synthetic Padding Industry 94 (test data)",
+"amount": 94.0,
+"total_outlays": null,
+"year_retired": null
+}
+],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"2": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 2,
+"next": null,
+"previous": 1,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [
+{
+"id": null,
+"code": "311999",
+"name": "Synthetic Food Manufacturing (test data)",
+"amount": 7.0,
+"total_outlays": null,
+"year_retired": null
+}
+],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"3": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 3,
+"next": null,
+"previous": 2,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"4": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 4,
+"next": null,
+"previous": 3,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"5": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 5,
+"next": null,
+"previous": 4,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"6": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 6,
+"next": null,
+"previous": 5,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"7": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 7,
+"next": null,
+"previous": 6,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"8": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 8,
+"next": null,
+"previous": 7,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"9": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 9,
+"next": null,
+"previous": 8,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"10": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 10,
+"next": null,
+"previous": 9,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"11": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 11,
+"next": null,
+"previous": 10,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"12": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 12,
+"next": null,
+"previous": 11,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"13": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 13,
+"next": null,
+"previous": 12,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"14": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 14,
+"next": null,
+"previous": 13,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+},
+"15": {
+"category": "naics",
+"spending_level": "transactions",
+"limit": 100,
+"page_metadata": {
+"page": 15,
+"next": null,
+"previous": 14,
+"hasNext": false,
+"hasPrevious": true
+},
+"results": [],
+"messages": [
+"SYNTHETIC TEST DATA"
+]
+}
+}

@@ -9,7 +9,7 @@
 | Determinism | Same input, same plan hash; a dry run opens no socket and writes nothing | `test_planner.py` |
 | Evidence rules | Append-only; proposer, reviewer and approver are distinct; nothing self-approves | `test_coverage_store.py`, `test_changes_review.py` |
 | Honesty | Unknown stays unknown; missing values are not zeros; "not looked at" is null, not empty | `test_assess.py`, `test_datasets.py`, `test_architecture.py` |
-| Collection safety | https only, allowlist on every hop, caps, no retry on 4xx, keys never recorded | `test_collect.py`, `test_adapters.py` |
+| Collection safety | https only, allowlist on every hop, caps, no retry on 4xx, keys never recorded; a request body passes every same gate, is at most 4,096 bytes, is never sent with a key, is recorded beside the answer, and its redirect is never followed | `test_collect.py`, `test_adapters.py` |
 | Module contract | Interface version, one owner per sector and per source, extension rules | `test_architecture.py` |
 | Layering | No import from a higher layer; modules never import each other | `test_architecture.py` |
 | Sector isolation in the API | A scoped deployment answers 404 for other sectors | `test_architecture.py` |

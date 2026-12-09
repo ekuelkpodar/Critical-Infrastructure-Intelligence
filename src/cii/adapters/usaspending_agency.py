@@ -1,4 +1,4 @@
-"""USAspending: one agency's obligation totals for one fiscal year.
+"""USAspending: one agency's obligation totals for one fiscal year, and its contract totals by industry.
 
 Written from the API's endpoint list (https://api.usaspending.gov/docs/endpoints,
 read 2026-12-09) and the answer each endpoint gave to one small request.
@@ -12,6 +12,15 @@ Every figure is a total over many awards. No request asks for an award or a
 recipient, and no response read here carries one. The sub-agency response
 also lists contracting offices under each sub-agency; they are dropped.
 
+A second target asks for the Department's contract obligations by NAICS
+industry code, for the whole country and the same fiscal year. That
+endpoint (search/spending_by_category/naics/) answers only a JSON body, so
+the requests are `Post`s: one per page of 100 codes. The response gives no
+total count, so a fixed number of pages is asked for and the copy is
+refused unless the last page says there are no more. Each row is a code,
+its title and an amount; nothing in it names an award or a recipient.
+A row the source gives with no code is not loaded: nothing identifies it.
+
 The owner approved this source for category totals only, never a named
 recipient. The site's Dun & Bradstreet limitation covers business names,
 addresses and DUNS numbers, none of which is in these totals.
@@ -20,12 +29,24 @@ Use limit recorded by the owner: non-commercial research and internal use.
 from __future__ import annotations
 
 import json
+import re
+
+from ..collect import Post
 
 AGENCY = "097"                            # Department of Defense
 FISCAL_YEAR = 2025                        # the latest fiscal year that had ended when this was written
 BASE = f"https://api.usaspending.gov/api/v2/agency/{AGENCY}/"
 PAGE = 100
 GROUPINGS = ("agency", "award_category", "sub_agency")       # in the order of the three requests
+
+NAICS_URL = "https://api.usaspending.gov/api/v2/search/spending_by_category/naics/"
+NAICS_PAGES = 15                          # room for 1,500 codes; the copy is refused if the source has more
+NAICS_FILTERS = {"time_period": [{"start_date": f"{FISCAL_YEAR - 1}-10-01", "end_date": f"{FISCAL_YEAR}-09-30"}],
+                 "agencies": [{"type": "awarding", "tier": "toptier", "name": "Department of Defense"}],
+                 "award_type_codes": ["A", "B", "C", "D"]}
+NAICS_SCOPE = (f"contracts (award types A, B, C and D) awarded by the Department of Defense, actions dated "
+               f"{FISCAL_YEAR - 1}-10-01 to {FISCAL_YEAR}-09-30, all places")
+_CODE = re.compile(r"^\d{2,6}$")
 
 
 def _number(v) -> bool:
@@ -42,6 +63,9 @@ class UsaspendingAgencyTotalsAdapter:
     min_refresh_seconds = 24 * 3600
 
     def requests(self, target) -> list[str]:
+        if target.locator == "industry-obligation-totals":
+            return [Post(NAICS_URL, {"filters": NAICS_FILTERS, "category": "naics", "limit": PAGE, "page": n})
+                    for n in range(1, NAICS_PAGES + 1)]
         if target.locator != "agency-obligation-totals":
             raise ValueError(f"usaspending has no adapter for target {target.locator!r}")
         year = f"?fiscal_year={FISCAL_YEAR}"
@@ -49,6 +73,8 @@ class UsaspendingAgencyTotalsAdapter:
                 BASE + "sub_agency/" + year + f"&limit={PAGE}&page=1"]
 
     def normalize(self, target, bodies: list[bytes]) -> list[dict]:
+        if target.locator == "industry-obligation-totals":
+            return self._industries(bodies)
         try:
             awards, categories, subs = (json.loads(b) for b in bodies)
         except ValueError as e:
@@ -103,3 +129,43 @@ class UsaspendingAgencyTotalsAdapter:
         if len({r["total_id"] for r in out}) != len(out):
             raise ValueError("USAspending: two rows share a name")
         return [dict(r, record_index=n) for n, r in enumerate(out)]
+
+    @staticmethod
+    def _industries(bodies: list[bytes]) -> list[dict]:
+        if len(bodies) != NAICS_PAGES:
+            raise ValueError("USAspending industries: one response per page is expected")
+        out, ended = {}, False
+        for n, body in enumerate(bodies, start=1):
+            doc = json.loads(body)
+            rows = doc.get("results") if isinstance(doc, dict) else None
+            meta = doc.get("page_metadata") if isinstance(doc, dict) else None
+            if (not isinstance(rows, list) or not isinstance(meta, dict) or doc.get("category") != "naics"
+                    or doc.get("spending_level") != "transactions" or meta.get("page") != n
+                    or not isinstance(meta.get("hasNext"), bool) or len(rows) > PAGE):
+                raise ValueError(f"USAspending industries: page {n} is not the answer that was asked for")
+            if ended and rows:
+                raise ValueError(f"USAspending industries: page {n} has rows after the source said there were no more")
+            if meta["hasNext"] and len(rows) != PAGE:
+                raise ValueError(f"USAspending industries: page {n} is short but says more follow")
+            ended = ended or not meta["hasNext"]
+            for row in rows:
+                code = row.get("code") if isinstance(row, dict) else None
+                if not _number(row.get("amount") if isinstance(row, dict) else None):
+                    raise ValueError(f"USAspending industries: a row on page {n} has no amount")
+                if code is not None and (not isinstance(code, str) or not _CODE.match(code)):
+                    raise ValueError(f"USAspending industries: a row on page {n} has a code that is not a NAICS code")
+                if code is None:
+                    # The source gives a few amounts with no code and no title. Nothing identifies such a row,
+                    # so it is not made into a total, and no code is made up for it. The raw copy keeps it.
+                    continue
+                if code in out:
+                    raise ValueError(f"USAspending industries: {code} appears twice")
+                rec = {"total_id": f"{FISCAL_YEAR}/{AGENCY}/naics/{code}", "grouping": "naics", "fiscal_year": FISCAL_YEAR,
+                       "scope": NAICS_SCOPE, "code": code, "amount": row["amount"], "page": n}
+                if isinstance(row.get("name"), str) and row["name"].strip():
+                    rec["name"] = row["name"]
+                out[code] = rec
+        if not ended:
+            raise ValueError(f"USAspending industries: more than {NAICS_PAGES} pages; refused, not cut short")
+        ordered = sorted(out.values(), key=lambda r: r["total_id"])      # by code: the order carries no ranking
+        return [dict(r, record_index=i) for i, r in enumerate(ordered)]

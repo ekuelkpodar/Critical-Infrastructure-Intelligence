@@ -26,6 +26,7 @@ corpus:
   - {target_id: ds-openfema-declarations, file: ../tests/fixtures/synthetic_openfema.json}
   - {target_id: ds-nrc-public-records, file: ../tests/fixtures/synthetic_nrc_reactors.html}
   - {target_id: ds-usaspending-awards, file: ../tests/fixtures/synthetic_usaspending.json, split_by_path: true}
+  - {target_id: ds-usaspending-naics, file: ../tests/fixtures/synthetic_usaspending_naics.json, split_by_body: page}
 questions:
   # --- cyber engine (CISA KEV) ---
   - {id: kev-listed-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: listed_in_cisa_kev_on, expect: "2026-01-01"}
@@ -220,3 +221,14 @@ questions:
      why: "The offices the source lists under a sub-agency are dropped."}
   - {id: usa-outlays-not-held, ask: fact, entity: [spending_total, usaspending, "2025/097/agency"], key: outlays, expect: unknown,
      why: "An obligation is a commitment to pay. What was paid is not held."}
+  # --- economic engine (USAspending contract totals by industry code; asked with a request body) ---
+  - {id: usa-naics-amount, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/339999"], key: obligated_amount_as_reported, expect: 5000.5}
+  - {id: usa-naics-title, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/541999"], key: naics_title_as_reported, expect: Imaginary Technical Services (test data)}
+  - {id: usa-naics-negative-kept, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/519999"], key: obligated_amount_as_reported, expect: -2.5}
+  - {id: usa-naics-second-page, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/311999"], key: obligated_amount_as_reported, expect: 7.0}
+  - {id: usa-naics-no-code-has-no-code, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/no-code-given"], key: naics_code_as_reported, expect: unknown,
+     why: "The source gave an amount with no code. Nothing identifies it, so it is not loaded and no code is made up."}
+  - {id: usa-naics-recipient-never-read, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/339999"], key: recipient, expect: unknown,
+     why: "Totals only. No award and no recipient is ever read."}
+  - {id: usa-naics-code-not-held, ask: fact, entity: [spending_total, usaspending, "2025/097/naics/111111"], key: obligated_amount_as_reported, expect: unknown,
+     why: "Not in the corpus. A code without a total is not a total of zero."}

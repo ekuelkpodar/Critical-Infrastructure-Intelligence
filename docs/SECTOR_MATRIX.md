@@ -33,7 +33,7 @@ here and the sector stays at M3.
 | Communications (`comms`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Critical Manufacturing (`crit-mfg`) | 2 | crit-mfg | M3 | - | census-cbp | 5 | knowledge_graph, regulatory, economic |
 | Dams (`dams`) | 2 | - | M0 | - | - | 0 | regulatory |
-| Defense Industrial Base (`dib`) | 3 | dib | M3 | - | usaspending | 5 | knowledge_graph, regulatory, economic |
+| Defense Industrial Base (`dib`) | 3 | dib | M3 | - | usaspending | 10 | knowledge_graph, regulatory, economic |
 | Emergency Services (`emerg`) | 3 | emerg | M3 | fema | - | 5 | knowledge_graph, regulatory |
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
 | Financial Services (`fin`) | 2 | fin | M3 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |
@@ -57,7 +57,7 @@ machine; a new container has neither and would report the table above.
 | Communications (`comms`) | 2 | - | M0 | - | - | 0 | regulatory |
 | Critical Manufacturing (`crit-mfg`) | 2 | crit-mfg | M5 | - | census-cbp | 5 | knowledge_graph, regulatory, economic |
 | Dams (`dams`) | 2 | - | M0 | - | - | 0 | regulatory |
-| Defense Industrial Base (`dib`) | 3 | dib | M5 | - | usaspending | 5 | knowledge_graph, regulatory, economic |
+| Defense Industrial Base (`dib`) | 3 | dib | M5 | - | usaspending | 10 | knowledge_graph, regulatory, economic |
 | Emergency Services (`emerg`) | 3 | emerg | M5 | fema | - | 5 | knowledge_graph, regulatory |
 | Energy (`energy`) | 1 | energy | M3 | eia | - | 1 | knowledge_graph, regulatory |
 | Financial Services (`fin`) | 2 | fin | M5 | fdic-bankfind | - | 5 | knowledge_graph, regulatory |

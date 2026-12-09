@@ -758,6 +758,23 @@ with a browser; no data endpoint was called.
   6 award categories, 26 sub-agencies. The contracting offices listed under
   each sub-agency are dropped. One sub-agency's total is negative; it is
   kept as given.
+- **Industry totals, 2026-12-09.** The owner allowed the collector to send
+  a request body ("allow the collector to send a request body and add
+  industry totals"). The collector now can, for asking a question only:
+  every gate applies as before, a body is at most 4,096 bytes, is never
+  sent with a key, is stored beside the answer, and a redirect of such a
+  request is not followed. A second target asks
+  `search/spending_by_category/naics/` for contracts (award types A to D)
+  awarded by the Department of Defense with actions dated 2024-10-01 to
+  2025-09-30, for the whole country. The body carries those three filters
+  and nothing else: no recipient, place or keyword.
+- **Run, 2026-12-09:** fifteen page requests (ten carried rows and five were
+  empty: the response gives no count, so a fixed number is asked and the
+  copy is refused unless the last page says there are no more). 931 rows:
+  927 industry codes, loaded as 6,489 candidates, all unreviewed; and 4
+  amounts the source gives with no code and no title, which are not loaded
+  because nothing identifies them. They remain in the stored copy. National
+  only: in a small state one industry cell can be one company.
 
 ### GSA Inventory of Owned and Leased Properties (`gsa-buildings`): not ready
 
