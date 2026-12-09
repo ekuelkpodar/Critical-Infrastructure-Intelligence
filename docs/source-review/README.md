@@ -610,6 +610,122 @@ says about reuse and where the file is, I can write the packet from that.
 FCC licence data also names licensees, many of them private persons, so
 any pilot would need a licence class that only organizations hold.
 
+## Fifth round (2026-12-09): the rank-3 sectors
+
+Asked to review the sources for Defense Industrial Base, Emergency
+Services, Government Facilities and Nuclear. **Nothing here is a
+decision**, and none of these is changed in `sources.yaml`. Pages were read
+with a browser; no data endpoint was called.
+
+| Source | Sector | Could be read? | Reuse stated? | Key | Ready for a decision? |
+|---|---|---|---|---|---|
+| OpenFEMA disaster declarations | Emergency Services | yes | conditions stated | none | yes |
+| NRC datasets and reactor list | Nuclear | yes | yes, no restrictions | none | yes; file link to confirm |
+| USAspending | Defense Industrial Base | yes | yes, with one limit not yet read | none mentioned | yes, for totals only |
+| GSA owned and leased properties | Government Facilities | catalogue entry only | yes (CC0) | none | no: the field choice is the owner's |
+| SAM.gov entity data | Defense Industrial Base | yes | not found | personal account key | no; not recommended |
+
+### OpenFEMA (`fema`): ready for a decision
+
+- **Dataset:** "Disaster Declarations Summaries - v2", 70,702 records,
+  offered whole as CSV or JSON (10 to 50 MB)
+  (https://www.fema.gov/openfema-data-page/disaster-declarations-summaries-v2).
+  A row is a declaration for an area: type, incident type, dates, state,
+  county. No person appears.
+- **Key:** "Use of the API is free, requires no registration".
+- **Limits:** "200 requests/5-minute window per IP address"; "No more than
+  2 concurrent requests per IP address". Over the limit: "HTTP 429 ...
+  Repeated violations may result in an IP being blocked."
+- **Terms** (https://www.fema.gov/about/openfema/terms-conditions):
+  - "you agree that the data will be used solely for statistical research
+    or as a reporting record."
+  - "you agree not to reidentify nor attempt to reidentify the individuals
+    whose data is aggregated."
+  - "the data cannot be used to make determinations that might affect an
+    individual's rights or eligibility for benefits."
+  - "You agree you will cease using the data and destroy any copy you may
+    have if requested by FEMA."
+  - Users "must clearly state" this notice: "This product uses the Federal
+    Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA.
+    The Federal Government or FEMA cannot vouch for the data or analyses
+    derived from these data after the data have been retrieved from the
+    Agency's website(s)."
+  - Cite the endpoint and the date and time retrieved.
+- **FEMA recommends** a client name with "a custom application name and
+  contact email". The collector sends its name; whether to add a contact
+  address is the owner's decision, as it was for the SEC.
+- **Who would own it.** Four profiles list FEMA. A source has one owner, so
+  Emergency Services would bind it and the other three could not use it
+  until an engine is given it instead.
+- **If you approve:** host `www.fema.gov`, this one dataset, research use;
+  the notice shown wherever notices are.
+
+### NRC (`nrc-adams`): ready for a decision; file link to confirm
+
+- **What was read:** the NRC Datasets page lists "Commercial Nuclear Power
+  Reactors – Operating Reactors", research and test reactors, dry cask
+  storage licensees and others, most "Last Updated 02/23/2023"
+  (https://www.nrc.gov/documents-reports/document-collections/nrc-datasets).
+  A separate page gives the current "List of Power Reactor Units. Table of
+  plant name, docket and license number, reactor type, location, operator
+  and NRC region".
+- **Reuse** (https://www.nrc.gov/about-nrc/site-disclaimer): "NRC's website
+  constitutes a U.S. Government Work ... there are no restrictions on use
+  ... NRC would appreciate the courtesy of credit for the publication."
+- **Not found:** a key requirement; rate limits; the file addresses behind
+  the dataset titles. The ADAMS document system could not be reached and is
+  not what a pilot needs.
+- **What a pilot would hold:** the licensed power reactor units as the NRC
+  lists them: name, docket, licence number, reactor type, state, operator,
+  region. Operators are companies. Nothing else: no positions, no emergency
+  zones, no inspection findings, no spent-fuel detail.
+- **If you approve:** host `www.nrc.gov`, research use; I confirm the file
+  link before writing the adapter, as I did for ECHO.
+
+### USAspending (`usaspending`): ready for a decision, for totals only
+
+- **Reuse** (https://www.usaspending.gov/about): "The data on this site is
+  available to copy, adapt, redistribute, or otherwise use for
+  non-commercial or for commercial purposes, subject to the Limitation on
+  Permissible Use of Dun & Bradstreet, Inc. Data noted on the homepage."
+  I did not find the text of that limitation on the pages read.
+- **Key and limits:** the API tutorial mentions no key. No rate limit found.
+- **Why totals only.** Award records name recipients, and the API's own
+  example filters on recipient type "Individual". A list of defense
+  contractors with amounts is also the kind of named ranking this project
+  does not produce. A pilot would ask only for sums by category (for
+  example Department of Defense contract obligations by industry code for
+  one state and year) and never for a recipient.
+- **Who would own it.** Two profiles list it, so it would go to the
+  economic engine, and Defense Industrial Base would consume it, as
+  Critical Manufacturing consumes Census.
+- **If you approve:** host `api.usaspending.gov`, category totals only,
+  research use; I confirm the one endpoint and its fields first.
+
+### GSA Inventory of Owned and Leased Properties (`gsa-buildings`): not ready
+
+- **What was read:** the data.gov entry: two spreadsheets (buildings,
+  leases) updated 2026-12-04, licence
+  `https://creativecommons.org/publicdomain/zero/1.0/`, access level
+  "public". GSA's own page for it returned "not found", so the download
+  host is unconfirmed.
+- **Why the choice is yours.** The files list federal buildings with
+  addresses and positions. A store of those is a list of real sites. The
+  profile already says "Protect sensitive facility details." The only form
+  I would propose is counts by state of owned and leased buildings, with no
+  building named and no address kept.
+- **Also:** the files are spreadsheets, which the project cannot read
+  today without a new dependency or its own reader.
+- **Decision needed from you:** whether counts by state are worth having.
+
+### SAM.gov (`sam-gov`): not recommended
+
+The entity API needs a key from a personal SAM.gov account, retrieved with
+a one-time password sent to that account's email, and serves three tiers
+("Public", "FOUO (CUI)", "Sensitive (CUI)"). No reuse statement was found.
+Entity records name registrants, some of them individuals. USAspending
+totals serve the same sector without any of this.
+
 ## Decisions
 
 | Date | Source | Decision | By |

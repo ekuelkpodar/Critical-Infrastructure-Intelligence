@@ -83,7 +83,10 @@ a module because none has a source that is both approved and confirmed:
 | `dams` | USACE National Inventory of Dams | no reuse statement found; the owner decides whether a narrow inventory is worth having |
 | `comms` | FCC ULS | the FCC site refuses automated reading |
 | `food-ag` | USDA NASS, FSIS | the FSIS site refuses automated reading; NASS needs a key |
-| `dib`, `emerg`, `gov-fac`, `nuclear` | see each profile | no source reviewed |
+| `emerg` | OpenFEMA disaster declarations | reviewed 2026-12-09; waits for the owner's decision |
+| `nuclear` | NRC reactor list | reviewed 2026-12-09; waits for the owner's decision |
+| `dib` | USAspending, category totals only | reviewed 2026-12-09; waits for the owner's decision |
+| `gov-fac` | GSA owned and leased properties | the owner decides whether counts by state are worth having; the files name real sites |
 
 A module with no data would be a file that makes the matrix look fuller. The
 order of work is in `docs/architecture/BACKLOG.md`.
