@@ -46,7 +46,7 @@ read, and what is not built.
 | Sector | What it holds | Source |
 | --- | --- | --- |
 | Chemical | 196 facilities with industry codes; EPA inspection and enforcement summaries for 52; 722 federal cases | EPA FRS, EPA ECHO |
-| [Healthcare](docs/sectors/health.md) | 13 hospitals; a 300-record sample of recall reports, through the recall engine | CMS, openFDA |
+| [Healthcare](docs/sectors/health.md) | 13 hospitals; counts over 200 sampled drug and device recall reports, through the recall engine | CMS, openFDA |
 | Energy | module and adapter only; never fetched | EIA (needs a key) |
 | [Information Technology](docs/sectors/it.md) | 1,814 exploited vulnerabilities and 1,815 vulnerability records, through the cyber engine | CISA KEV, NVD |
 | [Water and Wastewater](docs/sectors/water.md) | 1,362 drinking-water systems; no contacts or violations | EPA SDWIS |

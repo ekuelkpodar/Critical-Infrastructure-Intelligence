@@ -28,9 +28,9 @@ same place.
 | `hospitals-by-ownership` | hospitals by ownership as CMS records it | CMS |
 | `hospitals-by-emergency-services` | hospitals by whether CMS records emergency services | CMS |
 | `hospitals-by-cms-overall-rating` | hospitals per CMS star rating | CMS |
-| `recalls-by-classification` | recall reports by FDA's classification | openFDA |
-| `recalls-by-product-type` | recall reports by product type | openFDA |
-| `recalls-by-firm` | recall reports by the firm each names | openFDA |
+| `recalls-by-classification` | drug and device recall reports by FDA's classification (food reports are counted by Food and Agriculture since 2026-12-10) | openFDA |
+| `recalls-by-product-type` | drug and device recall reports by product type | openFDA |
+| `recalls-by-firm` | drug and device recall reports by the firm each names | openFDA |
 
 On the build machine's candidates (2026-12-08): 13 hospitals. Type: acute
 care 6, psychiatric 5, Veterans Administration 1, children's 1. CMS records
