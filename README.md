@@ -12,7 +12,7 @@ compliance determination.**
 
 ![The evidence console: sixteen sectors, their targets, datasets and review counts](docs/images/console.png)
 
-*The evidence console (`cii dashboard`), built on 2026-12-09 from the build
+*The evidence console (`cii dashboard`), built on 2026-12-17 from the build
 machine's local data. Every figure is a count; nothing shown has been
 reviewed by a person. The law counts come from an unmerged RegKG branch.*
 
@@ -29,7 +29,7 @@ is labelled.
 | Engines | cyber and economic, 2 of the 5 planned, and a recall engine shared by Healthcare and Food and Agriculture ([docs/ENGINE_MATRIX.md](docs/ENGINE_MATRIX.md)) |
 | Sources | 59 listed; 17 verified and approved by the owner, each with an adapter; 16 fetched (EIA waits for a key) |
 | Evidence held locally | 143,615 candidate assertions, each re-checked against the bytes it was read from; none reviewed; none committed |
-| Tests | 359 pass; 154 gold questions on a synthetic corpus, run in CI |
+| Tests | 366 pass; 161 gold questions on a synthetic corpus, run in CI |
 | Not started | authentication, tenant isolation, search, an analyst application, a reviewed benchmark over real data |
 
 A registered module is not a finished product. M6 needs review by a
