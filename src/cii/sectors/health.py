@@ -66,8 +66,8 @@ _HOSPITALS = ("A pilot sample: the hospitals CMS lists for one state. Values are
 
 _NOT_FOOD = ("category!=food",)                       # food reports are Food and Agriculture's to count
 _SAMPLE = ("Counts of the drug and device reports held; food reports are left to Food and Agriculture. A "
-           "bounded sample of the most recently reported records, not the recall "
-           "list. Being named in a report says nothing about fault. Not an alert and not a recall's current status.")
+           "single window, every report FDA dated from 1 September to 30 November 2026, as FDA had it on the "
+           "day asked, not the recall list. Being named in a report says nothing about fault. Not an alert and not a recall's current status.")
 
 MODULE = register(Module(
     module_id="health", kind="sector", version="3", sector_ids=("health",),

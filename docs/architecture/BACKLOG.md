@@ -14,7 +14,7 @@ In priority order. "Accept when" is the test that closes the item.
 | B2b | ~~Cyber: severity for KEV-listed vulnerabilities~~ Done 2026-12-08: NVD records for the 1,815 CVEs NVD marks as in KEV | n/a | none |
 | B3 | ~~Chemical: changes report lists new or changed facility records~~ Done on synthetic records: two fetches are compared (added, no longer listed, changed, with the fields that changed). Not yet seen on real data: only one real FRS copy is held, and the next fetch is at least six days after the first | test on synthetic records and one live run | B2 |
 | B4 | Energy: first live EIA run | field names confirmed or corrected; module tests updated to real shape | **Owner** (EIA key) |
-| B5 | Healthcare: page beyond the 300-record sample, within caps | `records_held` equals the source total for a chosen window, or the gap is reported | none |
+| B5 | ~~Healthcare: page beyond the 300-record sample, within caps~~ Done 2026-12-17: one fixed window of report dates (September to November 2026), every report in it, 1,402 held and equal to FDA's count; a partial window is refused. A longer window needs paging, which is not built | `records_held` equals the source total for a chosen window, or the gap is reported | none |
 | B6 | Merge RegKG pull requests 8 and 9; load the 21 parts in the main RegKG store | `cii regkg-status` on RegKG's default branch shows 44 of 45 | **Owner** |
 
 ## Platform (before any deployment beyond one machine)

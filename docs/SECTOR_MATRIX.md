@@ -69,8 +69,8 @@ machine; a new container has neither and would report the table above.
 | Transportation Systems (`trans`) | 1 | trans | M5 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 What the M5 rows rest on: every assertion is an unreviewed candidate, the
-Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Food and Agriculture, Communications, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Government Facilities is counts only from one agency's inventory, Dams is summary counts for the nation and one state, Communications also holds the FCC's June 2021 coverage counts for the nation and states (old by the source's own note), Healthcare is a
-300-record sample, and the default API serves none of it until someone reviews it.
+Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Food and Agriculture, Communications, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Government Facilities is counts only from one agency's inventory, Dams is summary counts for the nation and one state, Communications also holds the FCC's June 2021 coverage counts for the nation and states (old by the source's own note), Healthcare and Food and Agriculture read one three-month window of FDA
+recall reports, and the default API serves none of it until someone reviews it.
 Energy stops at M3 because no EIA key has been provided.
 
 ## No sector is at M0

@@ -68,8 +68,10 @@ Read from the **recall engine**, which holds openFDA's enforcement reports
 `food-recall-reports-by-voluntary-or-mandated`,
 `food-recall-reports-by-firm-state`.
 
-- **A sample, not the recall list.** 100 of the most recently reported
-  food records are held. A count says nothing about how common anything is.
+- **One window, not the recall list.** Every food report FDA dated from
+  1 September to 30 November 2026 is held: 289, equal to FDA's own count
+  for the window on the day asked. A count describes that window and
+  nothing before or after it, and FDA revises reports.
 - **Not an alert, and not a recall's status.** The source says its data
   must not be used for alerts; status and termination are never loaded.
 - **FDA only.** Meat, poultry and egg products are recalled by the USDA
@@ -77,13 +79,15 @@ Read from the **recall engine**, which holds openFDA's enforcement reports
 - No question counts by named firm. The state is the firm's address as
   FDA records it, not where a product was made or sold.
 
-On the build machine's candidates (fetched 2026-12-07; 100 reports):
-Class II 42, Class I 39, Class III 18, not yet classified 1. Voluntary,
-firm initiated 99; FDA mandated 1.
+On the build machine's candidates (fetched 2026-12-17; 289 reports):
+Class I 128, Class II 116, Class III 45. Voluntary, firm initiated 288;
+FDA mandated 1.
 
 ## Read with care
 
-- The recall counts are of a 100-report sample and are unreviewed.
+- The recall counts cover three months of report dates and are
+  unreviewed. One recall event can produce many reports, one per product,
+  so a count of reports is not a count of events.
 
 - Counts by industry group in one state for one year. No farm, plant,
   store or owner is named, and the Bureau's terms forbid using the data to

@@ -107,6 +107,25 @@ def test_openfda_runs_without_a_key_and_keeps_only_listed_fields(tmp_path):
     assert all("openfda" not in x and "more_code_info" not in x for x in r["records"])
     assert r["records"][0]["recall_number"] == "X-DR-0001-1999" and r["records"][0]["source_total"] == 2
     assert "recall_number" not in r["records"][5]      # the source leaves some empty; it stays absent
+    # One fixed window of report dates per category, at the documented page maximum; never "the most recent".
+    assert all("search=report_date:[20260901+TO+20261130]" in u and u.endswith("&limit=1000") for u in api.calls)
+    assert {(x["window_from"], x["window_to"]) for x in r["records"]} == {("20260901", "20261130")}
+
+
+@pytest.mark.parametrize("change", [
+    lambda d: d["meta"]["results"].update(total=1001),            # more match than one page returns: a partial window
+    lambda d: d["meta"]["results"].pop("total"),
+    lambda d: d["results"][0].update(report_date="20261201"),     # dated outside the window asked for
+    lambda d: d["results"][0].update(report_date="20260831"),
+])
+def test_openfda_refuses_a_partial_window_or_a_record_outside_it(tmp_path, change):
+    doc = json.loads(json.dumps(FDA["drug"]))
+    change(doc)
+    class Changed:
+        def get(self, url, hosts, max_bytes, headers=None):
+            return Response(200, json.dumps(doc if "/drug/" in url else FDA["device" if "/device/" in url else "food"]).encode(), url)
+    with pytest.raises(ValueError):
+        collector(tmp_path, Changed(), {}).collect("ds-openfda-enforcement")
 
 
 def test_a_key_is_sent_but_never_recorded(tmp_path):

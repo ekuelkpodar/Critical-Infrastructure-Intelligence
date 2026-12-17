@@ -64,7 +64,7 @@ questions:
   # --- health sector (openFDA enforcement) ---
   - {id: fda-class, ask: fact, entity: [recall, openfda-recall, X-DR-0001-1999], key: classification_as_reported, expect: "Class II"}
   - {id: fda-category, ask: fact, entity: [recall, openfda-recall, X-DE-0002-1999], key: category, expect: device}
-  - {id: fda-report-date, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: report_date, expect: "19990201"}
+  - {id: fda-report-date, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: report_date, expect: "20261001"}
   - {id: fda-firm-recalls, ask: edge, entity: [organization, openfda-firm, Synthetic Firm 1 (test data)], predicate: NAMED_IN,
      expect: [[recall, openfda-recall, X-DR-0001-1999], [recall, openfda-recall, X-DE-0001-1999], [recall, openfda-recall, X-FO-0001-1999]]}
   - {id: fda-status-never-loaded, ask: fact, entity: [recall, openfda-recall, X-DR-0001-1999], key: status, expect: unknown,
@@ -213,7 +213,7 @@ questions:
   - {id: fda-food-status-never-loaded, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: status, expect: unknown,
      why: "Recall status is deliberately not loaded, so nothing here can say whether a food recall is still open."}
   - {id: fda-food-no-such-recall, ask: fact, entity: [recall, openfda-recall, X-FO-9999-1999], key: classification_as_reported, expect: unknown,
-     why: "A bounded sample is held. Absence from it is not a finding that no such recall exists."}
+     why: "One window of report dates is held. Absence from it is not a finding that no such recall exists."}
   # --- communications, read from the economic engine's cells ---
   - {id: cbp-est-telecommunications, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/517///"], key: establishments_as_reported, expect: 260}
   - {id: cbp-flag-telecommunications, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/517///"], key: annual_payroll_noise_flag_as_reported, expect: H}

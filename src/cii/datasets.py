@@ -21,7 +21,8 @@ from .planner import canonical_json
 
 MAX_LISTED = 200
 # Fields an adapter adds about the response, not about the record.
-BOOKKEEPING = ("record_index", "source_total", "source_last_updated", "catalog_version", "truncated", "route", "page")
+BOOKKEEPING = ("record_index", "source_total", "source_last_updated", "catalog_version", "truncated", "route", "page",
+               "window_from", "window_to")
 _YMD = re.compile(r"^(\d{4})(\d{2})(\d{2})$")
 _PERIOD = re.compile(r"^(\d{4})(?:-(\d{2}))?$")
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")

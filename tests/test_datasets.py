@@ -94,7 +94,7 @@ def test_changes_lists_records_by_the_sources_own_date_per_sector(held):
     k = by["ds-cisa-kev"]
     assert k["sectors"] == ["it"] and k["records_held"] == 2 and [i["id"] for i in k["items"]] == ["CVE-1999-00002"]
     assert k["not_in_the_previous_fetch"] is None and k["review_status"] == "unreviewed"
-    assert by["ds-openfda-enforcement"]["records_in_window"] == 0 and by["ds-openfda-enforcement"]["sectors"] == ["health"]
+    assert by["ds-openfda-enforcement"]["records_in_window"] == 6 and by["ds-openfda-enforcement"]["sectors"] == ["health"]
     assert "not an alert" in by["ds-openfda-enforcement"]["caveat"].lower()
     assert "ds-eia-open-data" in out["not_held"]                    # never fetched: absent, not unchanged
 
