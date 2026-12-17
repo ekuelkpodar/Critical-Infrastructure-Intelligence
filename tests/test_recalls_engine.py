@@ -44,13 +44,18 @@ def test_the_engine_owns_the_source_and_the_recall_kind_and_claims_no_sector():
     assert "recall" not in mods["health"].ontology.kinds and "hospital_listing" in mods["health"].schemas
 
 
-def test_healthcares_recall_questions_still_answer_under_the_same_names(store):
+def test_healthcares_recall_questions_keep_their_names_and_leave_food_to_food_and_agriculture(store):
     health = modules.load_all()["health"]
     asked = {a.analytic_id: a for a in health.analytics if a.kind == "recall"}
     assert set(asked) == {"recalls-by-classification", "recalls-by-product-type", "recalls-by-firm"}
     a = asked["recalls-by-classification"]
     out = query.find(store, a.kind, a.where, a.follow, ALL, 10, a.count_by, sources=a.sources)
-    assert out["matched"] == 6 and {c["value"]: c["entities"] for c in out["counts"]} == {"Class II": 6}
+    assert out["matched"] == 4 and {c["value"]: c["entities"] for c in out["counts"]} == {"Class II": 4}
+    for q in asked.values():
+        assert q.where == ("category!=food",) and "food reports are left to Food and Agriculture" in q.caveat
+    types = asked["recalls-by-product-type"]
+    kinds = query.find(store, types.kind, types.where, types.follow, ALL, 10, types.count_by, sources=types.sources)
+    assert "Food" not in {c["value"] for c in kinds["counts"]}
 
 
 def test_food_and_agriculture_counts_food_reports_only_and_never_their_status(store):

@@ -64,11 +64,13 @@ _HOSPITALS = ("A pilot sample: the hospitals CMS lists for one state. Values are
               "\"Not Available\". The list covers hospitals registered with Medicare, not every place of care. "
               "Not medical advice and not this project's view of any hospital.")
 
-_SAMPLE = ("Counts of the reports held: a bounded sample of the most recently reported records, not the recall "
+_NOT_FOOD = ("category!=food",)                       # food reports are Food and Agriculture's to count
+_SAMPLE = ("Counts of the drug and device reports held; food reports are left to Food and Agriculture. A "
+           "bounded sample of the most recently reported records, not the recall "
            "list. Being named in a report says nothing about fault. Not an alert and not a recall's current status.")
 
 MODULE = register(Module(
-    module_id="health", kind="sector", version="2", sector_ids=("health",),
+    module_id="health", kind="sector", version="3", sector_ids=("health",),
     summary="The hospitals CMS lists, with type, ownership and CMS's own rating as reported; and questions over "
             "the recall engine's FDA enforcement reports, which this module consumes.",
     schemas={"hospital_listing": HospitalListing},
@@ -94,11 +96,11 @@ MODULE = register(Module(
         ("hospitals-by-cms-overall-rating", "Hospitals counted by CMS's overall star rating",
          "A count per rating, never a ranking of hospitals. \"Not Available\" is CMS's answer for hospitals it "
          "does not rate, and says nothing about their care.", {"count_by": "cms_overall_rating_as_reported"}),
-    )) + tuple(Analytic(aid, title, kind="recall", sources=("openfda",), caveat=_SAMPLE, **how) for aid, title, how in (
-        ("recalls-by-classification", "Recall reports counted by FDA's classification",
+    )) + tuple(Analytic(aid, title, kind="recall", where=_NOT_FOOD, sources=("openfda",), caveat=_SAMPLE, **how) for aid, title, how in (
+        ("recalls-by-classification", "Drug and device recall reports counted by FDA's classification",
          {"count_by": "classification_as_reported"}),
-        ("recalls-by-product-type", "Recall reports counted by product type", {"count_by": "product_type"}),
-        ("recalls-by-firm", "Recall reports counted by the firm each one names",
+        ("recalls-by-product-type", "Drug and device recall reports counted by product type", {"count_by": "product_type"}),
+        ("recalls-by-firm", "Drug and device recall reports counted by the firm each one names",
          {"follow": ("~NAMED_IN",), "count_by": "related"}),
     )),
 ))
