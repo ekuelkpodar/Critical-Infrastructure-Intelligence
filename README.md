@@ -28,7 +28,7 @@ is labelled.
 | Sectors with a module | 16 of 16, each at M3 from the code alone ([docs/SECTOR_MATRIX.md](docs/SECTOR_MATRIX.md)) |
 | Engines | cyber and economic, 2 of the 5 planned, and a recall engine shared by Healthcare and Food and Agriculture ([docs/ENGINE_MATRIX.md](docs/ENGINE_MATRIX.md)) |
 | Sources | 59 listed; 17 verified and approved by the owner, each with an adapter; 16 fetched (EIA waits for a key) |
-| Evidence held locally | 107,592 candidate assertions, each re-checked against the bytes it was read from; none reviewed; none committed |
+| Evidence held locally | 131,612 candidate assertions, each re-checked against the bytes it was read from; none reviewed; none committed |
 | Tests | 359 pass; 154 gold questions on a synthetic corpus, run in CI |
 | Not started | authentication, tenant isolation, search, an analyst application, a reviewed benchmark over real data |
 
@@ -48,7 +48,7 @@ read, and what is not built.
 | Chemical | 196 facilities with industry codes; EPA inspection and enforcement summaries for 52; 722 federal cases | EPA FRS, EPA ECHO |
 | [Healthcare](docs/sectors/health.md) | 13 hospitals; counts over 200 sampled drug and device recall reports, through the recall engine | CMS, openFDA |
 | Energy | module and adapter only; never fetched | EIA (needs a key) |
-| [Information Technology](docs/sectors/it.md) | 1,814 exploited vulnerabilities and 1,815 vulnerability records, through the cyber engine | CISA KEV, NVD |
+| [Information Technology](docs/sectors/it.md) | 1,853 exploited vulnerabilities and what NVD publishes for 1,851 of them, including 23,458 product identifiers, through the cyber engine | CISA KEV, NVD |
 | [Water and Wastewater](docs/sectors/water.md) | 1,362 drinking-water systems; no contacts or violations | EPA SDWIS |
 | [Financial Services](docs/sectors/fin.md) | 99 insured institutions; reported figures only | FDIC BankFind |
 | [Transportation](docs/sectors/trans.md) | 11 public-use aviation facilities; no positions | BTS |

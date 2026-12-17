@@ -40,7 +40,7 @@ here and the sector stays at M3.
 | Food and Agriculture (`food-ag`) | 2 | food-ag | M3 | - | census-cbp, openfda | 11 | knowledge_graph, regulatory, economic |
 | Government Facilities (`gov-fac`) | 3 | gov-fac | M3 | gsa-buildings | - | 4 | knowledge_graph, regulatory |
 | Healthcare and Public Health (`health`) | 1 | health | M3 | cms-provider-data | openfda | 7 | knowledge_graph, regulatory |
-| Information Technology (`it`) | 1 | it | M3 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
+| Information Technology (`it`) | 1 | it | M3 | - | cisa-kev, nvd | 8 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | nuclear | M3 | nrc-adams | - | 4 | knowledge_graph, regulatory |
 | Transportation Systems (`trans`) | 1 | trans | M3 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M3 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
@@ -64,7 +64,7 @@ machine; a new container has neither and would report the table above.
 | Food and Agriculture (`food-ag`) | 2 | food-ag | M5 | - | census-cbp, openfda | 11 | knowledge_graph, regulatory, economic |
 | Government Facilities (`gov-fac`) | 3 | gov-fac | M5 | gsa-buildings | - | 4 | knowledge_graph, regulatory |
 | Healthcare and Public Health (`health`) | 1 | health | M5 | cms-provider-data | openfda | 7 | knowledge_graph, regulatory |
-| Information Technology (`it`) | 1 | it | M5 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
+| Information Technology (`it`) | 1 | it | M5 | - | cisa-kev, nvd | 8 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | nuclear | M5 | nrc-adams | - | 4 | knowledge_graph, regulatory |
 | Transportation Systems (`trans`) | 1 | trans | M5 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |

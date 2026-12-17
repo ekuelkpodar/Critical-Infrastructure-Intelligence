@@ -47,7 +47,7 @@ In priority order. "Accept when" is the test that closes the item.
 | --- | --- | --- |
 | A1 | Who owns EPA FRS and ECHO. They describe facilities of every kind; Chemical binds them; Water's profile lists them. Options: a shared environmental engine that both consume, or Water gets its own sources only | an ADR; if moved, reloading real data proposes nothing new and Chemical's analytics answer as before |
 | A2 | Proposing `SAME_AS` between namespaces (FDA firm, CISA vendor, EPA name) | a person can list likely pairs with the evidence for each and propose one at a time; software proposes none |
-| A3 | NVD product identifiers as one fact each, so they can be counted by vendor, product and part with the IT module's CPE schema | a cyber engine version bump with a rebuild plan for existing stores |
+| A3 | ~~NVD product identifiers as one fact each~~ Done 2026-12-17 (cyber engine 3, NVD adapter 2, IT module 2; an existing store is rebuilt by loading each held dataset into a new one, see MIGRATION). Was: NVD product identifiers as one fact each, so they can be counted by vendor, product and part with the IT module's CPE schema | a cyber engine version bump with a rebuild plan for existing stores |
 | A4 | A fetch record says how it was made (live or fixture) | `cii status` reports M4 only for live fetches |
 
 ## External repositories

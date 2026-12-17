@@ -70,8 +70,15 @@ def parse_cpe(text: str) -> CpeName:
 _LISTED = ("A count of entries in CISA's catalog as held, by the vendor or product name CISA gives. It says nothing "
            "about any system in use, and a vendor with more entries is not thereby less secure.")
 
+_NVD_NAMES = ("Counted from the product identifiers NVD lists as vulnerable for each CVE, by the names NVD's own "
+              "identifiers spell out. NVD's names are not CISA's and are not matched to them. A CVE usually lists "
+              "several products, so the counts add up to more than the CVEs; at most 100 identifiers are read for "
+              "one CVE, so a CVE with more is undercounted. Only CVEs in CISA's catalog are held. An identifier "
+              "names a product in general: it says nothing about any system in use, and a vendor or product "
+              "with more entries is not thereby less secure.")
+
 MODULE = register(Module(
-    module_id="it", kind="sector", version="1", sector_ids=("it",),
+    module_id="it", kind="sector", version="2", sector_ids=("it",),
     summary="Defensive vulnerability intelligence for software, hardware and vendors, read from the cyber "
             "engine's records. Adds the CPE product-name schema and the sector's questions; binds no source.",
     schemas={"cpe_name": CpeName},
@@ -99,5 +106,14 @@ MODULE = register(Module(
                  kind="vulnerability", count_by="nvd_weakness_as_published.cwe", sources=("nvd",),
                  caveat="A CVE can carry several weakness types, so the counts add up to more than the CVEs. "
                         "Only CVEs in CISA's catalog are held, not the whole database."),
+        Analytic("exploited-by-nvd-vendor", "Listed vulnerabilities counted by the vendor name in NVD's product identifiers",
+                 kind="vulnerability", count_by="nvd_vulnerable_cpe_as_published.vendor", sources=("nvd",),
+                 caveat=_NVD_NAMES),
+        Analytic("exploited-by-nvd-product", "Listed vulnerabilities counted by the vendor and product in NVD's product identifiers",
+                 kind="vulnerability", count_by="nvd_vulnerable_cpe_as_published.vendor_and_product", sources=("nvd",),
+                 caveat=_NVD_NAMES),
+        Analytic("exploited-by-nvd-part", "Listed vulnerabilities counted by the kind of product NVD's identifiers give",
+                 kind="vulnerability", count_by="nvd_vulnerable_cpe_as_published.part", sources=("nvd",),
+                 caveat=_NVD_NAMES + " The part is a for application, o for operating system, h for hardware."),
     ),
 ))

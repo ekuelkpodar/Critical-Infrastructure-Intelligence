@@ -18,7 +18,7 @@ internet naming and identity, hardware.
 | Sources consumed | `cisa-kev`, `nvd`, both owned by the cyber engine |
 | Entity kinds added | none. Products, vendors and vulnerabilities already exist in the core and the cyber engine; a kind nothing mints would be an empty promise |
 | Record schema | `cpe_name`: a CPE 2.3 formatted string split into its eleven attributes. Anything that is not exactly that is refused |
-| Analytics | five, below |
+| Analytics | eight, below |
 
 ## Analytics
 
@@ -33,10 +33,17 @@ only; the command can include candidates, labelled.
 | `exploited-critical-by-vendor` | those NVD scores CRITICAL under CVSS 3.1, by vendor | cisa-kev, nvd |
 | `exploited-ransomware-by-vendor` | those CISA marks as used in ransomware campaigns, by vendor | cisa-kev |
 | `exploited-by-weakness` | by the weakness type NVD assigns | nvd |
+| `exploited-by-nvd-vendor` | by the vendor name in NVD's product identifiers | nvd |
+| `exploited-by-nvd-product` | by the vendor and product in NVD's product identifiers | nvd |
+| `exploited-by-nvd-part` | by the kind of product: application, operating system or hardware | nvd |
 
-On the build machine's candidates (2026-12-08): 1,814 listed
-vulnerabilities; 689 scored CRITICAL under 3.1; 362 marked as used in
-ransomware campaigns. These are counts of catalog entries. They say nothing
+On the build machine's candidates (fetched 2026-12-17): 1,853 listed
+vulnerabilities; 708 scored CRITICAL under 3.1; 366 marked as used in
+ransomware campaigns. NVD lists 23,458 product identifiers for 1,851 of
+them: 1,241 CVEs name an application, 912 an operating system and 2
+hardware (a CVE can name more than one kind). For 55 CVEs NVD lists more
+than the 100 identifiers read, so those are undercounted. NVD's vendor and
+product names are not CISA's and are not matched to them. These are counts of catalog entries. They say nothing
 about any system in use, and a vendor with more entries is not thereby less
 secure.
 

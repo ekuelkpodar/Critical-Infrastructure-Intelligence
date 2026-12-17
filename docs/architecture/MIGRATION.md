@@ -36,6 +36,23 @@ that cannot meet that is split until it can.
 - A service per sector.
 - Entry-point plugin loading, until a module lives outside this repository.
 
+## Rebuilding a store after an adapter or engine version changes
+
+The assertion table is append-only, and a record already loaded with the
+same content is skipped. So when an adapter starts reading more from the
+same bytes (NVD adapter 2, 2026-12-17: one entry per product identifier),
+an existing store does not gain the new facts by reloading.
+
+1. Keep the old store file; nothing in it is altered.
+2. A held copy belongs to one adapter version. If the bytes were fetched
+   longer ago than the source's refresh wait, collect the target again
+   (`cii collect <target> --live`); within the wait, the collector reuses
+   the bytes already held.
+3. Load every held dataset into a new store file (`cii load <target>
+   --raw <raw> --db <new>`), then run `cii evaluate --audit` on it.
+4. Reviews are not carried across. No store has a review today; once one
+   does, this procedure needs a way to carry them, and that is not built.
+
 ## Rollback
 
 Steps 1 to 5 are additive. Reverting the commit restores the previous

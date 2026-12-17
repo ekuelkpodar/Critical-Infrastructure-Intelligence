@@ -14,7 +14,9 @@ What NVD asks of users, and how it is met:
   given. Fields are selected, never rewritten.
 
 Kept per CVE: identifiers and dates, NVD's status word, CVSS metrics,
-weakness (CWE) identifiers and the vulnerable CPE match strings. Left out on
+weakness (CWE) identifiers and the vulnerable CPE match strings. Each match
+string is also given with the part, vendor and product it spells out: pieces
+of the string, cut out unchanged, so they can be counted. Left out on
 purpose: descriptions and reference links. This is defensive reference
 data; reference lists can point at exploit material, which the platform
 does not hold.
@@ -66,8 +68,38 @@ def _cpes(configurations) -> list[str]:
     return sorted(found)
 
 
+_CPE_PARTS = ("a", "o", "h")              # application, operating system, hardware
+
+
+def cpe_identifier(text: str) -> dict:
+    """One NVD product identifier, with the part, vendor and product it spells out.
+
+    A CPE 2.3 formatted string has thirteen colon-separated fields; a colon inside a value is written
+    with a backslash. The three names are pieces of the string itself, cut out and not reworded. A string
+    that is not exactly that shape is kept whole and nothing is cut from it.
+    """
+    fields, cur, i = [], "", 0
+    while i < len(text):
+        if text[i] == "\\" and i + 1 < len(text):
+            cur += text[i:i + 2]
+            i += 2
+            continue
+        if text[i] == ":":
+            fields.append(cur)
+            cur = ""
+        else:
+            cur += text[i]
+        i += 1
+    fields.append(cur)
+    if fields[:2] != ["cpe", "2.3"] or len(fields) != 13 or "" in fields or fields[2] not in _CPE_PARTS:
+        return {"criteria": text}
+    part, vendor, product = fields[2:5]
+    return {"criteria": text, "part": part, "vendor": vendor, "product": product,
+            "vendor_and_product": f"{vendor}:{product}"}
+
+
 class NvdAdapter:
-    source_id, name, version = "nvd", "nvd_cves_in_kev", "1"
+    source_id, name, version = "nvd", "nvd_cves_in_kev", "2"
     key_env, key_required = "CII_NVD_KEY", False
     max_bytes = 120_000_000               # 2,000 full CVE records in one answer
     min_interval_seconds = 6              # NVD: "sleep" scripts for six seconds between requests
@@ -103,7 +135,8 @@ class NvdAdapter:
                        if isinstance(cve.get(k), str) and cve[k]}
                 cpes = _cpes(cve.get("configurations"))
                 rec.update(cvss=_cvss(cve.get("metrics")), cwes=_cwes(cve.get("weaknesses")),
-                           cpes=cpes[:MAX_CPES], cpe_count=len(cpes), page=page, record_index=n,
+                           cpes=cpes[:MAX_CPES], cpe_names=[cpe_identifier(c) for c in cpes[:MAX_CPES]],
+                           cpe_count=len(cpes), page=page, record_index=n,
                            source_total=total)
                 out.append(rec)
         if total is None or len(out) < total:

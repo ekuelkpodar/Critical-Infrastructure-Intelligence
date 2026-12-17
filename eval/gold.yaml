@@ -50,6 +50,13 @@ questions:
        {version: "3.1", source: synthetic@example.invalid, type: Primary, baseScore: 9.8, baseSeverity: CRITICAL, vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"},
        {version: "2.0", source: synthetic@example.invalid, type: Primary, baseScore: 10.0, baseSeverity: HIGH, vectorString: "AV:N/AC:L/Au:N/C:C/I:C/A:C"}]},
      why: "Two scoring versions are published; both are kept, neither is chosen."}
+  - {id: nvd-cpe-identifiers-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: nvd_vulnerable_cpe_as_published,
+     expect: {several: [
+       {criteria: "cpe:2.3:h:fictional_vendor:imaginary_router:-:*:*:*:*:*:*:*", part: h, vendor: fictional_vendor, product: imaginary_router, vendor_and_product: "fictional_vendor:imaginary_router"},
+       {criteria: "cpe:2.3:o:fictional_vendor:imaginary_router_firmware:*:*:*:*:*:*:*:*", part: o, vendor: fictional_vendor, product: imaginary_router_firmware, vendor_and_product: "fictional_vendor:imaginary_router_firmware"}]},
+     why: "One fact per identifier NVD marks vulnerable. The identifier NVD marks not vulnerable is not among them."}
+  - {id: nvd-cpe-identifiers-2-none-listed, ask: fact, entity: [vulnerability, cve, CVE-1999-00002], key: nvd_vulnerable_cpe_as_published, expect: unknown,
+     why: "NVD lists no product for it yet. No identifier is not a finding that no product is affected."}
   - {id: nvd-cvss-2-not-scored, ask: fact, entity: [vulnerability, cve, CVE-1999-00002], key: nvd_cvss_as_published, expect: unknown,
      why: "NVD has not scored it. No score is not a low score."}
   - {id: nvd-description-never-loaded, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: nvd_description, expect: unknown,

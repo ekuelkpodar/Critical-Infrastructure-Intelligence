@@ -53,6 +53,19 @@ def test_every_cpe_string_the_nvd_fixture_carries_parses(corpus):
     rows = store.db.execute("SELECT object FROM assertion WHERE predicate = 'nvd_vulnerable_cpe_criteria'").fetchall()
     listed = [c for r in rows for c in json.loads(r["object"])["listed"]]
     assert listed and all(parse_cpe(c).part in "aoh" for c in listed)
+    # The engine cuts three names out of each identifier; they must be the ones this module's schema reads.
+    from cii.adapters.nvd import cpe_identifier
+    each = [json.loads(r["object"]) for r in store.db.execute(
+        "SELECT object FROM assertion WHERE predicate = 'nvd_vulnerable_cpe_as_published'")]
+    assert sorted(e["criteria"] for e in each) == sorted(listed)
+    for e in each:
+        name = parse_cpe(e["criteria"])
+        assert (e["part"], e["vendor"], e["product"]) == (name.part, name.vendor, name.product)
+        assert e["vendor_and_product"] in e["criteria"]             # a piece of the string, not a rewording
+    odd = r"cpe:2.3:o:v:a\:b:-:*:*:*:*:*:*:*"
+    assert cpe_identifier(odd)["product"] == parse_cpe(odd).product == r"a\:b"
+    for bad in ("cpe:/a:vendor:product:1.0", "cpe:2.3:x:v:p:1:*:*:*:*:*:*:*", "cpe:2.3:a:v::1:*:*:*:*:*:*:*", ""):
+        assert cpe_identifier(bad) == {"criteria": bad}             # kept whole; nothing is cut from it or guessed
 
 
 def test_the_registry_refuses_a_sector_leaning_on_another_sector_and_unexplained_analytics(monkeypatch):
@@ -180,7 +193,7 @@ def test_endpoints_for_capabilities_health_and_analytics(corpus):
     only_it = api.Context(cat, store, only=["it"], fixture_sources=fixtures)
     assert [s["sector_id"] for s in get(only_it, "/v2/capabilities")[1]["sectors"]] == ["it"]
     code, listed = get(ctx, "/v2/sectors/it/analytics")
-    assert code == 200 and len(listed["items"]) == 5 and all(i["caveat"] for i in listed["items"])
+    assert code == 200 and len(listed["items"]) == 8 and all(i["caveat"] for i in listed["items"])
     assert len(get(ctx, "/v2/sectors/comms/analytics")[1]["items"]) == 8
     code, ans = get(ctx, "/v2/sectors/it/analytics/exploited-by-vendor")
     assert code == 200 and ans["answer"]["matched"] == 0 and "does not mean none exist" in ans["answer"]["note"]
