@@ -51,10 +51,13 @@ def _nvd_load(rec, mint, edge, fact) -> None:
         fact(vuln, "nvd_vulnerable_cpe_criteria",
              {"count": rec["cpe_count"], "listed": list(rec["cpes"]), "truncated": rec["cpe_count"] > len(rec["cpes"])},
              {**ident, "cpes": list(rec["cpes"]), "cpe_count": rec["cpe_count"]})
+    for name in rec.get("cpe_names", ()):
+        # One fact per identifier, so they can be counted. The names in it are NVD's, not CISA's.
+        fact(vuln, "nvd_vulnerable_cpe_as_published", dict(name), {**ident, "cpe_names": dict(name)})
 
 
 MODULE = register(Module(
-    module_id="cyber", kind="engine", version="2",
+    module_id="cyber", kind="engine", version="3",
     summary="Publicly listed exploited vulnerabilities, the products they name, their vendors, and what NVD "
             "publishes about them (severity scores, weakness types, affected-product identifiers).",
     ontology=Extension(
@@ -72,7 +75,8 @@ MODULE = register(Module(
         date_field="lastModified", date_means="the day NVD says it last changed the record",
         show=("vulnStatus", "published"), artifact_index=lambda rec: rec["page"],
         caveat="Only the CVEs NVD marks as being in CISA's KEV catalog, not the database. A score describes a "
-               "vulnerability in general; it does not say any system here is affected. This product uses the NVD "
+               "vulnerability in general; it does not say any system here is affected. At most 100 product "
+               "identifiers are read for one CVE. This product uses the NVD "
                "API but is not endorsed or certified by the NVD.",
     )),
 ))

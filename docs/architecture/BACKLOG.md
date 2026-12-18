@@ -14,7 +14,7 @@ In priority order. "Accept when" is the test that closes the item.
 | B2b | ~~Cyber: severity for KEV-listed vulnerabilities~~ Done 2026-12-08: NVD records for the 1,815 CVEs NVD marks as in KEV | n/a | none |
 | B3 | ~~Chemical: changes report lists new or changed facility records~~ Done on synthetic records: two fetches are compared (added, no longer listed, changed, with the fields that changed). Not yet seen on real data: only one real FRS copy is held, and the next fetch is at least six days after the first | test on synthetic records and one live run | B2 |
 | B4 | Energy: first live EIA run | field names confirmed or corrected; module tests updated to real shape | **Owner** (EIA key) |
-| B5 | Healthcare: page beyond the 300-record sample, within caps | `records_held` equals the source total for a chosen window, or the gap is reported | none |
+| B5 | ~~Healthcare: page beyond the 300-record sample, within caps~~ Done 2026-12-17: one fixed window of report dates (September to November 2026), every report in it, 1,402 held and equal to FDA's count; a partial window is refused. A longer window needs paging, which is not built | `records_held` equals the source total for a chosen window, or the gap is reported | none |
 | B6 | Merge RegKG pull requests 8 and 9; load the 21 parts in the main RegKG store | `cii regkg-status` on RegKG's default branch shows 44 of 45 | **Owner** |
 
 ## Platform (before any deployment beyond one machine)
@@ -47,7 +47,7 @@ In priority order. "Accept when" is the test that closes the item.
 | --- | --- | --- |
 | A1 | Who owns EPA FRS and ECHO. They describe facilities of every kind; Chemical binds them; Water's profile lists them. Options: a shared environmental engine that both consume, or Water gets its own sources only | an ADR; if moved, reloading real data proposes nothing new and Chemical's analytics answer as before |
 | A2 | Proposing `SAME_AS` between namespaces (FDA firm, CISA vendor, EPA name) | a person can list likely pairs with the evidence for each and propose one at a time; software proposes none |
-| A3 | NVD product identifiers as one fact each, so they can be counted by vendor, product and part with the IT module's CPE schema | a cyber engine version bump with a rebuild plan for existing stores |
+| A3 | ~~NVD product identifiers as one fact each~~ Done 2026-12-17 (cyber engine 3, NVD adapter 2, IT module 2; an existing store is rebuilt by loading each held dataset into a new one, see MIGRATION). Was: NVD product identifiers as one fact each, so they can be counted by vendor, product and part with the IT module's CPE schema | a cyber engine version bump with a rebuild plan for existing stores |
 | A4 | A fetch record says how it was made (live or fixture) | `cii status` reports M4 only for live fetches |
 
 ## External repositories

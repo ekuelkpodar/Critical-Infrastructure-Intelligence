@@ -40,7 +40,7 @@ here and the sector stays at M3.
 | Food and Agriculture (`food-ag`) | 2 | food-ag | M3 | - | census-cbp, openfda | 11 | knowledge_graph, regulatory, economic |
 | Government Facilities (`gov-fac`) | 3 | gov-fac | M3 | gsa-buildings | - | 4 | knowledge_graph, regulatory |
 | Healthcare and Public Health (`health`) | 1 | health | M3 | cms-provider-data | openfda | 7 | knowledge_graph, regulatory |
-| Information Technology (`it`) | 1 | it | M3 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
+| Information Technology (`it`) | 1 | it | M3 | - | cisa-kev, nvd | 8 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | nuclear | M3 | nrc-adams | - | 4 | knowledge_graph, regulatory |
 | Transportation Systems (`trans`) | 1 | trans | M3 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M3 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
@@ -64,13 +64,13 @@ machine; a new container has neither and would report the table above.
 | Food and Agriculture (`food-ag`) | 2 | food-ag | M5 | - | census-cbp, openfda | 11 | knowledge_graph, regulatory, economic |
 | Government Facilities (`gov-fac`) | 3 | gov-fac | M5 | gsa-buildings | - | 4 | knowledge_graph, regulatory |
 | Healthcare and Public Health (`health`) | 1 | health | M5 | cms-provider-data | openfda | 7 | knowledge_graph, regulatory |
-| Information Technology (`it`) | 1 | it | M5 | - | cisa-kev, nvd | 5 | knowledge_graph, regulatory, cyber |
+| Information Technology (`it`) | 1 | it | M5 | - | cisa-kev, nvd | 8 | knowledge_graph, regulatory, cyber |
 | Nuclear Reactors, Materials, and Waste (`nuclear`) | 3 | nuclear | M5 | nrc-adams | - | 4 | knowledge_graph, regulatory |
 | Transportation Systems (`trans`) | 1 | trans | M5 | bts | - | 5 | knowledge_graph, regulatory |
 | Water and Wastewater Systems (`water`) | 1 | water | M5 | epa-sdwis | - | 5 | knowledge_graph, regulatory |
 What the M5 rows rest on: every assertion is an unreviewed candidate, the
-Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Food and Agriculture, Communications, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Government Facilities is counts only from one agency's inventory, Dams is summary counts for the nation and one state, Communications also holds the FCC's June 2021 coverage counts for the nation and states (old by the source's own note), Healthcare is a
-300-record sample, and the default API serves none of it until someone reviews it.
+Chemical, Water, Financial Services, Transportation, Critical Manufacturing, Commercial Facilities, Food and Agriculture, Communications, Emergency Services and the hospital list are one-state pilot samples, Nuclear is the NRC's whole list of power reactor units (Delaware has none, so a one-state pilot would be empty), Defense Industrial Base is national totals for one agency and one fiscal year, Government Facilities is counts only from one agency's inventory, Dams is summary counts for the nation and one state, Communications also holds the FCC's June 2021 coverage counts for the nation and states (old by the source's own note), Healthcare and Food and Agriculture read one three-month window of FDA
+recall reports, and the default API serves none of it until someone reviews it.
 Energy stops at M3 because no EIA key has been provided.
 
 ## No sector is at M0

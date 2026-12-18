@@ -50,6 +50,13 @@ questions:
        {version: "3.1", source: synthetic@example.invalid, type: Primary, baseScore: 9.8, baseSeverity: CRITICAL, vectorString: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"},
        {version: "2.0", source: synthetic@example.invalid, type: Primary, baseScore: 10.0, baseSeverity: HIGH, vectorString: "AV:N/AC:L/Au:N/C:C/I:C/A:C"}]},
      why: "Two scoring versions are published; both are kept, neither is chosen."}
+  - {id: nvd-cpe-identifiers-1, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: nvd_vulnerable_cpe_as_published,
+     expect: {several: [
+       {criteria: "cpe:2.3:h:fictional_vendor:imaginary_router:-:*:*:*:*:*:*:*", part: h, vendor: fictional_vendor, product: imaginary_router, vendor_and_product: "fictional_vendor:imaginary_router"},
+       {criteria: "cpe:2.3:o:fictional_vendor:imaginary_router_firmware:*:*:*:*:*:*:*:*", part: o, vendor: fictional_vendor, product: imaginary_router_firmware, vendor_and_product: "fictional_vendor:imaginary_router_firmware"}]},
+     why: "One fact per identifier NVD marks vulnerable. The identifier NVD marks not vulnerable is not among them."}
+  - {id: nvd-cpe-identifiers-2-none-listed, ask: fact, entity: [vulnerability, cve, CVE-1999-00002], key: nvd_vulnerable_cpe_as_published, expect: unknown,
+     why: "NVD lists no product for it yet. No identifier is not a finding that no product is affected."}
   - {id: nvd-cvss-2-not-scored, ask: fact, entity: [vulnerability, cve, CVE-1999-00002], key: nvd_cvss_as_published, expect: unknown,
      why: "NVD has not scored it. No score is not a low score."}
   - {id: nvd-description-never-loaded, ask: fact, entity: [vulnerability, cve, CVE-1999-00001], key: nvd_description, expect: unknown,
@@ -57,7 +64,7 @@ questions:
   # --- health sector (openFDA enforcement) ---
   - {id: fda-class, ask: fact, entity: [recall, openfda-recall, X-DR-0001-1999], key: classification_as_reported, expect: "Class II"}
   - {id: fda-category, ask: fact, entity: [recall, openfda-recall, X-DE-0002-1999], key: category, expect: device}
-  - {id: fda-report-date, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: report_date, expect: "19990201"}
+  - {id: fda-report-date, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: report_date, expect: "20261001"}
   - {id: fda-firm-recalls, ask: edge, entity: [organization, openfda-firm, Synthetic Firm 1 (test data)], predicate: NAMED_IN,
      expect: [[recall, openfda-recall, X-DR-0001-1999], [recall, openfda-recall, X-DE-0001-1999], [recall, openfda-recall, X-FO-0001-1999]]}
   - {id: fda-status-never-loaded, ask: fact, entity: [recall, openfda-recall, X-DR-0001-1999], key: status, expect: unknown,
@@ -206,7 +213,7 @@ questions:
   - {id: fda-food-status-never-loaded, ask: fact, entity: [recall, openfda-recall, X-FO-0001-1999], key: status, expect: unknown,
      why: "Recall status is deliberately not loaded, so nothing here can say whether a food recall is still open."}
   - {id: fda-food-no-such-recall, ask: fact, entity: [recall, openfda-recall, X-FO-9999-1999], key: classification_as_reported, expect: unknown,
-     why: "A bounded sample is held. Absence from it is not a finding that no such recall exists."}
+     why: "One window of report dates is held. Absence from it is not a finding that no such recall exists."}
   # --- communications, read from the economic engine's cells ---
   - {id: cbp-est-telecommunications, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/517///"], key: establishments_as_reported, expect: 260}
   - {id: cbp-flag-telecommunications, ask: fact, entity: [industry_statistic, census-cbp, "2023/10/517///"], key: annual_payroll_noise_flag_as_reported, expect: H}

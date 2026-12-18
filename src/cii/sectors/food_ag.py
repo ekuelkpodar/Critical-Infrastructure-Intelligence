@@ -17,7 +17,7 @@ CISA, USDA, FDA or the Census Bureau, and it says nothing about whether
 any business belongs to the sector or any rule applies to it.
 
 The module also reads the recall engine's FDA enforcement reports for food:
-a bounded sample of the most recently reported, counted by FDA's
+every report FDA dated inside one window of three months, counted by FDA's
 classification, by voluntary or mandated, and by the state FDA records for
 the firm. It is not the recall list, not an alert and not a recall's
 current status. Meat, poultry and egg products are recalled by the USDA
@@ -79,8 +79,9 @@ GROUPS = (
 _SRC = ("census-cbp",)
 _FDA = ("openfda",)
 _FOOD = ("category=food",)
-_RECALLS = ("Counts of the FDA food recall reports held: a bounded sample of the most recently reported, not the "
-            "recall list, so a count says nothing about how common anything is. Not an alert and not a recall's "
+_RECALLS = ("Counts of the FDA food recall reports held: every report FDA dated from 1 September to 30 November "
+            "2026, as FDA had it on the day asked, not the recall list, so a count describes that window and "
+            "nothing before or after it. Not an alert and not a recall's "
             "current status; status is never loaded. Being named in a report says nothing about fault, and nothing "
             "here says any product on a shelf is affected. FDA's reports leave out meat, poultry and egg products, "
             "which the USDA recalls. ")

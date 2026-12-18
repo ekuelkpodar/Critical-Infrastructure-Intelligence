@@ -7,8 +7,9 @@ and Agriculture reads the food ones.
 
 openFDA's own caution is honoured here: recall status and termination are
 never loaded or compared, so this cannot be used to follow a recall's
-lifecycle, and nothing here is an alert. What is held is a bounded sample
-of the most recently reported records, never the recall list. Being named
+lifecycle, and nothing here is an alert. What is held is every report FDA
+dated inside one window of three months, never the recall list before or
+after it. Being named
 in a report says nothing about fault, and nothing here says a product
 anyone holds is affected.
 
@@ -57,9 +58,9 @@ def _load(rec, mint, edge, fact) -> None:
 
 
 MODULE = register(Module(
-    module_id="recalls", kind="engine", version="1",
-    summary="FDA recall enforcement reports for drugs, devices and food, and the firms they name: a bounded "
-            "sample of the most recently reported, without recall status. Not an alert.",
+    module_id="recalls", kind="engine", version="2",
+    summary="FDA recall enforcement reports for drugs, devices and food, and the firms they name: one "
+            "window of three months of report dates, without recall status. Not an alert.",
     ontology=Extension(
         kinds=frozenset({"recall"}),
         widen={"NAMED_IN": (set(), {"recall"})},
@@ -69,7 +70,7 @@ MODULE = register(Module(
         date_field="report_date", date_means="the date of the FDA enforcement report that carries the record",
         show=("category", "recalling_firm", "classification", "product_type", "state"),
         not_compared=LIFECYCLE, artifact_index=lambda rec: CATEGORIES.index(rec["category"]),
-        caveat="A bounded sample of the most recently reported records, not the full recall list. "
+        caveat="One window: every report FDA dated from 1 September to 30 November 2026, as FDA had it on the day asked. Not the recall list before or after it, and FDA revises reports. "
                "Not an alert, and not a record of a recall's current status: the source says this "
                "data must not be used for either.",
     ),),
